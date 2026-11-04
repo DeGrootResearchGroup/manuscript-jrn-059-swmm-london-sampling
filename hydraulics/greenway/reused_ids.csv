@@ -1,0 +1,85 @@
+node_id,new_id,pipes,separation,layer,point_distance,attributes,node,in_catchment
+BL115,BL115a,"(np.int32(123094), np.int32(123222))",75.1593129127111,maintenance_holes,0.0,node layer,BL115a,False
+BL115,BL115b,"(np.int32(256623),)",75.1593129127111,,,pipes,BL7001,False
+BY2082,BY2082a,"(np.int32(143751),)",2421.4771467277105,maintenance_holes,0.0,node layer,BY2082a,False
+BY2082,BY2082b,"(np.int32(143988), np.int32(143989))",2421.4771467277105,,,pipes,BY2082b,False
+BY7056,BY7056a,"(np.int32(290639),)",80.1128297455491,,,pipes,BY7056a,False
+BY7056,BY7056b,"(np.int32(291038),)",80.1128297455491,other_nodes,0.0,node layer,BY7056b,False
+CV109,CV109a,"(np.int32(117328), np.int32(132199), np.int32(140228))",642.7765883217511,maintenance_holes,0.0,node layer,CV109a,True
+CV109,CV109b,"(np.int32(118556),)",642.7765883217511,,,pipes,CH109,True
+DN7504,DN7504a,"(np.int32(129870),)",64.21225948752658,,,pipes,DN807,False
+DN7504,DN7504b,"(np.int32(349365),)",64.21225948752658,other_nodes,0.0,node layer,DN7504b,False
+DS1857,DS1857a,"(np.int32(318470),)",71.00026862516813,,,pipes,DS1857a,False
+DS1857,DS1857b,"(np.int32(318471), np.int32(318472), np.int32(318474), np.int32(338503))",71.00026862516813,maintenance_holes,0.0,node layer,DS1857b,False
+DS3002,DS3002a,"(np.int32(325153), np.int32(325154))",155.14632138218337,maintenance_holes,0.0,node layer,DS3002a,False
+DS3002,DS3002b,"(np.int32(356384),)",155.14632138218337,,,pipes,DS3002b,False
+FH204,FH204a,"(np.int32(142626), np.int32(143420))",1075.6068056673516,maintenance_holes,0.0,node layer,FH204a,True
+FH204,FH204b,"(np.int32(144001), np.int32(144003), np.int32(144013))",1075.6068056673516,,,pipes,FH204b,True
+FH205,FH205a,"(np.int32(142625), np.int32(142626))",950.1154181208177,maintenance_holes,0.0,node layer,FH205a,True
+FH205,FH205b,"(np.int32(144003), np.int32(144006))",950.1154181208177,,,pipes,FH205b,True
+FH206,FH206a,"(np.int32(142625),)",783.5269125898637,maintenance_holes,0.0,node layer,FH206a,True
+FH206,FH206b,"(np.int32(144006), np.int32(144007))",783.5269125898637,,,pipes,FH206b,True
+FH207,FH207a,"(np.int32(142657), np.int32(142669), np.int32(175473))",1312.7737832204798,maintenance_holes,0.0,node layer,FH207a,True
+FH207,FH207b,"(np.int32(144007), np.int32(144009))",1312.7737832204798,,,pipes,FH207b,True
+FH208,FH208a,"(np.int32(142656), np.int32(142657))",1281.0047587900283,maintenance_holes,0.0,node layer,FH208a,True
+FH208,FH208b,"(np.int32(144009), np.int32(144011))",1281.0047587900283,,,pipes,FH208b,True
+FH209,FH209a,"(np.int32(142655), np.int32(142656), np.int32(142664))",1267.124961522159,maintenance_holes,0.0,node layer,FH209a,True
+FH209,FH209b,"(np.int32(144011), np.int32(144021), np.int32(144024))",1267.124961522159,,,pipes,FH209b,True
+FH210,FH210a,"(np.int32(142654), np.int32(142655))",1464.880588629647,maintenance_holes,0.0,node layer,FH210a,True
+FH210,FH210b,"(np.int32(144013), np.int32(144015))",1464.880588629647,,,pipes,FH210b,True
+FH211,FH211a,"(np.int32(142654), np.int32(319548))",1462.0058528487941,maintenance_holes,0.0,node layer,FH211a,True
+FH211,FH211b,"(np.int32(144015), np.int32(144017))",1462.0058528487941,,,pipes,FH211b,True
+FH212,FH212a,"(np.int32(142668), np.int32(142669), np.int32(142679))",1348.2010775821982,maintenance_holes,0.0,node layer,FH212a,True
+FH212,FH212b,"(np.int32(144017), np.int32(144019), np.int32(144025))",1348.2010775821982,,,pipes,FH212b,True
+FH213,FH213a,"(np.int32(142667), np.int32(142668))",1217.292397937114,maintenance_holes,0.0,node layer,FH213a,True
+FH213,FH213b,"(np.int32(144019), np.int32(144021))",1217.292397937114,,,pipes,FH213b,True
+FH214,FH214a,"(np.int32(142666), np.int32(142667))",462.65029410120985,maintenance_holes,0.0,node layer,FH214a,True
+FH214,FH214b,"(np.int32(144133),)",462.65029410120985,,,pipes,FH214b,True
+FH215,FH215a,"(np.int32(142665), np.int32(142666))",450.18046462660044,maintenance_holes,0.0,node layer,FH215a,True
+FH215,FH215b,"(np.int32(144133), np.int32(144134))",450.18046462660044,,,pipes,FH215b,True
+FH218,FH218a,"(np.int32(142663), np.int32(142664), np.int32(142678))",508.2651388647045,maintenance_holes,0.0,node layer,FH218a,True
+FH218,FH218b,"(np.int32(144142),)",508.2651388647045,,,pipes,FH244,True
+FH219,FH219a,"(np.int32(142678), np.int32(142679))",514.7597903389545,maintenance_holes,0.0,node layer,FH219a,True
+FH219,FH219b,"(np.int32(144142),)",514.7597903389545,,,pipes,FH245,True
+FH248,FH248a,"(np.int32(144138), np.int32(144139))",966.0797698881069,maintenance_holes,0.0,node layer,FH248a,True
+FH248,FH248b,"(np.int32(149187), np.int32(149189), np.int32(149191))",966.0797698881069,,,pipes,FH248b,True
+FH275,FH275a,"(np.int32(149247), np.int32(149268))",53.88784027351119,maintenance_holes,0.0,node layer,FH275a,True
+FH275,FH275b,"(np.int32(149268), np.int32(149269))",53.88784027351119,,,pipes,FH276,True
+FH3014,FH3014a,"(np.int32(348428), np.int32(348429))",145.0635837283173,,,pipes,FH3014a,True
+FH3014,FH3014b,"(np.int32(348432),)",145.0635837283173,maintenance_holes,0.0,node layer,FH3014b,True
+FH3015,FH3015a,"(np.int32(348429),)",104.43581878402006,,,pipes,FH3019,True
+FH3015,FH3015b,"(np.int32(348432), np.int32(348433))",104.43581878402006,maintenance_holes,0.0,node layer,FH3015b,True
+FH7003,FH7003a,"(np.int32(143419), np.int32(143420))",1112.0222638635714,,,pipes,FH7003a,True
+FH7003,FH7003b,"(np.int32(144001), np.int32(149189))",1112.0222638635714,other_nodes,0.0,node layer,FH7003b,True
+HP447,HP447a,"(np.int32(142722),)",313.31052252155246,maintenance_holes,0.0,node layer,HP447a,False
+HP447,HP447b,"(np.int32(144027), np.int32(144033))",313.31052252155246,,,pipes,HP470,False
+HP7008,HP7008a,"(np.int32(143656),)",1873.222031461699,other_nodes,0.0,node layer,HP7008a,False
+HP7008,HP7008b,"(np.int32(144071), np.int32(144075))",1873.222031461699,,,pipes,HP7008b,False
+IN52,IN52a,"(np.int32(121555), np.int32(295462))",1288.570080972098,maintenance_holes,0.0,node layer,IN52a,False
+IN52,IN52b,"(np.int32(342543),)",1288.570080972098,,,pipes,IN52b,False
+OS1050,OS1050a,"(np.int32(131564),)",103.61340613713516,,,pipes,OS1501,False
+OS1050,OS1050b,"(np.int32(140265),)",103.61340613713516,maintenance_holes,0.0,node layer,OS1050b,False
+SB33,SB33a,"(np.int32(109573), np.int32(129068), np.int32(130561))",1444.9092317628133,maintenance_holes,0.0,node layer,SB33a,False
+SB33,SB33b,"(np.int32(112132),)",1444.9092317628133,,,pipes,SB33b,False
+SB702,SB702a,"(np.int32(107578),)",137.43299408719744,maintenance_holes,0.0,node layer,SB702a,False
+SB702,SB702b,"(np.int32(256230),)",137.43299408719744,,,pipes,SB7029,False
+SL251,SL251a,"(np.int32(144540), np.int32(147120))",71.3911673936187,maintenance_holes,0.0,node layer,SL251a,True
+SL251,SL251b,"(np.int32(144541),)",71.3911673936187,,,pipes,SL309,True
+SU396,SU396a,"(np.int32(319739), np.int32(319740))",54.13326448852602,maintenance_holes,0.0,node layer,SU396a,False
+SU396,SU396b,"(np.int32(319741),)",54.13326448852602,,,pipes,SU395,False
+SU402,SU402a,"(np.int32(319743), np.int32(319744))",56.56824050897924,maintenance_holes,0.0,node layer,SU402a,False
+SU402,SU402b,"(np.int32(319744),)",56.56824050897924,,,pipes,SU374,False
+SU455,SU455a,"(np.int32(335421),)",102.08417319510517,,,pipes,SU445,False
+SU455,SU455b,"(np.int32(335425), np.int32(335426))",102.08417319510517,maintenance_holes,0.0,node layer,SU455b,False
+VH272,VH272a,"(np.int32(118768), np.int32(119007))",77.81208090495004,maintenance_holes,0.0,node layer,VH272a,False
+VH272,VH272b,"(np.int32(255825),)",77.81208090495004,,,pipes,VH7012,False
+VH460,VH460a,"(np.int32(280233), np.int32(288640))",352.6743250082122,,,pipes,VH460a,False
+VH460,VH460b,"(np.int32(292259),)",352.6743250082122,maintenance_holes,0.0,node layer,VH460b,False
+WT2020,WT2020a,"(np.int32(123447),)",2197.6956161034823,maintenance_holes,0.0,node layer,WT2020a,False
+WT2020,WT2020b,"(np.int32(352664),)",2197.6956161034823,,,pipes,WT2020b,False
+WT2265,WT2265a,"(np.int32(142952), np.int32(142953))",1310.71613461933,maintenance_holes,0.0,node layer,WT2265a,True
+WT2265,WT2265b,"(np.int32(144195),)",1310.71613461933,,,pipes,WT2315,False
+WT2325,WT2325a,"(np.int32(144293),)",1076.5272508909925,maintenance_holes,0.0,node layer,WT2325a,False
+WT2325,WT2325b,"(np.int32(147520),)",1076.5272508909925,,,pipes,WT2370,True
+WV163,WV163a,"(np.int32(128719), np.int32(130345), np.int32(131288))",62.451527790742276,maintenance_holes,0.0,node layer,WV163a,False
+WV163,WV163b,"(np.int32(130994),)",62.451527790742276,,,pipes,WV407,False

@@ -1,0 +1,4 @@
+case,K,analysis,site_days_median,site_days_mean,site_days_p90,days_median,localised,null_declared,inconclusive,correct,correct_given_localised,correct_min_zone
+realistic,1,robust,72.000,56.542,80.000,36.000,0.537,0.000,0.463,0.525,0.978,0.050
+realistic,2,robust,66.000,71.446,120.000,22.000,0.673,0.000,0.327,0.660,0.980,0.175
+realistic,4,robust,75.000,96.760,200.000,15.000,0.787,0.000,0.213,0.760,0.966,0.325

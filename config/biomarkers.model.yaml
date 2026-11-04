@@ -1,0 +1,30 @@
+# aquakin model template: first-order decay of a target RNA marker and the
+# PMMoV normalizer, each with a theta^(T - ref_T) temperature correction.
+# Fields written as $${name} are filled from config/params.yaml by transport/kinetics.py;
+# no numeric values live here.
+model:
+  name: biomarker_decay
+  version: "0.1"
+  description: >
+    Passive-scalar biomarker decay for wastewater surveillance transport.
+    Two independent first-order decays. Rate constants in 1/d (aquakin
+    biological-model convention: time in days). All values are placeholders.
+
+species:
+  - {name: RNA,   default_concentration: 0.0, units: "gc/m3", description: "Target pathogen RNA"}
+  - {name: PMMoV, default_concentration: 0.0, units: "gc/m3", description: "Pepper mild mottle virus (normalizer)"}
+
+conditions:
+  - {name: T, default: ${T_sewer_K}, description: "Sewer temperature (K)"}
+
+parameters:
+  k_RNA:   {value: ${k_RNA}, units: "1/d", bounds: [1.0e-6, 100.0], transform: positive_log, temperature: {theta: ${theta_RNA}, ref_T: ${T_ref_K}}}
+  k_PMMoV: {value: ${k_PMMoV}, units: "1/d", bounds: [1.0e-6, 100.0], transform: positive_log, temperature: {theta: ${theta_PMMoV}, ref_T: ${T_ref_K}}}
+
+reactions:
+  - name: RNA_decay
+    rate: "k_RNA * [RNA]"
+    stoichiometry: {RNA: -1}
+  - name: PMMoV_decay
+    rate: "k_PMMoV * [PMMoV]"
+    stoichiometry: {PMMoV: -1}

@@ -1,0 +1,8 @@
+case,max_abs_dW_any_site,max_abs_dW_plant,max_abs_dW_WT1392,max_abs_dW_WT1420,OS2272_has_signal,OS2272_W_Z02,max_abs_dW_OS739
+base (k=0.247),0.0000,0.0000,0.0000,0.0000,False,,0.0000
+split_plus20,0.0125,0.0000,0.0000,0.0000,False,,0.0000
+split_minus20,0.0089,0.0005,0.0000,0.0007,False,,0.0001
+split_random20,0.0453,0.0004,0.0000,0.0006,False,,0.0001
+OS2272_active_alpha0.5,0.0282,0.0000,0.0000,0.0282,True,1.0000,0.0000
+OS2272_active_alpha0.68,0.0388,0.0000,0.0000,0.0388,True,1.0000,0.0000
+OS2272_active_alpha1,0.0583,0.0000,0.0000,0.0583,True,1.0000,0.0000

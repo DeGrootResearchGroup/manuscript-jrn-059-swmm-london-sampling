@@ -1,0 +1,641 @@
+element,id,gap,detail,filled_from,value,source,order
+pipe,103389,no_us_invert,at node GB91,,,,
+pipe,103389,no_ds_invert,at node GB160,,,,
+pipe,103642,no_us_invert,at node OS1092,,,,
+pipe,103642,no_ds_invert,at node OS1156,,,,
+pipe,103744,no_us_invert,at node OS1701,,,,
+pipe,103744,no_ds_invert,at node OS1235,,,,
+pipe,106150,no_us_invert,at node LA7002,,,,
+pipe,106150,no_ds_invert,at node LA19,,,,
+pipe,106676,no_us_invert,at node DN948,,,,
+pipe,107088,no_us_invert,at node OS1488,,,,
+pipe,107088,no_ds_invert,at node OS7020,,,,
+pipe,110032,no_ds_invert,at node WT2369,,,,
+pipe,111529,no_us_invert,at node BD7002 (force main),,,,
+pipe,111934,no_ds_invert,at node BD7001 (force main),,,,
+pipe,111961,no_us_invert,at node MC7012 (force main),,,,
+pipe,111961,no_ds_invert,at node MC7013 (force main),,,,
+pipe,112161,no_us_invert,at node WL7001 (force main),,,,
+pipe,112197,no_us_invert,at node SH7001 (force main),,,,
+pipe,112245,no_us_invert,at node BD140,,,,
+pipe,112260,no_ds_invert,at node BD140,,,,
+pipe,112355,no_us_invert,at node MC6004 (force main),,,,
+pipe,112355,no_ds_invert,at node MC7012 (force main),,,,
+pipe,112358,no_us_invert,at node WT529,,,,
+pipe,112358,no_ds_invert,at node WT530,,,,
+pipe,112385,no_us_invert,at node WL6001 (force main),,,,
+pipe,112385,no_ds_invert,at node WL7001 (force main),,,,
+pipe,112511,no_us_invert,at node MC7013 (force main),,,,
+pipe,112511,no_ds_invert,at node MC587 (force main),force_main_discharge,278.263,node MC587 invert 278.063,212
+pipe,112540,no_us_invert,at node OS1535,,,,
+pipe,112555,no_us_invert,at node BD7001 (force main),,,,
+pipe,112555,no_ds_invert,at node BD7002 (force main),,,,
+pipe,113797,no_us_invert,at node OS1011,,,,
+pipe,113797,no_ds_invert,at node OS1014,,,,
+pipe,116108,no_us_invert,at node DS7016,,,,
+pipe,116288,no_us_invert,at node WT531,,,,
+pipe,116288,no_ds_invert,at node WT532,,,,
+pipe,116422,no_us_invert,at node WT530,,,,
+pipe,116422,no_ds_invert,at node WT531,,,,
+pipe,116485,no_us_invert,at node CV7027,,,,
+pipe,116809,no_us_invert,at node DS491,,,,
+pipe,116964,no_us_invert,at node TB504,,,,
+pipe,116964,no_ds_invert,at node TB824,,,,
+pipe,118279,no_us_invert,at node PC22,,,,
+pipe,118556,no_ds_invert,at node CH110,,,,
+pipe,118744,no_us_invert,at node CV7604,,,,
+pipe,119995,no_us_invert,at node OS1237,,,,
+pipe,120645,no_us_invert,at node WT1780,,,,
+pipe,120710,no_ds_invert,at node WT1780,,,,
+pipe,123517,no_us_invert,at node GB152,,,,
+pipe,123517,no_ds_invert,at node GB45,,,,
+pipe,124132,no_us_invert,at node WT1357,,,,
+pipe,124132,no_ds_invert,at node WT1358,,,,
+pipe,125603,no_us_invert,at node WT184,,,,
+pipe,125603,no_ds_invert,at node WT185,,,,
+pipe,125604,no_us_invert,at node WT1193,,,,
+pipe,125604,no_ds_invert,at node WT1194,,,,
+pipe,125774,no_us_invert,at node MC198,,,,
+pipe,125774,no_ds_invert,at node MC199,,,,
+pipe,125830,no_us_invert,at node WT185,,,,
+pipe,125830,no_ds_invert,at node WT186,,,,
+pipe,125849,no_us_invert,at node WT1209,,,,
+pipe,125849,no_ds_invert,at node WT1210,,,,
+pipe,125862,no_us_invert,at node WT1206,,,,
+pipe,125862,no_ds_invert,at node WT1207,,,,
+pipe,125872,no_us_invert,at node WT1195,,,,
+pipe,125872,no_ds_invert,at node WT1196,,,,
+pipe,125873,no_us_invert,at node WT1196,,,,
+pipe,125873,no_ds_invert,at node WT1201,,,,
+pipe,125944,no_us_invert,at node WT1212,,,,
+pipe,125944,no_ds_invert,at node WT1213,,,,
+pipe,125993,no_us_invert,at node TB323,,,,
+pipe,125993,no_ds_invert,at node TB7022,,,,
+pipe,126013,no_us_invert,at node WT1210,,,,
+pipe,126013,no_ds_invert,at node WT1212,,,,
+pipe,126020,no_us_invert,at node WO820,,,,
+pipe,126020,no_ds_invert,at node WO816,,,,
+pipe,126087,no_us_invert,at node WT1662,,,,
+pipe,126087,no_ds_invert,at node WT1196,,,,
+pipe,126097,no_us_invert,at node WT1343,,,,
+pipe,126097,no_ds_invert,at node WT1344,,,,
+pipe,126131,no_us_invert,at node TB324,,,,
+pipe,126131,no_ds_invert,at node TB325,,,,
+pipe,126136,no_us_invert,at node WT1208,,,,
+pipe,126136,no_ds_invert,at node WT1209,,,,
+pipe,126164,no_us_invert,at node WT1211,,,,
+pipe,126164,no_ds_invert,at node WT1212,,,,
+pipe,126192,no_us_invert,at node WR1007,,,,
+pipe,126192,no_ds_invert,at node WR1008,,,,
+pipe,126215,no_us_invert,at node TB332,,,,
+pipe,126215,no_ds_invert,at node TB731,,,,
+pipe,126216,no_us_invert,at node WT1194,,,,
+pipe,126216,no_ds_invert,at node WT1662,,,,
+pipe,126220,no_us_invert,at node WT1207,,,,
+pipe,126220,no_ds_invert,at node WT1209,,,,
+pipe,126302,no_us_invert,at node DS1599,,,,
+pipe,126302,no_ds_invert,at node DN7013,,,,
+pipe,126509,no_us_invert,at node PC4,,,,
+pipe,126509,no_ds_invert,at node PC301,,,,
+pipe,126537,no_us_invert,at node DS7026 (force main),,,,
+pipe,126562,no_us_invert,at node OS1887,,,,
+pipe,126562,no_ds_invert,at node OS1886,,,,
+pipe,126579,no_us_invert,at node PC7001,,,,
+pipe,126758,no_us_invert,at node MC657,,,,
+pipe,126758,no_ds_invert,at node MC305,,,,
+pipe,126874,no_us_invert,at node WR738,,,,
+pipe,126946,no_us_invert,at node WR683,,,,
+pipe,127029,no_us_invert,at node OS449,,,,
+pipe,127263,no_us_invert,at node OS448,,,,
+pipe,127263,no_ds_invert,at node OS449,,,,
+pipe,127284,no_us_invert,at node OS1891,,,,
+pipe,127284,no_ds_invert,at node OS1900,,,,
+pipe,127365,no_us_invert,at node WO817,,,,
+pipe,127365,no_ds_invert,at node WO2159,,,,
+pipe,127366,no_us_invert,at node OS1884,,,,
+pipe,127366,no_ds_invert,at node OS890,,,,
+pipe,127388,no_us_invert,at node OS1890,,,,
+pipe,127388,no_ds_invert,at node OS1889,,,,
+pipe,127451,no_us_invert,at node OS1889,,,,
+pipe,127451,no_ds_invert,at node OS1888,,,,
+pipe,127728,no_us_invert,at node OS1893,,,,
+pipe,127728,no_ds_invert,at node OS1892,,,,
+pipe,127803,no_us_invert,at node OS1888,,,,
+pipe,127803,no_ds_invert,at node OS1887,,,,
+pipe,127956,no_us_invert,at node MC655,,,,
+pipe,127956,no_ds_invert,at node MC130,,,,
+pipe,127959,no_us_invert,at node OS1892,,,,
+pipe,127959,no_ds_invert,at node OS1891,,,,
+pipe,128387,no_us_invert,at node OS1886,,,,
+pipe,128387,no_ds_invert,at node OS1885,,,,
+pipe,128574,no_ds_invert,at node OS2319,,,,
+pipe,128645,no_us_invert,at node OS1900,,,,
+pipe,128645,no_ds_invert,at node OS1890,,,,
+pipe,128725,no_us_invert,at node OS2270,,,,
+pipe,128725,no_ds_invert,at node OS2271,,,,
+pipe,128766,no_us_invert,at node MC664,,,,
+pipe,128766,no_ds_invert,at node MC663,,,,
+pipe,128918,no_us_invert,at node OS1885,,,,
+pipe,128918,no_ds_invert,at node OS1884,,,,
+pipe,129525,no_us_invert,at node CH110,,,,
+pipe,129640,no_us_invert,at node WT1370,,,,
+pipe,129640,no_ds_invert,at node WT1371,,,,
+pipe,129667,no_us_invert,at node WR1075,,,,
+pipe,129676,no_us_invert,at node MC663,,,,
+pipe,129676,no_ds_invert,at node MC234,,,,
+pipe,130025,no_us_invert,at node OS6009 (force main),,,,
+pipe,130025,no_ds_invert,at node OS42 (force main),force_main_discharge,272.07,node OS42 invert 271.87,213
+pipe,130174,no_us_invert,at node WT1371,,,,
+pipe,130174,no_ds_invert,at node WT1373,,,,
+pipe,130506,no_us_invert,at node TB389,,,,
+pipe,130506,no_ds_invert,at node TB390,,,,
+pipe,130588,no_us_invert,at node OS1544,,,,
+pipe,130588,no_ds_invert,at node OS351,,,,
+pipe,130657,no_us_invert,at node WT2389,,,,
+pipe,130855,no_us_invert,at node WT7065,,,,
+pipe,131007,no_us_invert,at node OS2300,,,,
+pipe,131385,no_us_invert,at node MC304,,,,
+pipe,132597,no_ds_invert,at node WT7063,,,,
+pipe,136010,no_ds_invert,at node SH7001 (force main),,,,
+pipe,136279,no_us_invert,at node WM429,,,,
+pipe,136279,no_ds_invert,at node WM6003,,,,
+pipe,136518,no_us_invert,at node WM7002,,,,
+pipe,136518,no_ds_invert,at node WM765,,,,
+pipe,136634,no_us_invert,at node TB739,,,,
+pipe,136634,no_ds_invert,at node TB694,,,,
+pipe,137238,no_us_invert,at node WM1739,,,,
+pipe,137289,no_ds_invert,at node WM6002,,,,
+pipe,137291,no_us_invert,at node PM6002 (force main),,,,
+pipe,137291,no_ds_invert,at node PM171 (force main),force_main_discharge,273.07,node PM171 invert 272.87,214
+pipe,137558,no_ds_invert,at node TB739,,,,
+pipe,138529,no_ds_invert,at node CV7603,,,,
+pipe,138607,no_us_invert,at node TB743,,,,
+pipe,138607,no_ds_invert,at node TB7009,,,,
+pipe,138864,no_ds_invert,at node WM1738,,,,
+pipe,138984,no_us_invert,at node TB868,,,,
+pipe,139526,no_ds_invert,at node WM1732,,,,
+pipe,139784,no_us_invert,at node MC669,,,,
+pipe,139784,no_ds_invert,at node MC130,,,,
+pipe,139921,no_us_invert,at node OS6001 (force main),,,,
+pipe,139921,no_ds_invert,at node OS869 (force main),force_main_discharge,242.19,node OS869 invert 241.99,215
+pipe,140716,no_us_invert,at node OS1301,,,,
+pipe,140716,no_ds_invert,at node OS770,,,,
+pipe,140998,no_us_invert,at node MC670,,,,
+pipe,140998,no_ds_invert,at node MC121,,,,
+pipe,140999,no_us_invert,at node MC671,,,,
+pipe,140999,no_ds_invert,at node MC670,,,,
+pipe,141038,no_us_invert,at node MC672,,,,
+pipe,141038,no_ds_invert,at node MC657,,,,
+pipe,141039,no_us_invert,at node MC674,,,,
+pipe,141039,no_ds_invert,at node MC673,,,,
+pipe,141040,no_us_invert,at node MC673,,,,
+pipe,141040,no_ds_invert,at node MC672,,,,
+pipe,141275,no_ds_invert,at node WL6001,,,,
+pipe,142170,no_ds_invert,at node SL179,,,,
+pipe,143489,unknown_shape,no cross-section: shape code '',shape_codes,CIRCULAR,shape code '',1
+pipe,143490,unknown_shape,no cross-section: shape code '',shape_codes,CIRCULAR,shape code '',2
+pipe,143509,unknown_shape,no cross-section: shape code '',shape_codes,CIRCULAR,shape code '',3
+pipe,144572,no_ds_invert,at node CV396,,,,
+pipe,145041,unknown_shape,no cross-section: shape code '',shape_codes,CIRCULAR,shape code '',4
+pipe,145045,no_us_invert,at node WT2348,,,,
+pipe,145045,no_ds_invert,at node WT2347,,,,
+pipe,145056,unknown_shape,no cross-section: shape code '',shape_codes,CIRCULAR,shape code '',5
+pipe,159410,no_us_invert,at node OS2235,,,,
+pipe,159410,no_ds_invert,at node OS2234,,,,
+pipe,163451,no_us_invert,at node OS1526,,,,
+pipe,163451,no_ds_invert,at node OS7047,,,,
+pipe,163452,no_us_invert,at node OS7047,,,,
+pipe,172272,no_us_invert,at node WT2354,,,,
+pipe,172272,no_ds_invert,at node WT2227,,,,
+pipe,172278,no_us_invert,at node WT2356,,,,
+pipe,172278,no_ds_invert,at node WT2229,,,,
+pipe,173073,no_us_invert,at node CV377,,,,
+pipe,173075,no_us_invert,at node CV382,,,,
+pipe,173075,no_ds_invert,at node CV7013,,,,
+pipe,173077,no_us_invert,at node CV379,,,,
+pipe,179495,no_us_invert,at node SL368,,,,
+pipe,179495,no_ds_invert,at node SL369,,,,
+pipe,179496,no_us_invert,at node SL369,,,,
+pipe,179496,no_ds_invert,at node WT329,,,,
+pipe,262231,no_us_invert,at node WO2146,,,,
+pipe,262231,no_ds_invert,at node WO612,,,,
+pipe,262232,no_us_invert,at node WO2164,,,,
+pipe,262232,no_ds_invert,at node WO2146,,,,
+pipe,262233,no_us_invert,at node WO2148,,,,
+pipe,262233,no_ds_invert,at node WO2147,,,,
+pipe,262234,no_us_invert,at node WO2149,,,,
+pipe,262234,no_ds_invert,at node WO2148,,,,
+pipe,262235,no_us_invert,at node WO2145,,,,
+pipe,262235,no_ds_invert,at node WO2150,,,,
+pipe,262236,no_us_invert,at node WO2150,,,,
+pipe,262236,no_ds_invert,at node WO2149,,,,
+pipe,263826,no_us_invert,at node TB7021,,,,
+pipe,263826,no_ds_invert,at node TB324,,,,
+pipe,263827,no_us_invert,at node TB7022,,,,
+pipe,263827,no_ds_invert,at node TB7021,,,,
+pipe,273054,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.2), 0.0)",downstream pipe 273055,10
+pipe,273054,no_us_invert,at node WO2163,,,,
+pipe,273054,no_ds_invert,at node WO2162,,,,
+pipe,273055,no_us_invert,at node WO2162,,,,
+pipe,273055,no_ds_invert,at node WO2161,,,,
+pipe,273056,no_us_invert,at node WO2161,,,,
+pipe,273056,no_ds_invert,at node WO2160,,,,
+pipe,273057,no_us_invert,at node WO2160,,,,
+pipe,273057,no_ds_invert,at node WO2149,,,,
+pipe,283433,no_us_invert,at node OS2272,,,,
+pipe,283433,no_ds_invert,at node WT6011,,,,
+pipe,283434,no_us_invert,at node OS2271,,,,
+pipe,283434,no_ds_invert,at node OS2272,,,,
+pipe,283435,no_us_invert,at node OS7035,,,,
+pipe,283435,no_ds_invert,at node OS2270,,,,
+pipe,299476,no_size,no cross-section: CIRCULAR needs diameter,height_width,"('CIRCULAR', np.float64(0.2), 0.0)",height = width,7
+pipe,299478,no_size,no cross-section: CIRCULAR needs diameter,height_width,"('CIRCULAR', np.float64(0.2), 0.0)",height = width,8
+pipe,315992,no_size,no cross-section: CIRCULAR needs diameter,height_width,"('CIRCULAR', np.float64(0.15), 0.0)",height = width,9
+pipe,315992,no_us_invert,at node LA6001 (force main),,,,
+pipe,315992,no_ds_invert,at node SL170 (force main),force_main_discharge,252.103,node SL170 invert 251.903,216
+pipe,318951,no_us_invert,at node TB7030,,,,
+pipe,319152,no_us_invert,at node DS1881,,,,
+pipe,319153,no_us_invert,at node DS1882,,,,
+pipe,319154,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.25), 0.0)",downstream pipe 319155,15
+pipe,319154,no_us_invert,at node DS7106,,,,
+pipe,319154,no_ds_invert,at node DS1880,,,,
+pipe,319155,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.25), 0.0)",downstream pipe 126027,11
+pipe,319155,no_us_invert,at node DS1880,,,,
+pipe,319155,no_ds_invert,at node DS213,,,,
+pipe,319380,no_ds_invert,at node GB6002,,,,
+pipe,319491,no_us_invert,at node DN919,,,,
+pipe,319494,no_us_invert,at node DN925,,,,
+pipe,319497,no_ds_invert,at node DN592,,,,
+pipe,319498,no_us_invert,at node DN926,,,,
+pipe,319498,no_ds_invert,at node DN923,,,,
+pipe,319507,no_us_invert,at node DN753,,,,
+pipe,319508,no_ds_invert,at node DN598,,,,
+pipe,319509,no_us_invert,at node DN752,,,,
+pipe,319509,no_ds_invert,at node DN598,,,,
+pipe,319968,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.25), 0.0)",downstream pipe 134616,12
+pipe,321293,no_ds_invert,at node OS1288,,,,
+pipe,321738,no_us_invert,at node CV7024,,,,
+pipe,321738,no_ds_invert,at node CV387,,,,
+pipe,321739,no_us_invert,at node CV387,,,,
+pipe,321855,no_us_invert,at node CV336,,,,
+pipe,321855,no_ds_invert,at node CV7024,,,,
+pipe,323896,no_us_invert,at node WT2369,,,,
+pipe,324707,no_us_invert,at node CV396,,,,
+pipe,325215,no_us_invert,at node TB860,,,,
+pipe,325215,no_ds_invert,at node TB385,,,,
+pipe,325216,no_us_invert,at node TB861,,,,
+pipe,325216,no_ds_invert,at node TB385,,,,
+pipe,325592,no_us_invert,at node WT7063,,,,
+pipe,325593,no_ds_invert,at node WT7064,,,,
+pipe,325594,no_us_invert,at node WT7064,,,,
+pipe,325595,no_ds_invert,at node WT7065,,,,
+pipe,325596,no_us_invert,at node WT7066,,,,
+pipe,326010,no_us_invert,at node WO2159,,,,
+pipe,326010,no_ds_invert,at node WO256,,,,
+pipe,326881,no_us_invert,at node WM1732,,,,
+pipe,328055,no_ds_invert,at node OS2300,,,,
+pipe,328057,no_ds_invert,at node WR1075,,,,
+pipe,329305,no_us_invert,at node CV397,,,,
+pipe,329306,no_ds_invert,at node CV397,,,,
+pipe,329745,no_ds_invert,at node TB868,,,,
+pipe,331852,no_ds_invert,at node DN948,,,,
+pipe,339302,no_us_invert,at node FH3000,,,,
+pipe,339302,no_ds_invert,at node FH203,,,,
+pipe,341326,no_us_invert,at node OS3005,,,,
+pipe,341326,no_ds_invert,at node OS3006,,,,
+pipe,341327,no_us_invert,at node OS3006,,,,
+pipe,341327,no_ds_invert,at node OS1153,,,,
+pipe,341330,no_us_invert,at node BD3000,,,,
+pipe,341330,no_ds_invert,at node BD3001,,,,
+pipe,342135,no_us_invert,at node SL3000,,,,
+pipe,342135,no_ds_invert,at node SL75,,,,
+pipe,343417,no_us_invert,at node WM1738,,,,
+pipe,343433,no_ds_invert,at node WM1739,,,,
+pipe,343487,no_us_invert,at node DN921,,,,
+pipe,343487,no_ds_invert,at node DN919,,,,
+pipe,343495,no_us_invert,at node DS3004,,,,
+pipe,343495,no_ds_invert,at node DS509,,,,
+pipe,343770,no_us_invert,at node SH3000,,,,
+pipe,343770,no_ds_invert,at node SH30,,,,
+pipe,344166,no_us_invert,at node SL3023,,,,
+pipe,344166,no_ds_invert,at node SL7025,,,,
+pipe,344167,no_us_invert,at node SL3024,,,,
+pipe,344167,no_ds_invert,at node SL3023,,,,
+pipe,347578,no_us_invert,at node WO2147,,,,
+pipe,347578,no_ds_invert,at node WO2164,,,,
+pipe,348414,no_us_invert,at node FH7502,,,,
+pipe,348421,no_us_invert,at node FH7501,,,,
+pipe,348489,no_us_invert,at node DN758,,,,
+pipe,348489,no_ds_invert,at node DN757,,,,
+pipe,348490,no_us_invert,at node DN3008,,,,
+pipe,349741,no_us_invert,at node OS2319,,,,
+pipe,349741,no_ds_invert,at node OS1394,,,,
+pipe,350285,no_us_invert,at node OS7108,,,,
+pipe,350285,no_ds_invert,at node CV325,,,,
+pipe,350757,no_us_invert,at node WT2388,,,,
+pipe,350757,no_ds_invert,at node WT1604,,,,
+pipe,350830,no_us_invert,at node OS3033,,,,
+pipe,350830,no_ds_invert,at node OS2165,,,,
+pipe,351848,no_us_invert,at node CV3119,,,,
+pipe,351848,no_ds_invert,at node CV7601,,,,
+pipe,351857,no_us_invert,at node cv3001,,,,
+pipe,351857,no_ds_invert,at node CV7604,,,,
+pipe,352167,no_ds_invert,at node WT2389,,,,
+pipe,353893,no_us_invert,at node WM3002,,,,
+pipe,353893,no_ds_invert,at node WM3003,,,,
+pipe,353894,no_us_invert,at node WM3003,,,,
+pipe,353894,no_ds_invert,at node WM3004,,,,
+pipe,353895,no_us_invert,at node WM3004,,,,
+pipe,353895,no_ds_invert,at node WM3005,,,,
+pipe,353896,no_us_invert,at node WM3005,,,,
+pipe,353896,no_ds_invert,at node WM3006,,,,
+pipe,353897,no_us_invert,at node WM3006,,,,
+pipe,353897,no_ds_invert,at node WM1085,,,,
+pipe,353898,no_us_invert,at node WM3007,,,,
+pipe,353898,no_ds_invert,at node WM1085,,,,
+pipe,356372,no_us_invert,at node OS3115,,,,
+pipe,356372,no_ds_invert,at node OS2175,,,,
+pipe,356373,no_us_invert,at node OS3122,,,,
+pipe,356373,no_ds_invert,at node OS3121,,,,
+pipe,356374,no_us_invert,at node OS3121,,,,
+pipe,356374,no_ds_invert,at node OS3120,,,,
+pipe,356375,no_us_invert,at node OS3120,,,,
+pipe,356375,no_ds_invert,at node OS3119,,,,
+pipe,356376,no_us_invert,at node OS3119,,,,
+pipe,356376,no_ds_invert,at node OS3118,,,,
+pipe,356377,no_us_invert,at node OS3118,,,,
+pipe,356377,no_ds_invert,at node OS3117,,,,
+pipe,356378,no_us_invert,at node OS3117,,,,
+pipe,356378,no_ds_invert,at node OS3116,,,,
+pipe,356379,no_us_invert,at node OS3116,,,,
+pipe,356379,no_ds_invert,at node OS3115,,,,
+pipe,356748,no_us_invert,at node CV380,,,,
+pipe,356748,no_ds_invert,at node CV362,,,,
+pipe,360080,unknown_shape,no cross-section: shape code nan,shape_codes,CIRCULAR,shape code nan,6
+pipe,360080,no_size,,size_fill,"('CIRCULAR', np.float64(1.05), 0.0)",downstream pipe 131476,13
+pipe,360080,no_us_invert,at node OK913,,,,
+pipe,360080,no_ds_invert,at node OK7013,,,,
+pipe,360553,no_us_invert,at node WR773,,,,
+pipe,360553,no_ds_invert,at node WR3020,,,,
+pipe,360554,no_us_invert,at node WR3020,,,,
+pipe,360554,no_ds_invert,at node WR3019,,,,
+pipe,360555,no_us_invert,at node WR3019,,,,
+pipe,360555,no_ds_invert,at node WR3018,,,,
+pipe,360556,no_us_invert,at node WR3018,,,,
+pipe,360556,no_ds_invert,at node WR3017,,,,
+pipe,360557,no_us_invert,at node WR3017,,,,
+pipe,360557,no_ds_invert,at node WR928,,,,
+pipe,360558,no_us_invert,at node OS7506,,,,
+pipe,360558,no_ds_invert,at node OS1335,,,,
+pipe,360559,no_us_invert,at node OS1335,,,,
+pipe,360559,no_ds_invert,at node OS1333,,,,
+pipe,360560,no_us_invert,at node OS7507,,,,
+pipe,360560,no_ds_invert,at node OS3034,,,,
+pipe,360561,no_us_invert,at node OS3034,,,,
+pipe,360561,no_ds_invert,at node OS3035,,,,
+pipe,360562,no_us_invert,at node OS3035,,,,
+pipe,360562,no_ds_invert,at node OS1339,,,,
+pipe,361025,no_us_invert,at node WO3004,,,,
+pipe,361025,no_ds_invert,at node SL3036,,,,
+pipe,361026,no_us_invert,at node WO3003,,,,
+pipe,361026,no_ds_invert,at node SL3036,,,,
+pipe,361027,no_us_invert,at node SL3036,,,,
+pipe,361027,no_ds_invert,at node SL3035,,,,
+pipe,361028,no_us_invert,at node SL3035,,,,
+pipe,361028,no_ds_invert,at node SL3034,,,,
+pipe,361029,no_us_invert,at node SL3034,,,,
+pipe,361029,no_ds_invert,at node SL3033,,,,
+pipe,361030,no_us_invert,at node SL3033,,,,
+pipe,361030,no_ds_invert,at node SL3032,,,,
+pipe,361031,no_us_invert,at node SL3032,,,,
+pipe,361031,no_ds_invert,at node SL3031,,,,
+pipe,361032,no_us_invert,at node SL3031,,,,
+pipe,361032,no_ds_invert,at node SL3030,,,,
+pipe,361033,no_us_invert,at node SL3030,,,,
+pipe,361033,no_ds_invert,at node SL7040,,,,
+pipe,362284,no_us_invert,at node TB7500,,,,
+pipe,362284,no_ds_invert,at node TB470,,,,
+pipe,363498,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.3), 0.0)",downstream pipe 363499,16
+pipe,363498,no_us_invert,at node WR3101,,,,
+pipe,363498,no_ds_invert,at node WR3102,,,,
+pipe,363499,no_size,no cross-section: CIRCULAR needs diameter,size_fill,"('CIRCULAR', np.float64(0.3), 0.0)",downstream pipe 120928,14
+pipe,363499,no_us_invert,at node WR3102,,,,
+pipe,363499,no_ds_invert,at node WR675,,,,
+pipe,96979,no_us_invert,at node WT1358,,,,
+pipe,96979,no_ds_invert,at node WT1359,,,,
+pipe,97351,no_us_invert,at node WT1360,,,,
+pipe,97351,no_ds_invert,at node WT1367,,,,
+pipe,97486,no_ds_invert,at node WT1360,,,,
+pipe,97861,no_us_invert,at node WT1362,,,,
+pipe,97861,no_ds_invert,at node WT1367,,,,
+pipe,97862,no_us_invert,at node WT1364,,,,
+pipe,97862,no_ds_invert,at node WT1365,,,,
+pipe,97872,no_us_invert,at node WT1376,,,,
+pipe,97872,no_ds_invert,at node WT1808,,,,
+pipe,97908,no_us_invert,at node WT1359,,,,
+pipe,97908,no_ds_invert,at node WT1360,,,,
+pipe,97941,no_us_invert,at node WT1375,,,,
+pipe,97941,no_ds_invert,at node WT1376,,,,
+pipe,97977,no_us_invert,at node WT1363,,,,
+pipe,97977,no_ds_invert,at node WT1364,,,,
+pipe,98077,no_us_invert,at node WT1365,,,,
+pipe,98077,no_ds_invert,at node WT1366,,,,
+pipe,98126,no_us_invert,at node WT1361,,,,
+pipe,98126,no_ds_invert,at node WT1362,,,,
+pipe,98182,no_us_invert,at node WT1366,,,,
+pipe,98182,no_ds_invert,at node WT1367,,,,
+node,BD140,no_node_invert,no invert from any pipe,interpolate,239.4221,nodes BD74 (82.9 m up) and BD76 (5.5 m down),18
+node,BD3000,no_node_invert,no invert from any pipe,headwater_slope,239.017,node BD3001 (78.4 m down) at slope 0.005,19
+node,BD7001,no_node_invert,no invert from any pipe,interpolate,235.5042,nodes BD6001 (71.6 m up) and BD7004 (226.7 m down),20
+node,BD7002,no_node_invert,no invert from any pipe,interpolate,238.091,nodes BD6001 (205.4 m up) and BD7004 (92.9 m down),21
+node,CV336,no_node_invert,no invert from any pipe,headwater_slope,235.4195,node CV388 (41.9 m down) at slope 0.005,22
+node,CV377,no_node_invert,no invert from any pipe,headwater_slope,237.5285,node CV7012 (9.1 m down) at slope 0.005,23
+node,CV379,no_node_invert,no invert from any pipe,headwater_slope,237.1995,node CV7014 (19.9 m down) at slope 0.005,24
+node,CV380,no_node_invert,no invert from any pipe,headwater_slope,233.485,node CV362 (41.0 m down) at slope 0.005,25
+node,CV382,no_node_invert,no invert from any pipe,headwater_slope,237.2795,node CV7013 (35.9 m down) at slope 0.005,26
+node,CV387,no_node_invert,no invert from any pipe,headwater_slope,235.28,node CV388 (14.0 m down) at slope 0.005,27
+node,CV396,no_node_invert,no invert from any pipe,interpolate,235.3533,nodes CV47 (26.3 m up) and CV7004 (34.6 m down),28
+node,CV397,no_node_invert,no invert from any pipe,interpolate,230.9964,nodes CV7025 (0.8 m up) and CV226 (11.0 m down),29
+node,CV7024,no_node_invert,no invert from any pipe,headwater_slope,235.3915,node CV388 (36.3 m down) at slope 0.005,30
+node,CV7027,no_node_invert,no invert from any pipe,headwater_slope,230.606,node CV184 (28.2 m down) at slope 0.005,31
+node,CV7604,no_node_invert,no invert from any pipe,headwater_slope,232.46,node CV133 (77.6 m down) at slope 0.005,32
+node,DN752,no_node_invert,no invert from any pipe,headwater_slope,245.839,node DN598 (19.8 m down) at slope 0.005,33
+node,DN753,no_node_invert,no invert from any pipe,headwater_slope,246.0905,node DN927 (20.1 m down) at slope 0.005,34
+node,DN925,no_node_invert,no invert from any pipe,headwater_slope,244.368,node DN924 (5.6 m down) at slope 0.005,35
+node,DN948,no_node_invert,no invert from any pipe,interpolate,244.259,nodes DN483 (10.1 m up) and DN484 (65.9 m down),36
+node,DS1599,no_node_invert,no invert from any pipe,headwater_slope,243.954,node DN7013 (50.0 m down) at slope 0.005,37
+node,DS1880,no_node_invert,no invert from any pipe,headwater_slope,248.302,node DS213 (12.8 m down) at slope 0.005,38
+node,DS1881,no_node_invert,no invert from any pipe,headwater_slope,249.364,node DS211 (22.8 m down) at slope 0.005,39
+node,DS1882,no_node_invert,no invert from any pipe,headwater_slope,249.342,node DS211 (18.4 m down) at slope 0.005,40
+node,DS3004,no_node_invert,no invert from any pipe,headwater_slope,232.725,node DS509 (4.4 m down) at slope 0.005,41
+node,DS491,no_node_invert,no invert from any pipe,headwater_slope,233.3035,node DS509 (120.1 m down) at slope 0.005,42
+node,DS7016,no_node_invert,no invert from any pipe,headwater_slope,244.785,node DS358 (42.0 m down) at slope 0.005,43
+node,DS7026,no_node_invert,no invert from any pipe,headwater_slope,237.196,node DS492 (11.2 m down) at slope 0.005,44
+node,DS7106,no_node_invert,no invert from any pipe,headwater_slope,248.3855,node DS213 (29.5 m down) at slope 0.005,45
+node,FH3000,no_node_invert,no invert from any pipe,headwater_slope,270.2375,node FH203 (35.7 m down) at slope 0.005,46
+node,FH7501,no_node_invert,no invert from any pipe,headwater_slope,271.634,node FH3007 (2.8 m down) at slope 0.005,47
+node,FH7502,no_node_invert,no invert from any pipe,headwater_slope,271.2595,node FH3025 (2.3 m down) at slope 0.005,48
+node,GB152,no_node_invert,no invert from any pipe,headwater_slope,247.1845,node GB45 (28.9 m down) at slope 0.005,49
+node,MC198,no_node_invert,no invert from any pipe,headwater_slope,263.9535,node MC199 (14.5 m down) at slope 0.005,50
+node,MC304,no_node_invert,no invert from any pipe,headwater_slope,237.2745,node MC305 (54.9 m down) at slope 0.005,51
+node,MC6004,no_node_invert,no invert from any pipe,headwater_slope,286.728,node MC587 (1733.0 m down) at slope 0.005,52
+node,MC655,no_node_invert,no invert from any pipe,headwater_slope,246.882,node MC130 (31.2 m down) at slope 0.005,53
+node,MC657,no_node_invert,no invert from any pipe,headwater_slope,237.2125,node MC305 (42.5 m down) at slope 0.005,54
+node,MC663,no_node_invert,no invert from any pipe,headwater_slope,247.1795,node MC234 (13.1 m down) at slope 0.005,55
+node,MC664,no_node_invert,no invert from any pipe,headwater_slope,247.51,node MC234 (79.2 m down) at slope 0.005,56
+node,MC669,no_node_invert,no invert from any pipe,headwater_slope,246.9635,node MC130 (47.5 m down) at slope 0.005,57
+node,MC670,no_node_invert,no invert from any pipe,headwater_slope,238.6595,node MC121 (14.3 m down) at slope 0.005,58
+node,MC671,no_node_invert,no invert from any pipe,headwater_slope,238.7715,node MC121 (36.7 m down) at slope 0.005,59
+node,MC672,no_node_invert,no invert from any pipe,headwater_slope,237.4295,node MC305 (85.9 m down) at slope 0.005,60
+node,MC673,no_node_invert,no invert from any pipe,headwater_slope,237.824,node MC305 (164.8 m down) at slope 0.005,61
+node,MC674,no_node_invert,no invert from any pipe,headwater_slope,238.248,node MC305 (249.6 m down) at slope 0.005,62
+node,MC7012,no_node_invert,no invert from any pipe,headwater_slope,279.9805,node MC587 (383.5 m down) at slope 0.005,63
+node,MC7013,no_node_invert,no invert from any pipe,headwater_slope,279.5555,node MC587 (298.5 m down) at slope 0.005,64
+node,OK913,no_node_invert,no invert from any pipe,headwater_slope,229.2515,node OK7013 (29.1 m down) at slope 0.005,65
+node,OS1237,no_node_invert,no invert from any pipe,headwater_slope,245.84,node OS1699 (53.0 m down) at slope 0.005,66
+node,OS1488,no_node_invert,no invert from any pipe,headwater_slope,251.359,node OS7020 (8.0 m down) at slope 0.005,67
+node,OS1526,no_node_invert,no invert from any pipe,headwater_slope,250.2375,node OS2237 (62.3 m down) at slope 0.005,68
+node,OS1535,no_node_invert,no invert from any pipe,headwater_slope,274.8225,node OS1532 (52.5 m down) at slope 0.005,69
+node,OS1544,no_node_invert,no invert from any pipe,headwater_slope,248.22,node OS351 (10.4 m down) at slope 0.005,70
+node,OS1701,no_node_invert,no invert from any pipe,headwater_slope,246.192,node OS1235 (51.8 m down) at slope 0.005,71
+node,OS1884,no_node_invert,no invert from any pipe,interpolate,264.0825,nodes OS1893 (878.9 m up) and OS890 (104.2 m down),72
+node,OS1885,no_node_invert,no invert from any pipe,interpolate,265.3714,nodes OS1893 (788.0 m up) and OS890 (195.1 m down),73
+node,OS1886,no_node_invert,no invert from any pipe,interpolate,266.3413,nodes OS1893 (719.6 m up) and OS890 (263.5 m down),74
+node,OS1887,no_node_invert,no invert from any pipe,interpolate,266.7299,nodes OS1893 (692.2 m up) and OS890 (290.9 m down),75
+node,OS1888,no_node_invert,no invert from any pipe,interpolate,267.8883,nodes OS1893 (610.5 m up) and OS890 (372.6 m down),76
+node,OS1889,no_node_invert,no invert from any pipe,interpolate,268.2031,nodes OS1893 (588.3 m up) and OS890 (394.8 m down),77
+node,OS1890,no_node_invert,no invert from any pipe,interpolate,270.4648,nodes OS1893 (428.8 m up) and OS890 (554.3 m down),78
+node,OS1891,no_node_invert,no invert from any pipe,interpolate,272.9661,nodes OS1893 (252.4 m up) and OS890 (730.7 m down),79
+node,OS1892,no_node_invert,no invert from any pipe,interpolate,274.7087,nodes OS1893 (129.5 m up) and OS890 (853.6 m down),80
+node,OS1900,no_node_invert,no invert from any pipe,interpolate,271.463,nodes OS1893 (358.4 m up) and OS890 (624.7 m down),81
+node,OS2235,no_node_invert,no invert from any pipe,headwater_slope,245.485,node OS2234 (15.0 m down) at slope 0.005,82
+node,OS2270,no_node_invert,no invert from any pipe,headwater_slope,229.4895,node WT6011 (1029.5 m down) at slope 0.005,83
+node,OS2271,no_node_invert,no invert from any pipe,headwater_slope,227.677,node WT6011 (667.0 m down) at slope 0.005,84
+node,OS2272,no_node_invert,no invert from any pipe,headwater_slope,226.107,node WT6011 (353.0 m down) at slope 0.005,85
+node,OS2300,no_node_invert,no invert from any pipe,interpolate,231.4609,nodes DS630 (61.0 m up) and OS1303 (86.7 m down),86
+node,OS2319,no_node_invert,no invert from any pipe,interpolate,235.8844,nodes OS1395 (92.0 m up) and OS1394 (2.5 m down),87
+node,OS3005,no_node_invert,no invert from any pipe,headwater_slope,242.6155,node OS1153 (51.3 m down) at slope 0.005,88
+node,OS3006,no_node_invert,no invert from any pipe,headwater_slope,242.425,node OS1153 (13.2 m down) at slope 0.005,89
+node,OS3033,no_node_invert,no invert from any pipe,headwater_slope,253.7025,node OS2165 (7.9 m down) at slope 0.005,90
+node,OS3034,no_node_invert,no invert from any pipe,headwater_slope,236.739,node OS1339 (306.8 m down) at slope 0.005,91
+node,OS3035,no_node_invert,no invert from any pipe,headwater_slope,235.968,node OS1339 (152.6 m down) at slope 0.005,92
+node,OS3115,no_node_invert,no invert from any pipe,headwater_slope,254.767,node OS2175 (57.0 m down) at slope 0.005,93
+node,OS3116,no_node_invert,no invert from any pipe,headwater_slope,254.854,node OS2175 (74.4 m down) at slope 0.005,94
+node,OS3117,no_node_invert,no invert from any pipe,headwater_slope,255.154,node OS2175 (134.4 m down) at slope 0.005,95
+node,OS3118,no_node_invert,no invert from any pipe,headwater_slope,255.4085,node OS2175 (185.3 m down) at slope 0.005,96
+node,OS3119,no_node_invert,no invert from any pipe,headwater_slope,255.8565,node OS2175 (274.9 m down) at slope 0.005,97
+node,OS3120,no_node_invert,no invert from any pipe,headwater_slope,256.0745,node OS2175 (318.5 m down) at slope 0.005,98
+node,OS3121,no_node_invert,no invert from any pipe,headwater_slope,256.8245,node OS2175 (468.5 m down) at slope 0.005,99
+node,OS3122,no_node_invert,no invert from any pipe,headwater_slope,257.009,node OS2175 (505.4 m down) at slope 0.005,100
+node,OS449,no_node_invert,no invert from any pipe,interpolate,242.7293,nodes OS448 (94.2 m up) and OS1841 (74.7 m down),101
+node,OS6009,no_node_invert,no invert from any pipe,headwater_slope,273.211,node OS42 (268.2 m down) at slope 0.005,102
+node,OS7035,no_node_invert,no invert from any pipe,headwater_slope,230.547,node WT6011 (1241.0 m down) at slope 0.005,103
+node,OS7047,no_node_invert,no invert from any pipe,headwater_slope,249.988,node OS2237 (12.4 m down) at slope 0.005,104
+node,OS7108,no_node_invert,no invert from any pipe,headwater_slope,231.279,node CV325 (6.0 m down) at slope 0.005,105
+node,OS7506,no_node_invert,no invert from any pipe,headwater_slope,240.8285,node OS1335 (307.7 m down) at slope 0.005,106
+node,OS7507,no_node_invert,no invert from any pipe,headwater_slope,237.4925,node OS1339 (457.5 m down) at slope 0.005,107
+node,PC22,no_node_invert,no invert from any pipe,headwater_slope,244.0895,node PC23 (22.5 m down) at slope 0.005,108
+node,PC4,no_node_invert,no invert from any pipe,headwater_slope,250.079,node PC301 (3.0 m down) at slope 0.005,109
+node,PC7001,no_node_invert,no invert from any pipe,headwater_slope,251.489,node PC87 (12.8 m down) at slope 0.005,110
+node,SH3000,no_node_invert,no invert from any pipe,headwater_slope,261.0985,node SH30 (10.5 m down) at slope 0.005,111
+node,SH7001,no_node_invert,no invert from any pipe,interpolate,246.9793,nodes SH7002 (225.4 m up) and OK360 (113.4 m down),112
+node,SL3000,no_node_invert,no invert from any pipe,headwater_slope,271.0995,node SL75 (10.7 m down) at slope 0.005,113
+node,SL3023,no_node_invert,no invert from any pipe,headwater_slope,258.212,node SL7025 (62.4 m down) at slope 0.005,114
+node,SL3024,no_node_invert,no invert from any pipe,headwater_slope,258.4785,node SL7025 (115.7 m down) at slope 0.005,115
+node,SL3030,no_node_invert,no invert from any pipe,interpolate,264.3195,nodes SL3036 (320.2 m up) and SL7040 (3.2 m down),116
+node,SL3031,no_node_invert,no invert from any pipe,interpolate,264.9451,nodes SL3036 (222.5 m up) and SL7040 (100.9 m down),117
+node,SL3032,no_node_invert,no invert from any pipe,interpolate,265.5439,nodes SL3036 (129.0 m up) and SL7040 (194.4 m down),118
+node,SL3033,no_node_invert,no invert from any pipe,interpolate,265.7117,nodes SL3036 (102.8 m up) and SL7040 (220.6 m down),119
+node,SL3034,no_node_invert,no invert from any pipe,interpolate,266.0255,nodes SL3036 (53.8 m up) and SL7040 (269.6 m down),120
+node,SL3035,no_node_invert,no invert from any pipe,interpolate,266.1734,nodes SL3036 (30.7 m up) and SL7040 (292.7 m down),121
+node,SL368,no_node_invert,no invert from any pipe,headwater_slope,273.525,node WT329 (107.4 m down) at slope 0.005,122
+node,SL369,no_node_invert,no invert from any pipe,headwater_slope,273.2255,node WT329 (47.5 m down) at slope 0.005,123
+node,TB323,no_node_invert,no invert from any pipe,headwater_slope,244.826,node TB325 (175.4 m down) at slope 0.005,124
+node,TB324,no_node_invert,no invert from any pipe,headwater_slope,244.3825,node TB325 (86.7 m down) at slope 0.005,125
+node,TB332,no_node_invert,no invert from any pipe,headwater_slope,252.594,node TB731 (47.0 m down) at slope 0.005,126
+node,TB389,no_node_invert,no invert from any pipe,headwater_slope,249.498,node TB390 (38.0 m down) at slope 0.005,127
+node,TB504,no_node_invert,no invert from any pipe,headwater_slope,244.3815,node TB824 (25.7 m down) at slope 0.005,128
+node,TB7021,no_node_invert,no invert from any pipe,headwater_slope,244.4395,node TB325 (98.1 m down) at slope 0.005,129
+node,TB7022,no_node_invert,no invert from any pipe,headwater_slope,244.4445,node TB325 (99.1 m down) at slope 0.005,130
+node,TB739,no_node_invert,no invert from any pipe,interpolate,234.608,nodes TB740 (22.0 m up) and TB694 (60.5 m down),131
+node,TB743,no_node_invert,no invert from any pipe,headwater_slope,236.6805,node TB7009 (59.1 m down) at slope 0.005,132
+node,TB7500,no_node_invert,no invert from any pipe,headwater_slope,248.118,node TB470 (7.0 m down) at slope 0.005,133
+node,TB868,no_node_invert,no invert from any pipe,interpolate,238.4228,nodes TB357 (6.3 m up) and TB516 (178.9 m down),134
+node,WL6001,no_node_invert,no invert from any pipe,height_correction,267.88,,17
+node,WL7001,no_node_invert,no invert from any pipe,interpolate,267.5818,nodes WL6001 (185.0 m up) and WL7002 (181.0 m down),135
+node,WM1732,no_node_invert,no invert from any pipe,interpolate,264.1985,nodes WM647 (48.5 m up) and WM648 (40.2 m down),136
+node,WM1738,no_node_invert,no invert from any pipe,interpolate,262.2566,nodes WM1304 (51.0 m up) and WM1303 (37.3 m down),137
+node,WM1739,no_node_invert,no invert from any pipe,interpolate,267.7218,nodes WM167 (12.0 m up) and WM168 (80.3 m down),138
+node,WM3002,no_node_invert,no invert from any pipe,headwater_slope,267.274,node WM1085 (189.6 m down) at slope 0.005,139
+node,WM3003,no_node_invert,no invert from any pipe,headwater_slope,267.1975,node WM1085 (174.3 m down) at slope 0.005,140
+node,WM3004,no_node_invert,no invert from any pipe,headwater_slope,266.793,node WM1085 (93.4 m down) at slope 0.005,141
+node,WM3005,no_node_invert,no invert from any pipe,headwater_slope,266.572,node WM1085 (49.2 m down) at slope 0.005,142
+node,WM3006,no_node_invert,no invert from any pipe,headwater_slope,266.413,node WM1085 (17.4 m down) at slope 0.005,143
+node,WM3007,no_node_invert,no invert from any pipe,headwater_slope,266.3965,node WM1085 (14.1 m down) at slope 0.005,144
+node,WM7002,no_node_invert,no invert from any pipe,headwater_slope,258.8875,node WM765 (34.1 m down) at slope 0.005,145
+node,WO2145,no_node_invert,no invert from any pipe,headwater_slope,255.4936,node WO612 (412.3 m down) at slope 0.005,146
+node,WO2146,no_node_invert,no invert from any pipe,headwater_slope,254.0325,node WO612 (120.1 m down) at slope 0.005,147
+node,WO2147,no_node_invert,no invert from any pipe,headwater_slope,254.544,node WO612 (222.4 m down) at slope 0.005,148
+node,WO2148,no_node_invert,no invert from any pipe,headwater_slope,254.6975,node WO612 (253.1 m down) at slope 0.005,149
+node,WO2149,no_node_invert,no invert from any pipe,headwater_slope,254.888,node WO612 (291.2 m down) at slope 0.005,150
+node,WO2150,no_node_invert,no invert from any pipe,headwater_slope,255.1871,node WO612 (351.0 m down) at slope 0.005,151
+node,WO2159,no_node_invert,no invert from any pipe,interpolate,260.1438,nodes WO817 (106.7 m up) and WO256 (115.0 m down),152
+node,WO2160,no_node_invert,no invert from any pipe,headwater_slope,255.4505,node WO612 (403.7 m down) at slope 0.005,153
+node,WO2161,no_node_invert,no invert from any pipe,headwater_slope,255.6415,node WO612 (441.9 m down) at slope 0.005,154
+node,WO2162,no_node_invert,no invert from any pipe,headwater_slope,255.9035,node WO612 (494.3 m down) at slope 0.005,155
+node,WO2163,no_node_invert,no invert from any pipe,headwater_slope,256.0245,node WO612 (518.5 m down) at slope 0.005,156
+node,WO2164,no_node_invert,no invert from any pipe,headwater_slope,254.366,node WO612 (186.8 m down) at slope 0.005,157
+node,WO3003,no_node_invert,no invert from any pipe,headwater_slope,266.5055,node SL3036 (27.1 m down) at slope 0.005,158
+node,WO3004,no_node_invert,no invert from any pipe,headwater_slope,266.4585,node SL3036 (17.7 m down) at slope 0.005,159
+node,WO820,no_node_invert,no invert from any pipe,headwater_slope,262.904,node WO816 (46.8 m down) at slope 0.005,160
+node,WR1075,no_node_invert,no invert from any pipe,interpolate,256.465,nodes WR748 (26.3 m up) and WR749 (74.9 m down),161
+node,WR3017,no_node_invert,no invert from any pipe,interpolate,254.161,nodes WR773 (268.2 m up) and WR928 (14.1 m down),162
+node,WR3018,no_node_invert,no invert from any pipe,interpolate,254.9604,nodes WR773 (173.5 m up) and WR928 (108.8 m down),163
+node,WR3019,no_node_invert,no invert from any pipe,interpolate,255.5977,nodes WR773 (98.0 m up) and WR928 (184.3 m down),164
+node,WR3020,no_node_invert,no invert from any pipe,interpolate,256.3524,nodes WR773 (8.6 m up) and WR928 (273.7 m down),165
+node,WR3101,no_node_invert,no invert from any pipe,headwater_slope,266.1145,node WR675 (54.1 m down) at slope 0.005,166
+node,WR3102,no_node_invert,no invert from any pipe,headwater_slope,265.8965,node WR675 (10.5 m down) at slope 0.005,167
+node,WR683,no_node_invert,no invert from any pipe,headwater_slope,265.569,node WR684 (14.0 m down) at slope 0.005,168
+node,WT1193,no_node_invert,no invert from any pipe,headwater_slope,271.276,node WT1201 (256.2 m down) at slope 0.005,169
+node,WT1194,no_node_invert,no invert from any pipe,headwater_slope,271.0625,node WT1201 (213.5 m down) at slope 0.005,170
+node,WT1195,no_node_invert,no invert from any pipe,headwater_slope,270.6255,node WT1201 (126.1 m down) at slope 0.005,171
+node,WT1196,no_node_invert,no invert from any pipe,headwater_slope,270.4485,node WT1201 (90.7 m down) at slope 0.005,172
+node,WT1206,no_node_invert,no invert from any pipe,headwater_slope,262.614,node WT1213 (325.8 m down) at slope 0.005,173
+node,WT1207,no_node_invert,no invert from any pipe,headwater_slope,262.355,node WT1213 (274.0 m down) at slope 0.005,174
+node,WT1208,no_node_invert,no invert from any pipe,headwater_slope,262.271,node WT1213 (257.2 m down) at slope 0.005,175
+node,WT1209,no_node_invert,no invert from any pipe,headwater_slope,262.035,node WT1213 (210.0 m down) at slope 0.005,176
+node,WT1210,no_node_invert,no invert from any pipe,headwater_slope,261.6785,node WT1213 (138.7 m down) at slope 0.005,177
+node,WT1211,no_node_invert,no invert from any pipe,headwater_slope,261.5745,node WT1213 (117.9 m down) at slope 0.005,178
+node,WT1212,no_node_invert,no invert from any pipe,headwater_slope,261.404,node WT1213 (83.8 m down) at slope 0.005,179
+node,WT1343,no_node_invert,no invert from any pipe,headwater_slope,240.3965,node WT1344 (113.3 m down) at slope 0.005,180
+node,WT1357,no_node_invert,no invert from any pipe,headwater_slope,242.7295,node WT1367 (383.9 m down) at slope 0.005,181
+node,WT1358,no_node_invert,no invert from any pipe,headwater_slope,242.2725,node WT1367 (292.5 m down) at slope 0.005,182
+node,WT1359,no_node_invert,no invert from any pipe,headwater_slope,241.8155,node WT1367 (201.1 m down) at slope 0.005,183
+node,WT1360,no_node_invert,no invert from any pipe,interpolate,242.0756,nodes WT2312 (82.0 m up) and WT1367 (97.5 m down),184
+node,WT1361,no_node_invert,no invert from any pipe,headwater_slope,241.8085,node WT1367 (199.7 m down) at slope 0.005,185
+node,WT1362,no_node_invert,no invert from any pipe,headwater_slope,241.313,node WT1367 (100.6 m down) at slope 0.005,186
+node,WT1363,no_node_invert,no invert from any pipe,headwater_slope,242.0795,node WT1367 (253.9 m down) at slope 0.005,187
+node,WT1364,no_node_invert,no invert from any pipe,headwater_slope,241.8325,node WT1367 (204.5 m down) at slope 0.005,188
+node,WT1365,no_node_invert,no invert from any pipe,headwater_slope,241.4745,node WT1367 (132.9 m down) at slope 0.005,189
+node,WT1366,no_node_invert,no invert from any pipe,headwater_slope,241.1455,node WT1367 (67.1 m down) at slope 0.005,190
+node,WT1370,no_node_invert,no invert from any pipe,headwater_slope,247.596,node WT1373 (125.8 m down) at slope 0.005,191
+node,WT1371,no_node_invert,no invert from any pipe,headwater_slope,247.4895,node WT1373 (104.5 m down) at slope 0.005,192
+node,WT1375,no_node_invert,no invert from any pipe,headwater_slope,240.991,node WT1808 (170.6 m down) at slope 0.005,193
+node,WT1376,no_node_invert,no invert from any pipe,headwater_slope,240.595,node WT1808 (91.4 m down) at slope 0.005,194
+node,WT1662,no_node_invert,no invert from any pipe,headwater_slope,270.7555,node WT1201 (152.1 m down) at slope 0.005,195
+node,WT1780,no_node_invert,no invert from any pipe,interpolate,268.7396,nodes WT1779 (85.3 m up) and WT1460 (80.8 m down),196
+node,WT184,no_node_invert,no invert from any pipe,headwater_slope,269.0985,node WT186 (87.7 m down) at slope 0.005,197
+node,WT185,no_node_invert,no invert from any pipe,headwater_slope,268.7405,node WT186 (16.1 m down) at slope 0.005,198
+node,WT2348,no_node_invert,no invert from any pipe,headwater_slope,254.4885,node WT2347 (11.7 m down) at slope 0.005,199
+node,WT2354,no_node_invert,no invert from any pipe,headwater_slope,269.468,node WT2227 (10.0 m down) at slope 0.005,200
+node,WT2356,no_node_invert,no invert from any pipe,headwater_slope,269.266,node WT2229 (22.6 m down) at slope 0.005,201
+node,WT2369,no_node_invert,no invert from any pipe,interpolate,260.9197,nodes WT206 (41.1 m up) and WT207 (17.3 m down),202
+node,WT2388,no_node_invert,no invert from any pipe,headwater_slope,268.364,node WT1604 (79.2 m down) at slope 0.005,203
+node,WT2389,no_node_invert,no invert from any pipe,interpolate,239.2886,nodes WT1350 (97.7 m up) and WT2024 (40.3 m down),204
+node,WT529,no_node_invert,no invert from any pipe,headwater_slope,273.2585,node WT532 (132.7 m down) at slope 0.005,205
+node,WT530,no_node_invert,no invert from any pipe,headwater_slope,273.0115,node WT532 (83.3 m down) at slope 0.005,206
+node,WT531,no_node_invert,no invert from any pipe,headwater_slope,272.699,node WT532 (20.8 m down) at slope 0.005,207
+node,WT7063,no_node_invert,no invert from any pipe,interpolate,239.6602,nodes WT2202 (3.8 m up) and WT2382 (5.7 m down),208
+node,WT7064,no_node_invert,no invert from any pipe,interpolate,239.6159,nodes WT2382 (3.0 m up) and WT2383 (40.7 m down),209
+node,WT7065,no_node_invert,no invert from any pipe,interpolate,238.2678,nodes WT2384 (9.1 m up) and WT2205 (96.7 m down),210
+node,cv3001,no_node_invert,no invert from any pipe,headwater_slope,232.4775,node CV133 (81.1 m down) at slope 0.005,211

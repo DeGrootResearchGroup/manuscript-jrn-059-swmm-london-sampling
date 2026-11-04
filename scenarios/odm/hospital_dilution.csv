@@ -1,0 +1,24 @@
+quantity,value
+paired dates,121
+C_h/C_p median,0.395
+C_h/C_p 10th pct,0.1268
+C_h/C_p 90th pct,1.942
+Q_p median (m3/d),1.236e+05
+VICT residual 95th pct,1.821
+VICT residual max,4.835
+"w median, Q_h=250 (ASSUMED)",0.0007737
+"w 90th pct, Q_h=250 (ASSUMED)",0.003901
+"plant shift for VICT 95th-pct excursion, Q_h=250",0.004
+"plant shift for VICT max excursion, Q_h=250",0.09222
+"w median, Q_h=500 (ASSUMED)",0.001547
+"w 90th pct, Q_h=500 (ASSUMED)",0.007802
+"plant shift for VICT 95th-pct excursion, Q_h=500",0.007984
+"plant shift for VICT max excursion, Q_h=500",0.1767
+"w median, Q_h=1000 (ASSUMED)",0.003095
+"w 90th pct, Q_h=1000 (ASSUMED)",0.0156
+"plant shift for VICT 95th-pct excursion, Q_h=1000",0.0159
+"plant shift for VICT max excursion, Q_h=1000",0.3267
+slope GRWY resid on VICT resid,0.1391
+slope 95% upper,0.2727
+slope 95% lower,0.005527
+implied Q_h upper bound (m3/d) = slope_hi * Q_p / ratio (medians),8.533e+04

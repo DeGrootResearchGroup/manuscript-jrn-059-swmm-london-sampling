@@ -1,0 +1,368 @@
+"""Localization near the laboratory's detection limits.
+
+Question. How low can the N1 concentration at the plant be before upstream localization of a hot spot
+fails because composites fall below the laboratory's limits?
+
+Anchor. Results are stated against C_p, the plant's composite N1 concentration with uniform shedding
+(no hot spot): a quantity a programme reads from its own plant data. No shedding rate or prevalence
+enters. Every other site's concentration follows from the transport model,
+    C_s(f) = C_p * sum_z f_z c_{s,z} / sum_z c_{plant,z},
+with c_{s,z} the absolute contribution of zone z to the flow-proportional composite at site s at
+f = 1 (sensitivities.npz, c_flow; all zones including the small residual one). rho_s = C_s(1)/C_p is
+reported; it differs from 1 because flow per person (infiltration) and decay differ between sites.
+Prevalence enters only as an illustration: C_p = c_plant * s / 86 400 * prevalence for a shedding
+rate s per infected person per day (params.yaml shedding; literature range 2e8-2e10).
+
+Detection rule (params.yaml detection, from the ODM AssayMethod sheet). A composite's reported log
+value y is classified as
+    quantified          y >= ln sLOQ           value known;
+    detected, not quantified   ln sLOD <= y < ln sLOQ   known only to lie in [ln sLOD, ln sLOQ);
+    non-detect          y < ln sLOD            known only to lie below ln sLOD.
+The rule is applied to the composite's value (the mean of its replicates), not to single wells.
+
+Truth (as greenway_adaptive.py, realistic case): y = ln C_p + ln rho_s + ln(sum_z What f) + level
+shift 0 + e, with t errors (nu 5 at the plant and inlets, 3 upstream) scaled to the robust sigma, a
+background N(0, 0.3^2) per zone persistent over the campaign, and a 5-fold hot spot in one zone.
+
+Analysis. The robust posterior of greenway_adaptive.py (t errors, background tau 0.3 integrated out,
+kappa in {2, 3, 5, 10}, equal prior over the 52 hypotheses) with the censored observations entering
+through the t distribution function: log[F(hi) - F(lo)] for a detected, not quantified composite and
+log F(lo) for a non-detect. The site offsets ln rho_s are known from the model. The level has a wide
+normal prior, N(ln sLOQ, 5^2), so that a campaign with no quantified value has a proper posterior.
+The marginal likelihood of each hypothesis is the Laplace approximation at the posterior mode of
+(level, background), found by damped Newton steps with exact derivatives (JAX), using the observed
+Hessian. The search starts at the best level on a grid with the background at zero and takes Newton
+steps on the absolute eigenvalues of the Hessian, because the censored t terms are not log-concave; a
+hypothesis whose final Hessian is not positive definite is counted as not finite and given no weight.
+(Before 2026-11-04 the search started at the median of the quantified values and used the plain Newton
+step; when most composites were censored it often stayed at that start, far above the level, and the
+evidence was taken at a point that was not a maximum. scenarios/greenway_detection_laplace_check.py found
+this, and checks the Laplace evidence against importance sampling.) With no censoring this differs from greenway_adaptive.py only in using the observed rather
+than the expected Hessian of the t errors and in the level prior, so the reference without limits is
+rerun here with the same code.
+
+Plans. (1) Fixed: the greedy hot-spot plan (last row of greedy_hotspot.csv) and all sites x 7 days; the best guess
+and whether it reaches 0.95. (2) Adaptive, held composites with a two-day turnaround and K = 2
+(greenway_adaptive_lag.py, mode "held"); the site choice uses the separation as before and does not
+account for censoring. 40 campaigns or plan replicates per true zone and plant concentration.
+
+Sensitivity (--loq-only): the sLOD is the theoretical one copy per reaction, not a measured limit, so
+every composite below the tested sLOQ is treated as known only to lie below the sLOQ,
+without using the sLOD. Outputs then carry the suffix _loq_only, and the no-limit case is not rerun.
+
+Outputs: scenarios/greenway/detection_sites.csv (rho_s), detection_prevalence.csv (the illustration),
+detection.csv, and detection_runs.csv.
+Run: python scenarios/greenway_detection.py [--loq-only]
+"""
+
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import scenarios.greenway_adaptive as ga  # noqa: E402
+import scenarios.greenway_adaptive_lag as gal  # noqa: E402
+import scenarios.greenway_design as gd  # noqa: E402
+import scenarios.greenway_localisation as gl  # noqa: E402
+
+DET = gd.PARAMS["detection"]
+LN_LOD, LN_LOQ = np.log(DET["slod_gc_L"]), np.log(DET["sloq_gc_L"])
+PLANT_CONC = [300, 600, 1000, 2000, 4000, 8000, 16000, np.inf]  # C_p, gc/L
+LEVEL_PRIOR_SD = 5.0
+NEWTON_STEPS = 25
+N_MAX = 130          # padded number of composites in one posterior evaluation
+N_REP = 40
+TAU = gl.TAU
+LOQ_ONLY = False  # set by --loq-only (and in each worker by _job)
+
+
+def load_concentrations():
+    """Sites, zones, W, dk as gd.load('flow'), and ln rho_s for the same sites."""
+    d = np.load(gd.OUT / "sensitivities.npz")
+    sites_all = list(d["sites"])
+    c = d["c_flow"]
+    ok = np.isfinite(d["W_flow"]).all(axis=1)
+    sites, zones, W, dk = gd.load("flow")
+    plant = sites_all.index("WT6011")
+    ln_rho = np.log(c.sum(axis=1)[ok] / c[plant].sum())
+    return sites, zones, W, dk, ln_rho, c[plant].sum()
+
+
+class CensoredModel:
+    """The robust analysis model of greenway_adaptive.py with censored composites (JAX)."""
+    n_bad = 0   # hypotheses whose Laplace evidence was not finite (reported in the output)
+    n_eval = 0  # posterior evaluations
+
+    def __init__(self, W, sigma, plant_mask, ln_rho):
+        import jax
+        import jax.numpy as jnp
+        from jax.scipy.special import betainc, gammaln
+        jax.config.update("jax_enable_x64", True)
+        base = ga.Model(W, sigma, plant_mask, "robust")
+        self.base = base
+        self.W, self.sigma, self.nu_true = W, sigma, base.nu_true
+        self.Dsite, self.var_sel, self.var_bg, self.mask = base.Dsite, base.var_sel, base.var_bg, base.mask
+        self.kappa, self.label, self.nz = base.kappa, base.label, base.nz
+        self.log_prior = base.log_prior
+        Y = jnp.asarray(base.Y + ln_rho[:, None])            # (sites, H), known offsets included
+        What = jnp.asarray(base.What)                         # (sites, H, zones)
+        nu, s = jnp.asarray(base.nu), jnp.asarray(base.scale)
+        tau = base.tau
+        p = 1 + self.nz
+        STEPS = jnp.asarray(0.5 ** np.arange(8))
+
+        def t_logcdf(x, v):
+            ib = betainc(v / 2, 0.5, v / (v + x**2))
+            return jnp.log(jnp.maximum(jnp.where(x < 0, 0.5 * ib, 1 - 0.5 * ib), 1e-300))
+
+        def t_logpdf(x, v):
+            return (gammaln((v + 1) / 2) - gammaln(v / 2) - 0.5 * jnp.log(v * jnp.pi)
+                    - (v + 1) / 2 * jnp.log1p(x**2 / v))
+
+        def nll(theta, h, idx, y, lo, hi, kind, w):
+            mu = theta[0] + Y[idx, h] + What[idx, h, :] @ theta[1:]
+            v, sc = nu[idx], s[idx]
+            zl, zh = (lo - mu) / sc, (hi - mu) / sc
+            exact = t_logpdf((y - mu) / sc, v) - jnp.log(sc)
+            left = t_logcdf(zl, v)
+            Fh, Fl = jnp.exp(t_logcdf(zh, v)), jnp.exp(t_logcdf(zl, v))
+            inter = jnp.log(jnp.maximum(Fh - Fl, 1e-300))
+            ll = jnp.where(kind == 0, exact, jnp.where(kind == 1, inter, left))
+            prior = 0.5 * (theta[0] - LN_LOQ) ** 2 / LEVEL_PRIOR_SD**2 + 0.5 * (theta[1:] ** 2).sum() / tau**2
+            return -(w * ll).sum() + prior
+
+        grad = jax.grad(nll)
+        hess = jax.hessian(nll)
+
+        def fit(h, idx, y, lo, hi, kind, w, start):
+            """Posterior mode of (level, background) under hypothesis h and the Hessian of nll there."""
+            def step(theta, _):
+                g, H = grad(theta, h, idx, y, lo, hi, kind, w), hess(theta, h, idx, y, lo, hi, kind, w)
+                # Newton step on the absolute eigenvalues of the Hessian, so that the direction is downhill
+                # where the objective is not convex (censored t terms are not log-concave), 2026-11-04.
+                ev, V = jnp.linalg.eigh(0.5 * (H + H.T))
+                d = V @ ((V.T @ g) / jnp.maximum(jnp.abs(ev), 1e-3))
+                # damped step: try step lengths 1, 1/2, ..., 1/128 at once and take the best that lowers
+                # the objective; stay if none does.
+                f0 = nll(theta, h, idx, y, lo, hi, kind, w)
+                cand = theta[None, :] - STEPS[:, None] * d[None, :]
+                fc = jax.vmap(lambda th: nll(th, h, idx, y, lo, hi, kind, w))(cand)
+                fc = jnp.where(jnp.isfinite(fc), fc, jnp.inf)
+                j = jnp.argmin(fc)
+                new = cand[j]
+                take = (fc[j] <= f0) & jnp.all(jnp.isfinite(new))
+                return jnp.where(take, new, theta), None
+            # Start at the best level on a grid (background zero): the median of the quantified values,
+            # the earlier start, lies far above the level when most composites are censored (2026-11-04).
+            levels = jnp.concatenate([jnp.array([start]), jnp.linspace(LN_LOD - 8.0, LN_LOQ + 10.0, 73)])
+            grid = jnp.concatenate([levels[:, None], jnp.zeros((len(levels), p - 1))], axis=1)
+            fg = jax.vmap(lambda th: nll(th, h, idx, y, lo, hi, kind, w))(grid)
+            theta0 = grid[jnp.argmin(jnp.where(jnp.isfinite(fg), fg, jnp.inf))]
+            theta, _ = jax.lax.scan(step, theta0, None, length=NEWTON_STEPS)
+            return theta, hess(theta, h, idx, y, lo, hi, kind, w)
+
+        def one(h, idx, y, lo, hi, kind, w, start):
+            theta, H = fit(h, idx, y, lo, hi, kind, w, start)
+            sign, logdet = jnp.linalg.slogdet(H)
+            # not a maximum (Hessian not positive definite): not finite, so counted and given no weight
+            return jnp.where(sign > 0, -nll(theta, h, idx, y, lo, hi, kind, w) - 0.5 * logdet, jnp.nan)
+
+        self._post = jax.jit(jax.vmap(one, in_axes=(0, None, None, None, None, None, None, None)))
+        # For checks of the Laplace approximation (greenway_detection_laplace_check.py): the mode and
+        # Hessian of every hypothesis, and nll at many parameter values under one hypothesis.
+        self._fit = jax.jit(jax.vmap(fit, in_axes=(0, None, None, None, None, None, None, None)))
+        self._nll_many = jax.jit(jax.vmap(nll, in_axes=(0, None, None, None, None, None, None, None)))
+        self._H = jnp.arange(len(self.kappa))
+        self._jnp = jnp
+
+    def inputs(self, idx, y, kind):
+        """Padded arguments of the posterior for composites idx, y, kind (as log_posterior)."""
+        n = len(idx)
+        if n > N_MAX:
+            raise ValueError("raise N_MAX")
+        pad = N_MAX - n
+        kind = np.asarray(kind)
+        # Finite bounds for every composite (unused ones too, so that no gradient is NaN): a
+        # non-detect uses only lo, a detected-not-quantified composite lo and hi.
+        lo = np.full(n, LN_LOQ if LOQ_ONLY else LN_LOD)
+        # With the sLOQ only, no composite is detected-not-quantified; its unused upper bound is set
+        # above lo so that the unused interval term has non-zero width (equal bounds give a NaN Hessian).
+        hi = np.full(n, LN_LOQ + 1.0 if LOQ_ONLY else LN_LOQ)
+        yq = np.where(kind == 0, y, 0.0)
+        w = np.r_[np.ones(n), np.zeros(pad)]
+        P = lambda a, v=0: np.r_[a, np.full(pad, v)]
+        q = yq[kind == 0]
+        start = float(np.median(q)) if len(q) else LN_LOD
+        return (P(np.asarray(idx), 0).astype(int), P(yq, 0.0), P(lo, LN_LOD), P(hi, LN_LOQ), P(kind, 0).astype(int), w, start)
+
+    def log_posterior(self, idx, y, kind):
+        """idx: sites; y: log values (used for quantified composites); kind 0/1/2 as in the module doc."""
+        lm = np.asarray(self._post(self._H, *self.inputs(idx, y, kind)))
+        bad = ~np.isfinite(lm)
+        if bad.any():  # counted and reported; such a hypothesis is given no weight
+            CensoredModel.n_bad += int(bad.sum())
+            lm = np.where(bad, -np.inf, lm)
+        CensoredModel.n_eval += 1
+        lp = self.log_prior + lm
+        return lp - np.logaddexp.reduce(lp)
+
+    def zone_probs(self, lp):
+        return self.base.zone_probs(lp)
+
+
+def observe(model, truth_lf, rng, c, ln_cp, ln_rho):
+    mu = np.log(model.W[c] @ np.exp(truth_lf))
+    e = ga.t_scale(model.sigma[c], model.nu_true[c]) * rng.standard_t(model.nu_true[c])
+    if not np.isfinite(ln_cp):
+        # No limits: every composite quantified, at a plant level of e^12 (about 1.6e5 gc/L), inside the
+        # level prior, so the reference differs from the censored runs only in the censoring.
+        return 12.0 + ln_rho[c] + mu + e, 0
+    y = ln_cp + ln_rho[c] + mu + e
+    if LOQ_ONLY:
+        return y, (0 if y >= LN_LOQ else 2)
+    return y, (0 if y >= LN_LOQ else (1 if y >= LN_LOD else 2))
+
+
+def campaign(model, truth_lf, rng, plant, upstream, ln_cp, ln_rho, K=2):
+    """Held composites, two-day turnaround (greenway_adaptive_lag.simulate, mode 'held')."""
+    lp0 = model.log_prior - np.logaddexp.reduce(model.log_prior)
+    n = np.zeros(len(model.W))
+    acc = [0.0, np.zeros_like(model.Dsite[0]), np.zeros_like(model.Dsite[0])]
+    started = []
+
+    def w_eff(cc, k):
+        return k / (model.var_sel[cc] + k * model.var_bg[cc])
+
+    def gain(cc, pw):
+        dw = w_eff(cc, n[cc] + 1) - w_eff(cc, n[cc])
+        dc = model.Dsite[cc]
+        D2 = (acc[2] + dw * dc**2) - (acc[1] + dw * dc) ** 2 / (acc[0] + dw)
+        return (pw * (1 - np.exp(-np.maximum(D2, 0) / 8))).sum()
+
+    def add(cc):
+        dw = w_eff(cc, n[cc] + 1) - w_eff(cc, n[cc])
+        dc = model.Dsite[cc]
+        n[cc] += 1
+        acc[0] += dw; acc[1] += dw * dc; acc[2] += dw * dc**2
+
+    held = {cc: [] for cc in upstream}
+    last_lab = ga.MAX_DAYS + 1
+    lp, n_known = lp0, 0
+    for t in range(1, last_lab + gal.TURNAROUND + 1):
+        known = [(cc, y, k) for a, cc, y, k in started if a + gal.TURNAROUND <= t]
+        if len(known) > n_known:
+            n_known = len(known)
+            idx, y, kind = map(np.array, zip(*known))
+            lp = model.log_posterior(idx, y, kind)
+            pz, _ = model.zone_probs(lp)
+            if pz.max() >= ga.STOP:
+                return "localised", int(pz.argmax()), sum(1 for a, *_ in started if a < t), t - 1
+        post = np.exp(lp)
+        pw = post[:, None] * post[None, :] * model.mask
+        for cc in upstream:
+            if t >= 2:
+                held[cc].append(t - 1)
+            held[cc] = [d for d in held[cc] if d >= t - gal.HOLD]
+        if t < 2 or t > last_lab:
+            continue
+        add(plant)
+        started.append((t, plant, *observe(model, truth_lf, rng, plant, ln_cp, ln_rho)))
+        for _ in range(K):
+            avail = [cc for cc in upstream if held[cc]]
+            bc = max(avail, key=lambda cc: gain(cc, pw))
+            held[bc].pop()
+            add(bc)
+            started.append((t, bc, *observe(model, truth_lf, rng, bc, ln_cp, ln_rho)))
+    pz, _ = model.zone_probs(lp)
+    return "inconclusive", int(pz.argmax()), len(started), last_lab + gal.TURNAROUND - 1
+
+
+def fixed(model, truth_lf, rng, counts, ln_cp, ln_rho):
+    obs = [(c, *observe(model, truth_lf, rng, c, ln_cp, ln_rho)) for c, k in counts.items() for _ in range(k)]
+    idx, y, kind = map(np.array, zip(*obs))
+    pz, _ = model.zone_probs(model.log_posterior(idx, y, kind))
+    return int(pz.argmax()), bool(pz.max() >= ga.STOP), np.bincount(kind, minlength=3)
+
+
+def _job(args):
+    global LOQ_ONLY
+    (W, sigma, plant_mask, ln_rho, plant, upstream, plans, zone, cp, seed, loq_only) = args
+    LOQ_ONLY = loq_only
+    os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")
+    model = CensoredModel(W, sigma, plant_mask, ln_rho)
+    rng = np.random.default_rng(seed)
+    ln_cp = np.log(cp)
+    rows = []
+    for r in range(N_REP):
+        lf = ga.truth(rng, W.shape[1], hot=zone, kappa=ga.HOT, tau=TAU)
+        for name, counts in plans.items():
+            named, sure, kinds = fixed(model, lf, rng, counts, ln_cp, ln_rho)
+            rows.append(dict(plan=name, zone=zone, plant_conc=cp, correct=named == zone, confident=sure and named == zone,
+                             site_days=sum(counts.values()), n_quant=kinds[0], n_dnq=kinds[1], n_nd=kinds[2]))
+        oc, named, sd, days = campaign(model, lf, rng, plant, upstream, ln_cp, ln_rho)
+        rows.append(dict(plan="adaptive, held, K=2", zone=zone, plant_conc=cp, correct=oc == "localised" and named == zone,
+                         confident=oc == "localised" and named == zone, localised=oc == "localised",
+                         site_days=sd, days=days))
+    rows.append(dict(plan="_diagnostics", zone=zone, plant_conc=cp, n_bad=CensoredModel.n_bad, n_eval=CensoredModel.n_eval))
+    return rows
+
+
+def main() -> None:
+    loq_only = "--loq-only" in sys.argv
+    suffix = "_loq_only" if loq_only else ""
+    levels = [c for c in PLANT_CONC if np.isfinite(c)] if loq_only else PLANT_CONC
+    sites, zones, W, dk, ln_rho, c_plant = load_concentrations()
+    ix = {s: k for k, s in enumerate(sites)}
+    sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
+    plant = ix["WT6011"]
+    upstream = [k for k in range(len(sites)) if k != plant]
+    plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
+
+    # Site concentrations relative to the plant, and the prevalence illustration.
+    s_lo, s_hi = 2.0e8, 2.0e10
+    srows = [dict(site=s, rho=float(np.exp(ln_rho[k]))) for k, s in enumerate(sites)]
+    pd.DataFrame(srows).to_csv(gd.OUT / "detection_sites.csv", index=False, float_format="%.4f")
+    # c_plant: person-equivalents per m3 at the plant (each person shedding one unit per second on average).
+    # C_p [gc/L] = c_plant * (s / 86 400 s/d) * prevalence / (1000 L/m3).
+    per_prev = c_plant / 86_400 / 1000.0
+    illus = [dict(plant_conc=cp, prevalence_at_s_2e8=cp / (per_prev * s_lo), prevalence_at_s_2e10=cp / (per_prev * s_hi))
+             for cp in PLANT_CONC if np.isfinite(cp)]
+    pd.DataFrame(illus).to_csv(gd.OUT / "detection_prevalence.csv", index=False, float_format="%.3e")
+    print(pd.DataFrame(srows).round(3).to_string(index=False))
+    print(pd.DataFrame(illus).to_string(index=False))
+
+    hot = pd.read_csv(gd.OUT / "greedy_hotspot.csv")
+    import re
+    full = hot[hot.pairs_separable >= 1.0].iloc[0]
+    greedy = {ix[n]: int(k) for n, k in re.findall(r"(\w+)x(\d+)", full.plan)}
+    plans = {f"greedy hot-spot, {sum(greedy.values())} site-days": greedy,
+             f"all {len(sites)} sites, 7 days": {k: 7 for k in range(len(sites))}}
+
+    jobs = [(W, sigma, plant_mask, ln_rho, plant, upstream, plans, z, cp, 1000 * PLANT_CONC.index(cp) + z, loq_only)
+            for cp in levels for z in range(W.shape[1])]
+    with ProcessPoolExecutor(max_workers=10) as ex:
+        rows = [r for part in ex.map(_job, jobs) for r in part]
+    d = pd.DataFrame(rows)
+    diag = d[d.plan == "_diagnostics"]
+    print(f"posterior evaluations {int(diag.n_eval.sum())}, non-finite hypothesis evidences {int(diag.n_bad.sum())}")
+    d = d[d.plan != "_diagnostics"]
+    d.to_csv(gd.OUT / f"detection_runs{suffix}.csv", index=False)
+    g = d.groupby(["plan", "plant_conc"])
+    out = g.agg(correct=("correct", "mean"), confident=("confident", "mean"), site_days_median=("site_days", "median"),
+                quantified=("n_quant", "sum"), dnq=("n_dnq", "sum"), nd=("n_nd", "sum")).reset_index()
+    zmin = d.groupby(["plan", "plant_conc", "zone"]).correct.mean().groupby(level=[0, 1]).min().rename("correct_min_zone")
+    out = out.merge(zmin.reset_index(), on=["plan", "plant_conc"])
+    tot = out[["quantified", "dnq", "nd"]].sum(axis=1).replace(0, np.nan)
+    for k in ("quantified", "dnq", "nd"):
+        out[f"share_{k}"] = out[k] / tot
+    out.to_csv(gd.OUT / f"detection{suffix}.csv", index=False, float_format="%.3f")
+    print(out.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
+
+
+if __name__ == "__main__":
+    main()

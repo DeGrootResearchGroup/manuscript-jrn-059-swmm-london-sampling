@@ -1,0 +1,15 @@
+code,name,suggested_basemap_tier
+12,Airport Runway,omit
+13,Private Sanctioned,omit
+14,Ramps,major
+15,Private Miscellaneous,omit
+20,Rural Connector,minor
+21,Rural Thoroughfare,major
+22,Neighbourhood Street,minor
+23,Neighbourhood Connector,minor
+24,Main Street,major
+25,Civic Boulevard,major
+26,Rapid Transit Boulevard,major
+27,Urban Thoroughfare,major
+28,Expressway,major
+29,Provincial Highway,major

@@ -1,0 +1,19 @@
+indicator lim_at; catchment mean 0.1481
+main trunk zoning: 13 zones + rest, R^2 = 0.207, zone means 0.088 to 0.221
+indicator zoning (zone size 5%-20%):  12 zones + rest, R^2 = 0.184, zone means 0.088 to 0.234
+cut nodes shared with the main zoning: ['WO635', 'WT1392', 'WT1421', 'WT6011']
+
+zone cut_node  population  share  nodes                cut_name  lim_at
+ E01    WM122  20,999.117  0.109   1349                           0.089
+ E02   DS1526   9,914.425  0.051    604                           0.234
+ E03   OK7013  32,869.492  0.170   1638                           0.183
+ E04   OS2208  18,593.556  0.096   1202                           0.183
+ E05    WO635  17,216.774  0.089   1175                           0.114
+ E06   OS2114  10,173.821  0.053    569                           0.104
+ E07    OK329  10,426.865  0.054    529                           0.111
+ E08   WT1462  35,511.937  0.184   1757                           0.128
+ E09   WT2177  10,582.652  0.055    437                           0.194
+ E10   WT1421  17,988.745  0.093   1088                           0.171
+ E11   WT1392   8,738.181  0.045    448                           0.132
+ E12   WT1420      94.373  0.000     12                           0.088
+rest   WT6011       0.000  0.000      5 Greenway Low Level P.S.     NaN

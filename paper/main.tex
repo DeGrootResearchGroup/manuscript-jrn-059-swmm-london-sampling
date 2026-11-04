@@ -1,0 +1,843 @@
+\documentclass{article}
+\usepackage{arxiv}
+
+\graphicspath{{../figures/}{figures/}}
+
+\usepackage{longtable}
+\setlength{\LTcapwidth}{\linewidth}
+\usepackage{booktabs}
+\usepackage{natbib}  % provides \citep/\citet; pairs with \bibliographystyle{plainnat}
+\usepackage{placeins}  % \FloatBarrier keeps floats within their section
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows,arrows.meta,calc}
+\usepackage[most]{tcolorbox}  % Box 1 (plain-language terms)
+\usepackage{array}  % p{} columns with \raggedright in the SI tables
+
+% CONVENTION: every numerical result quoted in this paper -- in the prose, the
+% figure captions, and the tables -- is drawn from the computed results, never
+% transcribed or rounded by hand. Values are emitted as macros into
+% generated_values.tex by make_paper_values.py, which reads the result files of
+% the project (hydraulics/, scenarios/, config/params.yaml). To change a number:
+% rerun the analysis, rerun the generator, and rebuild -- do not edit a value in
+% the source directly.
+\input{generated_values}
+
+% Results that rest on placeholder or literature parameters (sigma, the hot-spot
+% factor, the k prior, the separation threshold) are wrapped in \provisional{} so
+% they print in red until the parameters are settled. Remove the wrapper, not the
+% macro, once a value is final.
+\newcommand{\provisional}[1]{\textcolor{red!70!black}{#1}}
+% Notes to the author, printed in the margin of the draft.
+\newcommand{\note}[1]{\marginpar{\raggedright\tiny\textcolor{blue!60!black}{#1}}}
+
+% Float placement.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Working title (draft).
+\title{Which sewer samples can locate a neighbourhood outbreak? Identifiability and
+design of wastewater sampling plans on a city network}
+
+\author{%
+  Anthony P.\,R. Sherratt \quad Christopher T. DeGroot\thanks{Corresponding author: \texttt{christopher.degroot@uwo.ca}} \\
+  Department of Mechanical and Materials Engineering \\
+  Western University, London, ON, Canada \\
+}
+
+\date{\today}
+\runningheader{Identifiability of wastewater sampling plans on a city network}
+
+\begin{document}
+\maketitle
+
+% =========================================================================
+% ABSTRACT -- draft. Rewrite once the Results are settled; keep it one
+% paragraph of short sentences (problem, gap, what was done, findings in order,
+% release statement).
+\begin{abstract}
+Wastewater surveillance at a treatment plant reports one signal for the whole catchment. It cannot say which neighbourhood a rise in shedding comes from. Sampling upstream in the sewer network can, but each site costs a sampler and a crew, and sites are usually chosen by judgement. This study treats the choice of sites, sampling days, and composite type as a problem of experimental design, in dry weather. A hydraulic model of the full Greenway catchment in London, Ontario, built from the City's open data, carries \NetPopulation\ people over \NetNodes\ nodes. With the time-varying dry-weather hydraulics computed once and reused, the concentration in a 24\,h composite is linear in the shedding of each neighbourhood, and its logarithm depends on the shedding through a matrix of representation fractions. The Fisher information of a plan then shows which neighbourhood contrasts it identifies. At the plant, every neighbourhood is represented in proportion to its population, so plant samples identify none of the \DesignContrasts\ contrasts, and samples at the plant and its two inlets at most \DesignPlantMaxRank, however many days are sampled. Telling which of \ZoneCount\ neighbourhoods carries a \provisional{\HotSpotFactor-fold} hot spot takes upstream sites. In simulation with the heavy-tailed errors and the persistent differences between neighbourhoods that the data show, the best guess of a fixed plan of \provisional{\DesignFullSiteDays\ site-days} is right \provisional{\FixRobGreedyCorrect\,\%} of the time, but reaches 95\,\% confidence in only \provisional{\FixRobGreedyConfident\,\%} of campaigns. Sampling adaptively, with fixed samplers whose composites are held and a laboratory that analyses the plant and two upstream composites a day chosen from results that take \LagTurnaround\ days, names the right neighbourhood with 95\,\% confidence in \provisional{\HeldKTwoCorrect\,\%} of campaigns within \AdaptMaxDays\ days, in a median of \provisional{\HeldKTwoSiteDays\ site-days}, and \provisional{\HeldKTwoGivenLoc\,\%} of its names are right. A two- or three-fold hot spot, typical of a neighbourhood worse than the rest, is named in a third of campaigns or fewer, and 80\,\% needs a factor of about \KappaEightyPct. Censoring at the laboratory's limits costs little above a plant concentration of about \DetLOD\ gene copies per litre. An analysis that leaves out these features names one in nearly every campaign but is right only \provisional{\AdaptNaiveRealGivenLoc\,\%} of the time. A design that maximizes total information leaves the neighbourhoods between trunk sampling sites, which here are the more marginalized, \EqRatioDsLo--\EqRatioDsHi\ times less precisely estimated than the best; designing for the worst-estimated neighbourhood brings every one within a factor of 3 in \EqFactorThreeMm\ site-days instead of \EqFactorThreeDs, and public maintenance holes off the roadway would cut the site-days needed to tell all neighbourhoods apart from \DesignFullSiteDays\ to \AltPoolHotSiteDays. Three years of composites from the plant and a hospital sewershed give the measurement noise. After the laboratory's change of extraction method, its log standard deviation is \NoisePlantSigmaTwoPost\ at the plant and \NoiseHospSigmaTwoPost\ upstream, and normalizing by pepper mild mottle virus does not reduce it at these sites. A shared laboratory error between sites belongs mostly to the earlier method. A hospital surge \DilExcursionFactor\ times its trend moves the plant signal by \DilShiftLo--\DilShiftHi\,\%. \keywords{wastewater-based epidemiology; sampling design; identifiability; Fisher information; sewer network; SARS-CoV-2}
+\end{abstract}
+
+% Highlights (Elsevier: 3-5 bullets, each <= 85 characters incl. spaces). Draft.
+\section*{Highlights}
+\begin{itemize}\setlength\itemsep{1pt}
+  \item Dry-weather sampling-plan design for locating shedding on a city sewer model
+  \item Plant samples represent each neighbourhood in proportion to its population
+  \item Repeat days at the plant add no information about where shedding is
+  \item A hospital surge moves the plant signal by less than two percent
+\end{itemize}
+
+% Graphical abstract (mandatory at Water Research). PLAN: the city map with a
+% plant-only plan and the optimized upstream plan side by side, coloured by which
+% zones each can tell apart.
+\section*{Graphical abstract}
+% TODO: figure.
+
+% =========================================================================
+\section*{Nomenclature}
+\begingroup
+\small
+\noindent\begin{tabular}{@{}ll@{}}
+\multicolumn{2}{@{}l}{\textit{Abbreviations}}\\
+DA & dissemination area (2021 Census) \\
+DB & dissemination block (2021 Census) \\
+MAD & median absolute deviation \\
+ODM & Ontario Data Template (open data model for wastewater surveillance) \\
+PDC & private drain connection \\
+PMMoV & pepper mild mottle virus \\
+SWMM & Storm Water Management Model \\
+WBE & wastewater-based epidemiology \\
+WWTP & wastewater treatment plant \\
+\addlinespace[2pt]
+\multicolumn{2}{@{}l}{\textit{Symbols}}\\
+$C_s(t)$ & biomarker concentration arriving at site $s$ \\
+$\bar C_c$ & concentration of composite $c$ \\
+$f_z$ & shedding per person in zone $z$, relative to $\lambda$ \\
+$\boldsymbol{\beta}$ & zone contrasts, $\ln\mathbf{f} = m\mathbf{1} + \mathbf{H}\boldsymbol{\beta}$ \\
+$\mathbf{H}$ & orthonormal basis of the contrasts \\
+$m$ & overall shedding level (absorbs prevalence and per-capita shedding) \\
+$k$ & first-order biomarker decay rate \\
+$W_{s,z}$ & representation fraction of zone $z$ in a composite at site $s$ \\
+$\mathbf{F}$ & Fisher information matrix of a sampling plan \\
+$\mathbf{S}$ & Schur complement of $\mathbf{F}$ on the contrasts \\
+$n_s$ & number of days sampled at site $s$ \\
+$\sigma_s$ & standard deviation of the log composite concentration at site $s$ \\
+$\kappa$ & hot-spot factor (shedding of the hot zone relative to the others) \\
+$K$ & number of upstream sites (or composites) a day in an adaptive campaign \\
+$R_n(t)$ & mass rate of biomarker released at node $n$ \\
+$P_n$ & population allocated to node $n$ \\
+$g(t)$ & diurnal pattern of the sanitary flow, mean one \\
+$\lambda$ & shedding rate per person, common to the catchment (not needed for the design) \\
+$\delta_{ij}$ & separation of the hot-spot hypotheses for zones $i$ and $j$ \\
+$\tau$ & travel time from a source node to a site \\
+\end{tabular}
+\endgroup
+
+% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Wastewater surveillance measures pathogen biomarkers in sewage to follow infection in the population that produced it. Most programmes sample the influent of a treatment plant. A single plant sample pools the stool of tens or hundreds of thousands of people, so it is inexpensive per person served and is not biased by who seeks clinical testing. The same pooling is a limitation. A plant sample reports one value for the whole catchment and cannot say where in the catchment a change in shedding comes from. Public health action is local, so the location of a rise matters as much as its size.
+
+Sampling upstream in the sewer network recovers some of the location. Cities have run sub-sewershed programmes with from five to several dozen upstream sites, for example in Lincoln \citep{barrios2021}, Toronto \citep{oswald2025}, Reno--Sparks \citep{haak2022}, Louisville \citep{yeager2021}, and Atlanta \citep{wang2023}. Upstream sites resolve peaks that the plant smooths out \citep{wang2023, oswald2025, duker2024}. Each site costs a sampler, its installation, a crew visit per sample, and the laboratory analysis. In these programmes the sites were chosen by judgement: one site per postal or census area, sites at the junctions of trunk sewers, or sites that over-sample neighbourhoods underserved by clinical testing \citep{yeager2021}. How many sites a programme needs, where to put them, and on how many days to sample them are rarely asked as quantitative questions. Where programmes have been cut, the criterion has been the city-wide trend: Hong Kong reduced 120 upstream sites to 18 while keeping its territory-wide index \citep{lo2025}, and subsets of plants reproduce a city-wide trend almost exactly \citep{zheng2026}. Neither criterion protects the ability to locate a rise.
+
+Studies of sampler placement have posed the question, with different objectives. Some place sites to cover the network or to divide it into equal parts \citep{calle2021, kim2022}. Some maximize the chance of detecting a source in simulations of the sewer \citep{gkatzioura2023, banik2017}. Others use an information measure. In sewers these are the joint entropy of simulated water-quality readings \citep{banik2015}, the entropy of detect or no-detect outcomes, updated by Bayes' rule as samplers are moved \citep{yao2024, yao2025}, the mutual information between flow sensors and the hydraulic state \citep{crowley2025}, and the accuracy of an inverse model \citep{salem2024}. In water distribution networks, D-optimal sites have been chosen to estimate the wall decay of chlorine \citep{xie2015}, and value of information and entropy have been used to place contamination sensors \citep{khorshidi2018}. \citet{larson2020} and \citet{nourinejad2021} search the sewer tree adaptively, opening one maintenance hole at a time and halving the candidate area after each test. Inverse methods locate a single point source from concentration series, by Bayesian inference coupled to SWMM \citep{yang2024} or by adjoint states propagated backwards through the network \citep{wagner2015}.
+
+Three things are missing from this work. The measurements are noise-free, binary, or instantaneous; none is a noisy 24\,h composite repeated over days, which is what surveillance programmes collect. The source is a single point, not shedding spread over every neighbourhood. And identifiability, whether a plan can separate the neighbourhoods at all, is not tested before a plan is optimized. A recent review names sub-sewershed inference under network aggregation as unresolved and calls its identifiability conditional without stating the conditions \citep{cuadros2026}. Statistical models of wastewater data take the sites as given: they disaggregate plant data to small areas \citep{torres2026} or smooth across plants in space and time \citep{li2023spatial, torabi2023}. Value-of-information analyses set sampling frequency, but between abstract patches rather than on a sewer network \citep{impalli2025}.
+
+The questions this study asks are those of an experimental design. Which neighbourhood differences can a given set of sites, days, and composites identify, in the presence of realistic measurement noise? Do repeat days at the plant help? What is the smallest plan that tells which neighbourhood carries a hot spot, and which neighbourhoods are hardest to separate? How large is the measurement noise of a composite, at the plant and upstream, and is it independent between sites? Answering them needs a model that maps the shedding of each neighbourhood to the concentration at each candidate site, together with a noise model for a composite.
+
+This paper builds that model for a full city catchment and uses it to design sampling plans. Its contributions are as follows.
+\begin{enumerate}
+  \item A hydraulic model of the full Greenway catchment of London, Ontario, built from the City's open geographic data, with every data gap and correction, and its resolution, recorded in a public register (Section~\ref{sec:methods-network}, Supplementary Section~\ref{si:dataissues}).
+  \item A linear transport operator over precomputed, time-varying dry-weather hydraulics, which gives the contribution of every source node to every candidate 24\,h composite, and from it the representation fraction of each neighbourhood at each site (Sections~\ref{sec:methods-transport}--\ref{sec:methods-observation}).
+  \item An identifiability and design analysis on the Fisher information of a plan, with the shedding rate and the decay rate treated as nuisance parameters, and a criterion for finding a single hot spot (Section~\ref{sec:methods-design}).
+  \item Estimates of the composite measurement noise, its components, and its correlation between sites, from three years of monitoring at the plant and at a hospital sewershed in the same catchment (Sections~\ref{sec:methods-noise}--\ref{sec:methods-crosssite}).
+\end{enumerate}
+
+The study is limited to dry weather. Rain and snowmelt change the flows, the dilution, and the travel times on which the design rests, and a sampling plan for wet weather is left to later work.
+% TODO: consider Davis (Muralidharan 2024) and Prague (Zdenkova 2022).
+
+% =========================================================================
+\section{Methods}
+\label{sec:methods}
+
+Figure~\ref{fig:workflow} shows the main workflow used in this work, starting from publicly-available GIS data and covering the process of generating a SWMM model, calculating viral transport, and evaluating sampling plans. Section~\ref{sec:methods-catchment} describes the catchment and the data. The remaining sections describe the hydraulic network model (Section~\ref{sec:methods-network}), the biomarker transport (Section~\ref{sec:methods-transport}), the shedding zones (Section~\ref{sec:methods-zones}), the observation model (Section~\ref{sec:methods-observation}), the identifiability and design criteria (Section~\ref{sec:methods-design}), the estimation of the measurement noise (Section~\ref{sec:methods-noise}), the cross-site checks (Section~\ref{sec:methods-crosssite}), and reproducibility (Section~\ref{sec:methods-repro}). Box~1 explains the terms of the model and the design in plain language.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      node distance=6mm and 9mm,
+      box/.style={draw, rounded corners, align=center, inner sep=4pt,
+                  font=\small, fill=blue!4, text width=40mm},
+      stat/.style={draw, rounded corners, align=center, inner sep=4pt,
+                   font=\small, fill=green!8, text width=40mm},
+      io/.style={draw, dashed, rounded corners, align=center, inner sep=4pt,
+                 font=\small, fill=gray!8, text width=34mm},
+      reg/.style={draw, rounded corners, align=center, inner sep=4pt,
+                  font=\small, fill=orange!22, text width=34mm},
+      arr/.style={->, >=latex, semithick},
+      aux/.style={->, >=latex, semithick, densely dashed, gray!60!black},
+      lbl/.style={font=\footnotesize, fill=white, inner sep=1.2pt},
+    ]
+    % inputs
+    \node[io] (gis) {City open data\\[-1pt]{\footnotesize pipes, maintenance holes,}\\[-2pt]{\footnotesize stations, outfalls}};
+    \node[io, below=of gis] (pop) {Census population\\[-1pt]{\footnotesize blocks; drain connections}};
+    \node[io, below=of pop] (plant) {Plant flow and rainfall\\[-1pt]{\footnotesize daily plant summaries;}\\[-2pt]{\footnotesize dry-day rule}};
+        % modelling chain
+    \node[box, right=of gis] (sb) {\texttt{swmmbuilder}\\[-1pt]{\footnotesize select built sanitary pipes;}\\[-2pt]{\footnotesize merge nodes;}\\[-2pt]{\footnotesize extract the catchment;}\\[-2pt]{\footnotesize fill and flag gaps;}\\[-2pt]{\footnotesize pumps and loading}};
+    \node[box, below=of sb] (swmm) {SWMM, dynamic wave\\[-1pt]{\footnotesize three dry days; day 3 kept}};
+    \node[box, below=of swmm] (op) {Transport operator $G(k)$\\[-1pt]{\footnotesize parcels on precomputed hydraulics;}\\[-2pt]{\footnotesize splits by flow; decay $e^{-k\tau}$}};
+    \node[box, below=of op] (w) {Representation fractions $W$\\[-1pt]{\footnotesize zone shares in each}\\[-2pt]{\footnotesize 24\,h composite}};
+    \node[stat, below=of w] (fi) {Fisher information\\[-2pt]of a plan\\[-1pt]{\footnotesize rank; $D_s$; hot-spot separation}};
+    \node[stat, below=of fi] (plan) {Sampling plan\\[-1pt]{\footnotesize sites $\times$ days}};
+    % register and side inputs
+    \node[reg, right=of sb] (reg) {Data cleaning and\\[-2pt]verification\\[-1pt]{\footnotesize fills and assumptions in a}\\[-2pt]{\footnotesize register (Table~\ref{tab:si-dataissues}),}\\[-2pt]{\footnotesize each with its status}};
+    \node[io, right=of w] (zones) {Shedding zones\\[-1pt]{\footnotesize trunk sub-catchments;}\\[-2pt]{\footnotesize ON-Marg alternative}};
+    \node[io, right=of fi] (onmarg) {ON-Marg 2021\\[-1pt]{\footnotesize DA marginalization}\\[-2pt]{\footnotesize scores}};
+    \node[stat, right=of plan, text width=34mm] (equity) {Equity of precision\\[-1pt]{\footnotesize zone SD by score;}\\[-2pt]{\footnotesize minimax design}};
+    \node[stat, left=of fi, text width=34mm] (noise) {Noise model\\[-1pt]{\footnotesize variance components;}\\[-2pt]{\footnotesize cross-site correlation}};
+    \node[io, left=of w] (odm) {Monitoring composites\\[-1pt]{\footnotesize Greenway, hospital, and}\\[-2pt]{\footnotesize other plants, 2020--2024}};
+
+    \draw[arr] (gis) -- (sb);
+    \draw[arr] (pop.east) -- ++(4.5mm,0) |- ([yshift=-4mm]sb.west);
+    \draw[arr] (sb) -- (swmm);
+    \draw[arr] (swmm) -- (op) node[lbl, midway, right=1mm] {$Q(t)$, $v(t)$};
+    \draw[arr] (op) -- (w);
+    \draw[arr] (w) -- (fi);
+    \draw[arr] (fi) -- (plan);
+    \draw[arr] (zones) -- (w);
+    \draw[arr] (noise) -- (fi);
+    \draw[arr] (odm) -- (noise);
+    \draw[arr] (onmarg) -- (equity);
+    \draw[aux] (onmarg) -- (zones) node[lbl, midway, right] {cuts};
+    \draw[arr] (fi) -- (equity);
+    \draw[arr] (equity) -- (plan);
+    \draw[aux] (plant) -- (swmm) node[lbl, midway, above] {check};
+    \draw[aux] (sb) -- (reg) node[lbl, midway, above] {gaps};
+    \draw[aux] (reg.south west) ++(2mm,0) |- ([yshift=-4mm]sb.east);
+  \end{tikzpicture}
+  \caption{Workflow. Dashed boxes are data; blue boxes build the model, and green boxes are the statistical design. \texttt{swmmbuilder} turns the City's open data into a SWMM model. Data cleaning and verification fill gaps and resolve conflicts by stated assumptions, and record each in a register (Supplementary Section~\ref{si:dataissues}). The plant's flow on dry days checks the hydraulics. The precomputed dry-weather hydraulics, a daily cycle of flows and velocities, define a linear transport operator, and its zone shares at each candidate site, together with a noise model estimated from monitoring data, give the Fisher information of any sampling plan. ON-Marg scores judge how evenly a plan estimates the zones, drive the minimax design, and cut the alternative zoning.}
+  \label{fig:workflow}
+\end{figure}
+
+\begin{tcolorbox}[breakable, colback=gray!4, colframe=gray!55, boxrule=0.5pt, arc=1mm,
+  left=2mm, right=2mm, top=1mm, bottom=1mm, fonttitle=\bfseries\small,
+  title={Box~1. Terms used in this paper, in plain language}]
+\small
+\setlength{\parskip}{2pt}
+\textit{The model}
+
+\textbf{Site-day.} One 24\,h composite collected at one site and analysed. It is the unit of sampling effort.
+
+\textbf{Zone.} A group of neighbourhoods that drain to the sewer through a common point, the zone's outlet. A \textbf{pass-through zone} is one whose outlet also carries the sewage of zones further upstream.
+
+\textbf{Precomputed hydraulics.} The flows and velocities of a dry day, computed once with the sewer model and reused for every transport calculation. They vary through the day but repeat from day to day, and the biomarker, carried by the water, does not change them.
+
+\textbf{Transport operator.} A precomputed table of how much of the biomarker released at each node, at each time of day, reaches each candidate site, and when, after decay on the way.
+
+\textbf{Representation fraction.} The share of a composite's biomarker that comes from each zone. At the plant every zone's share equals its share of the population.
+
+\textbf{Log scale.} Concentrations and shedding are compared as natural logarithms, so a difference of 0.69 is a factor of 2, 1.1 a factor of 3, and 2.3 a factor of 10. A standard deviation of $s$ on the log scale means the value is typically uncertain by a factor of about $e^{s}$: 0.7 is a factor of 2, and 3 a factor of 20.
+
+\medskip\textit{What a sampling plan can learn}
+
+\textbf{Contrast.} A difference in per-person shedding between zones. Contrasts are what location means; the city-wide level is not a contrast.
+
+\textbf{Nuisance parameter.} An unknown that must be allowed for but is not of interest: here the city-wide shedding level, which absorbs prevalence and per-person shedding, and the in-sewer decay rate.
+
+\textbf{Identifiable.} A contrast is identifiable from a plan if enough noise-free samples of that plan would fix its value. The \textbf{rank} of a plan is the number of independent contrasts it identifies; all \DesignContrasts\ must be identified to estimate every zone. Repeat days at a site cannot raise the rank, because they measure the same mix of zones again.
+
+\textbf{Fisher information.} How strongly the data of a plan pin down the unknowns, given the noise of each sample. Its inverse gives the smallest standard deviation any unbiased estimate can reach (the Cram\'er--Rao bound). The \textbf{Schur complement} is the part of the information that is about the contrasts once the nuisance parameters have been allowed for.
+
+\textbf{$D_s$-optimal and minimax designs.} A $D_s$ design spends site-days to maximize the information about all contrasts together. A minimax design spends them to improve the worst-estimated zone first.
+
+\medskip\textit{Finding a hot spot}
+
+\textbf{Hot spot.} One zone shedding $\kappa$ times as much per person as the others; $\kappa=\HotSpotFactor$ unless stated.
+
+\textbf{Separation.} How far apart a plan's predicted results are under ``zone $i$ is hot'' and ``zone $j$ is hot'', in units of the noise. Two zones are taken as distinguishable when the separation is at least 2.
+
+\textbf{Maximum likelihood and posterior probability.} The maximum-likelihood zone is the one that best explains the data. The posterior probability of a zone is the probability that it is the hot one, given the data and equal odds beforehand. A campaign names a zone when this reaches 95\,\%.
+
+\textbf{Heavy-tailed errors.} Errors with occasional large outliers, more often than a normal distribution allows. They are modelled with a Student-$t$ distribution.
+
+\textbf{Background.} Differences in shedding between zones that have nothing to do with a hot spot and persist through a campaign, so repeat days do not average them out.
+
+\textbf{Adaptive campaign.} A campaign that chooses which composites to collect or analyse next from the results so far.
+
+\medskip\textit{Equity}
+
+\textbf{ON-Marg material resources score.} A census-based score of material deprivation for small areas in Ontario; higher is more marginalized.
+
+\textbf{Concentration index.} Whether the uncertainty of the zone estimates falls more on marginalized residents (positive) or evenly (zero).
+\end{tcolorbox}
+
+\subsection{Catchment and data}
+\label{sec:methods-catchment}
+
+The Greenway Wastewater Treatment Plant is the largest of the five treatment plants in London, Ontario, and treats about 60\,\% of the city's wastewater \citep{london2021greenway}. Seven data sets are used model the hydraulics of the sewer network, assess viral shedding and transport, and evaluate sampling plans:
+
+\begin{enumerate}
+  \item \textit{Sewer network.} The City of London's open geographic data which includes: sanitary pipes, maintenance holes, pumping stations, outfalls, and other nodes, each with their sizes, inverts, materials, construction status, and private drain connection counts \citep{londonopendata}.
+  \item \textit{Population.} The 2021 census populations and boundaries of the dissemination blocks of the City of London, and of the dissemination areas (DAs) of Middlesex County, which carry the marginalization scores below \citep{statcan2022census}, accessed through the CensusMapper API \citep{censusmapper}.
+  \item \textit{Land use.} The City's zoning areas \citep{londonopendata}, used to identify residential areas when the population is placed on the network.
+  \item \textit{Plant flow.} The daily mean flow at Greenway on the sampling days of the monitoring programme, and the City's monthly plant summaries from \HydPlantFirstMonth\ to \HydPlantLastMonth, with the daily total, maximum, and minimum flow rates (\HydPlantSummaryDays\ days). A summary of the flow data rather than the full plant summary sheets is included in repository for this study. \note{There are data gaps in the plant flow that need to be filled.}
+  \item \textit{Rainfall.} Daily precipitation and snow on the ground at the London airport climate station of Environment and Climate Change Canada, used to select dry days \citep{eccc2026climate}. The station is LONDON CS (climate ID 6144478), which is the only airport station that reports precipitation for these years. Its daily records for 2019--2024 are included, unmodified, in the repository for this study.
+  \item \textit{Monitoring data.} The 24\,h composites collected by the authors' group from December 2020 to August 2024, in the Ontario Data Template format, which is based on the Public Health Environmental Surveillance Open Data Model (PHES-ODM, version 1.2.1) \citep{phesodm}. Each composite was split into two replicate subsamples, and the RNA extracted from each was quantified by RT-qPCR in triplicate wells for the SARS-CoV-2 N1 and N2 gene targets and for pepper mild mottle virus (PMMoV), a marker of the human fecal content of the sample; influenza A and B and respiratory syncytial virus were added from late 2023 and are not used here. The noise model uses the Greenway plant influent and a sewershed sampler at Victoria Hospital, which lies within the catchment, with \NoiseOtherPlants\ other plants in the programme to check how the noise scales with the size of the catchment (Section~\ref{sec:methods-noise}).
+  \item \textit{Marginalization.} The 2021 Ontario Marginalization Index (ON-Marg) scores of the DAs \citep{onmarg2023}, used to judge whether plans estimate marginalized zones as well as the others (Section~\ref{sec:methods-equity}). Public Health Ontario distributes the index as an Excel workbook, with the DA scores in the sheet \texttt{DA\_2021} \citep{pho2026onmarg}. The workbook is not redistributed; the zone scores derived from it are included in the repository for this study.
+\end{enumerate}
+% TODO: cite the City open-data portal and the Statistics Canada tables (URLs and access dates).
+
+\subsection{Hydraulic network model}
+\label{sec:methods-network}
+
+The network model is built from the City of London's open data with \texttt{swmmbuilder} \citep{swmmbuilder}, an open-source Python package that converts municipal sewer layers (in GeoJSON format) into an input file for the Storm Water Management Model (SWMM) \citep{rossman2015}. It works in four steps (Figure~\ref{fig:workflow}). First, it reads the pipe and node layers, keeps the built sanitary pipes, splits node IDs that are reused for structures far apart, and merges node IDs that mark the same structure. It then extracts every node that drains to the plant inlet and reports the flow splits, cycles, and dead ends of that network. The extraction step is necessary for cities like London, ON, that have multiple treatment plants whose catchments are combined in the same data files. Next, missing sizes and inverts are filled by stated rules and each filled value is flagged for reference. Finally, it writes the pumping stations, the dry-weather loading, and the infiltration into the SWMM input. The Greenway catchment has \NetNodes\ nodes and \NetPipes\ pipes, with \NetSplits\ flow splits, \NetCycles\ cycles, and \NetForceMainPipes\ force-main pipes. The settings and fill rules are listed in Supplementary Section~\ref{si:network}.
+\note{swmmbuilder: confirm the public repository, version, and commit to cite (0.2.0, PR 41 head 8503459).}
+
+The open data needed \DataIssues\ corrections or assumptions to give a connected and plausible network. Each is listed with its resolution in Supplementary Table~\ref{tab:si-dataissues}. Most fill a missing or implausible value, such as an invert or a pipe size, by a stated rule, and every filled value is flagged in the model input. A few change the topology. Two pipes on Ridout Street that the data still list as proposed are taken as built, because without them about 590 maintenance holes, including the area of Victoria Hospital, do not reach the plant. Four pipes are removed to break loops that the data cannot resolve. Of the \DataIssues\ issues, \DataIssuesResolved\ are resolved by the data or the method, \DataIssuesProvisional\ rest on assumptions that the open data cannot confirm, and \DataIssuesOpen\ remain open and are handled by omission or by keeping the data as recorded.
+
+The open data give no pump capacities, wet-well sizes, or operating levels for the \NetPumps\ pumping stations, so the stations are modelled under an assumption: each is taken as an ideal pump, which passes its inflow without storage, and its force main as a full-flowing conduit. The City's design requirements support this in dry weather. Stations are sized to pass the peak hourly flow with the largest pump out of service, and wet wells are sized for a filling time of at least 30 minutes at the design average flow \citep{london2025dsrm4}, which is short against the daily cycle that a 24\,h composite integrates. The assumption may change if station data become available. The gravity pipes use a Manning coefficient of \ManningN, the City's design value for concrete and PVC pipe \citep{london2024dsrm3}.
+
+Each node carries the population allocated to it according to the method described in Section~\ref{sec:methods-population}. Sanitary flow is taken to be \LitresPerCapita\,L per person per day, the City design value \citep{london2024dsrm3}, with an hourly diurnal pattern applied at every loaded node. The pattern is the per-capita household discharge measured in south-east England by \citet{butler1995}, averaged by hour. It peaks at \DiurnalPeakHour\ at \DiurnalMax\ times the mean and falls to \DiurnalMin\ times the mean overnight (Supplementary Section~\ref{si:diurnal}). A household pattern is the right input at a node, because the network itself attenuates it on the way to the plant \citep{butlergraham1995}. Infiltration is the City design allowance of \InfiltrationRate\,L/s/ha \citep{london2024dsrm3} over the network footprint, steady, and shared among the gravity pipes by length. The footprint of the network (Supplementary Section~\ref{si:network}) gives \NetFootprintHa\,ha and \NetInfiltrationLs\,L/s of infiltration, against \NetSanitaryLs\,L/s of mean sanitary flow. External inflows from outside the catchment are omitted.
+
+A day is taken as dry when precipitation is below \DryRuleMm\,mm on that day and the \DryRuleDays\ days ending with it, and there is no snow on the ground, which excludes snowmelt. The reference dry-weather flow is the median flow on the \HydPlantRefDays\ dry sampling days, \HydPlantFlow${}\times10^{3}$\,m$^3$/d (interquartile range \HydPlantFlowLo--\HydPlantFlowHi), over all seasons. The plant's diurnal range is the ratio of the daily maximum and minimum rates to the daily mean on the \HydPlantPeakDays\ dry days of the plant summaries (Supplementary Section~\ref{si:dryweather}).
+
+SWMM is run with dynamic-wave routing for three days of repeating dry-weather loading, with a 5\,s routing step and results reported every \ReportStep\,s. The third day is analysed, and the second and third days are compared to check that the flows repeat.
+
+\subsection{Population on the network}
+\label{sec:methods-population}
+
+No publicly-available data exists to provide the number of people connected to each sewer line, so the population is placed on the network using data from the 2021 census. Its smallest areas with population counts are dissemination blocks (DBs), roughly city blocks; the \DBCount\ blocks of London have a median of \DBMedianPop\ people. Block edges mostly follow the streets that the sewers run under, so a pipe usually serves the blocks on both sides of it. Each block's people are therefore shared among the built gravity sanitary pipes within \BlockPipeDistance\,m of the block, in proportion to their private drain connection counts, and each share is placed at the pipe's upstream node. Force mains, which take no house connections, receive none. Missing or implausible counts are imputed from the median connections per metre of the block's other pipes, and a block whose pipes record no connections gives each of them one. A block with no gravity pipe within \BlockPipeDistance\,m contributes no one, as a rural block on septic systems would, unless most of its area is zoned residential \citep{londonopendata}; such a block, served by private sewers, goes to its nearest gravity pipe if that pipe is within \BlockNearestMax\,m. The allocation places \CityPopulation\ people on the city's sanitary network, and \NetPopulation\ of them at \NetLoadedNodes\ nodes that drain to the Greenway plant.
+
+\subsection{Biomarker transport}
+\label{sec:methods-transport}
+
+With the hydraulics precomputed, the biomarker is treated as a dissolved tracer that moves with the time-varying flow and decays at a first-order rate $k$. Within each link, its transport is described by advection without dispersion,
+\begin{equation}
+  \frac{\partial (AC)}{\partial t} + \frac{\partial (QC)}{\partial x} = -kAC,
+  \label{eq:advection}
+\end{equation}
+where $C$ is the concentration, $A$ the flow area, $Q$ the flow rate, and $x$ the distance along the link. With continuity, $\partial A/\partial t + \partial Q/\partial x = 0$, Eq.~\eqref{eq:advection} becomes
+\begin{equation}
+  \frac{\partial C}{\partial t} + v\,\frac{\partial C}{\partial x} = -kC,
+  \label{eq:advection-velocity}
+\end{equation}
+with $v = Q/A$ the flow velocity, so the flow area enters only through the velocity, which the sewer model reports for each link at each time. With no inflow along a link, a parcel of water therefore keeps its biomarker concentration as it travels, apart from a decay factor $e^{-k\tau}$ over its travel time $\tau$. At a node, the flows arriving from upstream links are assumed to mix completely, so the concentration leaving the node is their flow-weighted mean. This is the standard description of transport in network water-quality models, developed for drinking-water distribution systems \citep{rossman1996}, written here with a flow area that varies in time, as it does in a partly full sewer. It needs only the flow and velocity in each pipe, which the sewer model provides, and neglecting dispersion matters only where flow is slow in long pipes \citep{rossman1996}. Advection, decay, and mixing are all linear in the mass released, so the mass arriving at a site is the sum of the contributions of every release, at every node and time \citep{shang2002}. The concentration at a site is then
+\begin{equation}
+  C_s(t) = \frac{1}{Q_s(t)} \sum_{n}\int G_{s,n}(t, t'; k)\, R_n(t')\,\mathrm{d}t',
+  \label{eq:operator}
+\end{equation}
+where $R_n(t')$ is the mass rate released at node $n$ at time $t'$, $Q_s(t)$ is the flow arriving at site $s$, and $G_{s,n}$ is the fraction of a parcel released at $(n,t')$ that arrives at $s$ at $t$, multiplied by $e^{-k\tau}$ for its travel time $\tau$. $G$ is computed once from the hydraulics. For an instantaneous sample, each row of $G$ is the adjoint state of \citet{wagner2015}: the sensitivity of the sampled concentration to a unit release at each node and time. It could be computed backwards, one run per sample. Here it is built forwards, once for all candidate sites, by tracking parcels released from every node.
+
+A parcel moves through each link at the link's velocity at the current time. Its position in link $l$ is the time integral of the velocity, $X_l(t)=\int v_l\,\mathrm{d}t$, and it leaves the link when $X_l$ has grown by the link length. Velocities below \MinVelocity\,m/s are raised to that value so that every parcel eventually leaves a stagnant link. In a force main the velocity is the flow divided by the full-pipe area. At a node with several outlets, a parcel is divided among them in proportion to their flows at the time it arrives, and the parts travel on independently, which keeps the operator linear. The mass arriving at a site is split between the two nearest output times in proportion to its distance from each, which conserves mass and avoids the aliasing of nearest-time counting. In the computation, Eq.~\eqref{eq:operator} is evaluated on the \ReportStep\,s reporting grid of the hydraulics. Each node releases a parcel at every grid time over the two days that end with the analyzed day, carrying the mass $R_n(t')\,\Delta t$, so the integral becomes a sum that is exact for the hourly loading pattern except within the step where the pattern changes. The operator reproduces the analytic solution for a single pipe, at constant and varying velocity, and conserves mass to a relative error of $10^{-12}$ when there is no decay.
+
+The operator requires a network without cycles in which every link carries flow in one direction. Each link is therefore oriented by the sign of its mean flow, and links that carry no flow are removed. This opens the \NetCycles\ loops of the network, each of which closes through a link that carries no flow (Supplementary Section~\ref{si:network}). A cycle that the orientation itself creates, where a link's mean flow runs against its recorded direction, is cut at its link with the least mean flow. Nodes that then no longer reach the plant are removed with their small inflow. Parcels are released at every reporting time over the second and third days and collected over the third day, so the composite on the third day includes every arrival with a travel time up to one day.
+\note{Max travel time \TransMaxTravelH\ h (was 37.1 h with the old pattern) -- check which nodes; likely stagnant links at the velocity floor.}
+
+The source at node $n$ is the biomarker shed by the people allocated to it,
+\begin{equation}
+  R_n(t) = \lambda\, f_{z(n)}\, P_n\, g(t),
+  \label{eq:source}
+\end{equation}
+where $P_n$ is the population at the node, $g(t)$ the diurnal pattern of the sanitary flow scaled to a mean of one, so that shedding follows toilet use, $\lambda$ a shedding rate per person common to the catchment, and $f_{z(n)}$ the relative shedding of the zone that contains the node (Section~\ref{sec:methods-observation}), equal to one when shedding is uniform. No value of $\lambda$ is needed for the design since Eq.~\eqref{eq:operator} is linear in the sources, so $\lambda$, like the prevalence of infection, multiplies every concentration by the same factor. On the log scale both join the overall level $m$, which the design treats as unknown, and they cancel from the representation fractions and from the contrasts between zones. Absolute concentrations matter only near the laboratory's limits, and there the results are stated against the plant's measured concentration rather than a shedding rate (Section~\ref{sec:methods-detection}). The decay rate of SARS-CoV-2 RNA is $k = k_{20}\,\theta^{T-20}$ with $k_{20}=\KRefRNA$\,d$^{-1}$ and $\theta=\ThetaRNA$ at a sewer temperature of \SewerTemp\,\textdegree{}C. The rate is the pooled estimate of \citet{guo2023}, and the temperature coefficient lies in the range reported by \citet{ahmed2020} and \citet{mccall2022}.
+\note{k and theta are literature values (params.yaml LIT); add the decay references used there.}
+
+\subsection{Shedding zones}
+\label{sec:methods-zones}
+
+The catchment is divided into zones whose shedding is to be told apart. Zones are trunk sub-catchments, each the area upstream of a cut node. Cuts are chosen one at a time. The next cut is the node whose upstream population not yet in a zone is closest to one-thirteenth of the total, among nodes with between 5 and 20\,\% of it. The cut node and everything upstream of it not yet in a zone form the new zone. When no node qualifies, the remainder, around the plant, forms a residual zone. Applied to the population of Section~\ref{sec:methods-population}, the rule gives \ZoneCount\ zones, which hold \ZoneShareMin--\ZoneShareMax\,\% of the population each, and a residual zone of \ZoneRestPopulation\ people. The candidate sampling sites are the plant inlet, its arriving trunk sewers, and the cut nodes.
+
+\subsection{Observation model}
+\label{sec:methods-observation}
+
+Zone $z$ sheds $f_z$ per person relative to a common rate. A 24\,h composite $c$ at site $s$ measures the flow-weighted mean concentration over the day,
+\begin{equation}
+  \bar C_c = \frac{\int C_s Q_s\,\mathrm{d}t}{\int Q_s\,\mathrm{d}t}
+          = \sum_z f_z\, c_{s,z}(k),
+  \label{eq:composite}
+\end{equation}
+where $c_{s,z}$ is the contribution of zone $z$ at $f_z=1$, from Eq.~\eqref{eq:operator}. A time-proportional composite replaces the flow weighting with a plain mean. The measurement error is taken to be multiplicative, as for qPCR and concentration steps, so the log of the measured value is modelled as normal,
+\begin{equation}
+  y_c = \ln \bar C_c + \varepsilon_c, \qquad \varepsilon_c \sim \mathcal{N}(0, \sigma_s^2),
+  \label{eq:obs}
+\end{equation}
+with errors independent between composites and a standard deviation $\sigma_s$ that depends on the site $s$. From the monitoring data (Section~\ref{sec:methods-noise}), $\sigma_s=\SigmaPlant$ at the plant and its inlets and $\sigma_s=\SigmaUpstream$ at upstream sites. The monitoring data show heavier tails than a normal distribution (Section~\ref{sec:methods-noise}), so the design uses Eq.~\eqref{eq:obs} with a robust estimate of $\sigma_s$, taken from the median absolute deviation of the residuals (scaled to equal the standard deviation for normal data), which a few extreme composites cannot inflate. Separately, the effect of the tails is tested with a Student-$t$ likelihood (Section~\ref{sec:results-robustness}) and built into the adaptive campaigns.
+
+The sensitivity of the log composite to the log shedding of a zone is its representation fraction,
+\begin{equation}
+  W_{s,z} = \frac{\partial \ln \bar C_c}{\partial \ln f_z} = \frac{f_z\, c_{s,z}}{\sum_{z'} f_{z'}\, c_{s,z'}},
+  \label{eq:representation}
+\end{equation}
+the share of the composite's biomarker that comes from zone $z$. The fractions of a composite sum to one and are evaluated at uniform shedding.
+
+Only differences between zones can be learned from the samples. Doubling the shedding of every zone doubles every concentration, exactly as doubling the prevalence or the shedding rate per person $\lambda$ would, so the composites cannot tell an overall rise in shedding from a change in either. The zone intensities are therefore split into two parts: an overall level $m$, shared by every zone, and each zone's departure from it, with the departures summing to zero. On the log scale (Box~1), the departures are the contrasts between zones; with two zones, for instance, there is one contrast, the difference $\ln f_1 - \ln f_2$. With \ZoneCount\ zones there are \DesignContrasts\ independent contrasts, collected in $\boldsymbol{\beta}$, and
+\begin{equation}
+  \ln\mathbf{f} = m\mathbf{1} + \mathbf{H}\boldsymbol{\beta},
+  \label{eq:contrasts}
+\end{equation}
+where $\mathbf{1}$ is a vector of ones and the columns of $\mathbf{H}$ are a fixed set of \DesignContrasts\ orthonormal directions that each sum to zero across the zones. Using orthonormal directions puts every contrast on the same scale, so that their uncertainties can be compared, and the results do not depend on which set is chosen. The contrasts are what a sampling plan should estimate. The level $m$, which absorbs $\lambda$ and the prevalence (Eq.~\eqref{eq:source}), is a nuisance parameter (Box~1), so it has to be estimated with the contrasts but is not itself of interest. The decay rate is a second nuisance parameter. It changes the signal only through the travel times, and its effect is given by the derivative $\partial\ln\bar C_c/\partial\ln k$, computed by forward-mode automatic differentiation through the operator. The decay rate is given a log-normal prior with a standard deviation of $\ln\KPriorFactor$, a factor of \KPriorFactor\ either way, which spans the reported range of decay rates \citep{burnet2023, ahmed2020, guo2023, li2023}.
+
+\subsection{Identifiability and design}
+\label{sec:methods-design}
+
+A sampling plan is a number of days $n_s$ at each candidate site. The hydraulics repeat from day to day, so every composite at a site has the same sensitivity row,
+\begin{equation}
+  \mathbf{j}_s = \left[\, \mathbf{W}_{s}\mathbf{H},\; 1,\; \partial\ln\bar C_s/\partial\ln k \,\right],
+\end{equation}
+with respect to $(\boldsymbol{\beta}, m, \ln k)$, where the unit entry for $m$ follows from the fractions summing to one. The Fisher information of the plan is
+\begin{equation}
+  \mathbf{F} = \sum_s \frac{n_s}{\sigma_s^2}\, \mathbf{j}_s^\top \mathbf{j}_s + \mathbf{F}_{\mathrm{prior}},
+  \label{eq:fisher}
+\end{equation}
+where $\mathbf{F}_{\mathrm{prior}}$ adds the prior precision to the $\ln k$ entry. The information about the contrasts, with the nuisance parameters free, is the Schur complement
+\begin{equation}
+  \mathbf{S} = \mathbf{F}_{\beta\beta} - \mathbf{F}_{\beta n}\mathbf{F}_{nn}^{-1}\mathbf{F}_{n\beta}.
+\end{equation}
+
+Five quantities describe a plan.
+\begin{enumerate}
+  \item \textit{Identified contrasts.} The number of contrast directions the plan identifies is the rank of its distinct rows, with the prior row, less the rank of their nuisance columns. Repeat days add no new row, so repeating a site cannot raise the rank.
+  \item \textit{Zone precision.} When every contrast is identified, the Cram\'er--Rao standard deviation of each zone's log intensity relative to the zone mean is the square root of the diagonal of $\mathbf{H}\mathbf{S}^{-1}\mathbf{H}^\top$. The $D_s$ criterion, $\ln\det\mathbf{S}$, summarizes the precision of all the contrasts \citep{atkinson2007}.
+  \item \textit{Hot-spot discrimination.} The most useful single question for practice is which zone carries a hot spot. Under hypothesis $i$, zone $i$ sheds $\kappa$ times as much as the others. A composite at site $s$ then has $\ln\bar C = \text{const} + \ln\left(1 + (\kappa-1)W_{s,i}\right)$. For hypotheses $i$ and $j$, the difference of these predictions over all the composites of the plan, with its weighted mean removed because the overall level is unknown, has length $\delta_{ij}$ when each difference is divided by the $\sigma_s$ of its composite. Two zones are taken as distinguishable when $\delta_{ij}\ge 2$. Each day sampled counts as a separate composite. The threshold of 2 is a choice. The hot-spot factor of the design is \provisional{$\kappa=\HotSpotFactor$}, taken as a strong, early local outbreak, and the results are also given as a function of $\kappa$. Direct evidence on how far one neighbourhood of 10{,}000--25{,}000 people exceeds the rest of a city is thin. Case rates of the most affected parts of Toronto and of Louisville sewersheds were about 1.5--3.5 times those of the city or county over weeks to months \citep{rao2021, yeager2021}, and PMMoV-normalized N1 in sewersheds of 10{,}000--20{,}000 people in one city differed 5--9-fold \citep{baldwin2023}; much larger ratios occur only at sites of a few hundred people \citep{haak2022}. A factor of 2--3 is therefore typical of a neighbourhood that is worse than the rest, and 5--10 of an early local outbreak. To a plant sample, a \HotSpotFactor-fold hot spot in one zone is a rise of \KappaPlantRiseLo--\KappaPlantRiseHi\ times, depending on the zone's population, which is less than the noise of one plant composite.
+\note{kappa evidence: Rao 2021, Baldwin 2023 (and Mishra 2022, Xia 2022, Sundaram 2021) to be added to the bibliography; ratios read from their figures and tables; verify on the full texts.} The separation is used to build plans. It is a lenient measure of localisation, because two hypotheses separated by $2\sigma$ are still confused about 16\,\% of the time, and there are \ZoneCount\ of them.
+  \item \textit{Probability of correct localisation.} For each plan, composites are simulated with a hot spot in each zone in turn, with the site's noise and an arbitrary common level, and the zone is named by maximum likelihood over the \ZoneCount\ hypotheses with the level profiled out. The share of correct names, averaged over the true zones, is the operational measure (1000 replicates per zone). Two variants test the assumptions: Student-$t$ errors with three degrees of freedom scaled to the same median absolute deviation, and an unmodelled background in which every zone's shedding varies with a log standard deviation of 0.3.
+  \item \textit{Adaptive sampling.} A campaign can choose each day's sites from the results so far. Each day the plant and $K$ different upstream sites are sampled. The posterior over the hot zone is computed under an analysis model that carries what the robustness checks of this study found. The errors are Student-$t$, with 5 degrees of freedom at the plant and its inlets and 3 upstream, scaled to the robust standard deviation. Each zone's log shedding also differs from the common level by a background that is normal with standard deviation \AdaptTau\ and stays the same through the campaign, so repeat days do not average it out. The hot-spot factor is not known: $\kappa$ is 2, 3, 5, or 10 with equal probability. The level has a flat prior, and the level and the background are integrated out by a Laplace approximation. Sites are chosen one at a time to maximize $\sum p_h p_{h'}\left(1-e^{-\delta_{hh'}^2/8}\right)$ over pairs of hypotheses that name different zones, where $p$ is the current posterior and $\delta_{hh'}$ the separation after adding the site, with repeat days at a site weighted so that the background does not average out; the factor bounds the probability of confusing two Gaussian hypotheses. The campaign names a zone when that zone's posterior probability reaches 0.95, and otherwise stops without a name after \AdaptMaxDays\ days. Campaigns are simulated with the same kind of errors and background and a \HotSpotFactor-fold hot spot, \AdaptNRep\ per zone. Variants test a Gaussian analysis with the factor known and no background, as in a first version of this analysis; each part of the analysis model on its own; an added hypothesis of no localized hot spot; other truths; and fixed plans analysed with the same posterior.
+
+  These campaigns assume that each day's results are known before the next day's sites are chosen. Two further versions add the laboratory's turnaround. Every candidate site has a fixed sampler, and a result is known \LagTurnaround\ days after its analysis starts, so a composite collected on day $d$, analysed on day $d+1$, steers the composite of day $d+3$. In the first version, each morning's posterior chooses the sites that collect that day. In the second, every sampler collects every day and its composites are held refrigerated for up to \LagHold\ days; each day the laboratory analyses the plant's latest composite and $K$ held upstream composites, chosen from the results known that morning, and two composites of one site from different days may be analysed together. In both, the choice counts the composites whose results are still awaited, site-days count the analyses started before the campaign stops, and the time to answer runs from the first collection to the morning the deciding result is known.
+  The dependence on the strength of the hot spot is found by simulating the held version with $K=2$ and the two fixed plans of Fig.~\ref{fig:localisation}a, the greedy plan and seven days at every site, with $\kappa$ of 2, 3, 5, 7, and 10 in the simulated truth and a background of 0.3 or 0.5, \AdaptNRep\ times per zone; the analysis model is the same in every case.
+\end{enumerate}
+
+Plans are built greedily, one site-day at a time, starting from one day at the plant. For the precision criterion each step adds the site-day that most raises the number of identified contrasts, then $D_s$. For hot-spot discrimination it adds the site-day that separates the most zone pairs, then the one that most raises the sum of $\min(\delta_{ij}/2, 1)$, so that progress on pairs not yet separated counts, then the smallest separation. Greedy selection has worked well for sensor placement in sewers and water networks \citep{banik2017, yao2024, crowley2025}.
+
+\subsection{Absolute concentrations and the laboratory's limits}
+\label{sec:methods-detection}
+
+The design above uses only relative shedding, so no shedding rate or prevalence enters it. Near the laboratory's limits the absolute concentration matters, because a composite below them reports less. The concentration is therefore anchored on the one quantity a programme measures directly: $C_p$, the N1 concentration of a 24\,h composite at the plant when every zone sheds alike. The transport model gives every other site relative to it,
+\begin{equation}
+  C_s(\mathbf{f}) = C_p\,\frac{\sum_z f_z\, c_{s,z}}{\sum_z c_{p,z}},
+  \label{eq:absolute}
+\end{equation}
+where $c_{s,z}$ is the absolute contribution of zone $z$ at site $s$ from Eq.~\eqref{eq:composite} and $p$ is the plant. With uniform shedding the ratio $\rho_s = C_s/C_p$ differs from one only through the flow per person, which infiltration varies, and through decay; it is known from the model for each site. A shedding rate and a prevalence are needed only to translate $C_p$ into a prevalence, which is given only as an illustration, for two shedding rates. The lower, $2\times10^{8}$ gene copies per infected person per day, is the mean faecal concentration of the hierarchical model of \citet{hoffmann2023} times the 128\,g of faeces per person per day that they assume; the stool concentrations of \citet{arts2023} give $1.6$--$3.9\times10^{8}$ for 30\,g of dry stool. The higher, $2\times10^{10}$, is of the order of the rates back-calculated from wastewater loads and case counts by \citet{prasek2022}, about a hundred times the clinical values. The factor of a hundred between them is the uncertainty in any prevalence attached to a concentration, which is why the results are stated against $C_p$.
+
+The limits are those the laboratory states for its N1 method after the change of extraction method, in the Ontario Data Template record of the method: a sample limit of detection (sLOD) of \DetLOD\,gene copies per litre and a sample limit of quantification (sLOQ) of \DetLOQ. The method concentrates 40\,mL of wastewater by centrifugation and extracts the pellet \citep{siemon2023pfp}, and each qPCR reaction analyses the equivalent of 1\,mL of the original sample, so the limits are 1 and 2.5 gene copies per reaction. The sLOQ was established by testing; the sLOD is the theoretical limit of one copy per reaction, not a measured one. Because composites are reported as values only at or above the sLOQ, the tested limit decides which composites are quantified, and the assumed one only separates non-detects from composites detected but not quantified. A composite is reported as a value when it is at or above the sLOQ; between the sLOD and the sLOQ it is detected but not quantified, and its value is known only to lie between them; below the sLOD it is a non-detect, known only to lie below the sLOD. The rule is applied to the composite's value, the mean of its replicates, with the error model of Section~\ref{sec:methods-design}.
+
+The analysis is the posterior of the adaptive campaigns with the censored composites entering through the Student-$t$ distribution function: the probability of the interval for a composite detected but not quantified, and of the interval below the sLOD for a non-detect. The offsets $\ln\rho_s$ are known. The level, which now also sets how many composites are censored, has a normal prior on the log scale centred on the sLOQ with a standard deviation of 5, wide enough to be uninformative but proper when no composite is quantified. The marginal likelihood of each hypothesis is the Laplace approximation at the posterior mode. The censored likelihood is not concave, so the mode is found by Newton steps with exact derivatives, started from the best level on a grid and taken on the absolute eigenvalues of the Hessian, which keeps every step downhill; a hypothesis whose Hessian at the end is not positive definite is given no weight. With no censoring it differs from the posterior of the adaptive campaigns only through the observed rather than the expected curvature of the $t$ errors and through the level prior, which change a zone probability by up to 0.1 in test cases, so the case without limits is rerun with the same code and every comparison is made within it. Two fixed plans, the greedy plan that separates every pair and seven days at every site, and the adaptive campaign with held composites and a \LagTurnaround-day turnaround are simulated at plant concentrations from 300 to 16{,}000 gene copies per litre and with no limits, \AdaptNRep\ times per true zone. The adaptive campaign chooses its composites as before, without regard to censoring.
+
+\subsection{Equity of zone precision}
+\label{sec:methods-equity}
+
+Whether a plan estimates marginalized neighbourhoods as precisely as the others is judged with the 2021 Ontario Marginalization Index (ON-Marg), the index used by public health in Ontario \citep{onmarg2023}. ON-Marg scores each DA on four dimensions, each a factor of census indicators across all Ontario DAs, with zero at the Ontario average and higher scores more marginalized. The main axis is \textit{material resources}: low income, unemployment, reliance on government transfers, lone-parent families, adults without a high-school diploma, and dwellings in need of major repair. The \textit{racialized and newcomer populations} dimension is reported separately. A zone's score is the mean of its DAs' scores weighted by the people each DA places in the zone, with the people of a DA shared among zones by the allocation of Section~\ref{sec:methods-network}. A DA's score applies to everyone in it, so the results describe zones, not households. Student areas can score as marginalized for reasons that are temporary, such as low income and renting. They are kept: \EqStudentDAs\ Greenway DAs have at least 35\,\% of their residents aged 15--24, against a median of \EqStudentMedianShare\,\%, and they hold about \EqStudentPeople\ people, at most \EqStudentZoneShare\,\% of a zone (\EqStudentZone). Their material resources score, \EqStudentMat, is not above that of the other DAs, \EqOtherMat.
+
+Fair is taken to mean equal precision: every zone estimated as well as the others. Inequality of precision is summarized in three ways: the ratio of the largest to the smallest zone standard deviation; Spearman's rank correlation, over the \ZoneCount\ zones, between a zone's standard deviation and its score; and the concentration index of zone variance \citep{wagstaff1991}. For the index, residents are ranked by their zone's score; the index is zero when the variance is spread evenly over people and positive when it gathers among the more marginalized. Precision is also judged against two targets, chosen by the authors: every zone's shedding known within a factor of 3, and within a factor of 2. A standard deviation $s$ of a log quantity puts the quantity within a factor of $e^{s}$ either way at one standard deviation, so the targets are zone standard deviations of $\ln 3=\EqFactorThreeSd$ and $\ln 2=\EqFactorTwoSd$.
+
+A minimax design aims at equal precision directly. Where the $D_s$ design adds the site-day that most raises the information about all the contrasts together, the minimax design adds the one that most reduces the largest zone standard deviation, improving the worst-estimated zone first; it is the zone-level counterpart of E-optimality \citep{atkinson2007}. Both start from the first full-rank plan of the $D_s$ design, one day at each of \EqStart\ sites, and add site-days until every zone meets the factor-2 target. To show how close the greedy minimax comes to the best possible plan, the minimax problem is also solved with fractional site-days, which makes it convex, so its optimum is global. A third design keeps every zone within twice the best zone's standard deviation and otherwise maximizes $D_s$, to compare equal precision with a guaranteed gap.
+
+An alternative zoning, beside the main one, follows the material resources score. The rule is that of Section~\ref{sec:methods-zones}, with the same bounds on zone size, but the next cut is the node that adds the most between-zone contrast, $P_z(\bar x_z-\bar x)^2$, where $P_z$ is the zone's population, $\bar x_z$ its mean score, and $\bar x$ the catchment mean (Ward's criterion). A zoning is scored by $R^2$, the share of the variance of the score among all residents that lies between zones.
+The ON-Marg zoning runs through the same transport and design calculations as the main zoning, with its own candidate sites: the plant, its inlets, and the zone outlets. A zone smaller than the bounds, left above a plant inlet when the cuts run out, is merged with the smaller of the zones that drain into it, so that it still drains out through one node.
+
+A wider pool of candidate sites, on the main zoning, tests whether convenient sites beyond the zone outlets help: the pumping stations, the maintenance holes the City uses for flow monitoring, and public maintenance holes off the roadway (in a boulevard, park, sidewalk, or on City land) with no drop structure, as the City requires for sampling. Each new site must receive the sewage of at least 5,000 people, judged by its share of the plant's mean flow in the hydraulic model rather than by the population upstream in the network graph, which credits a site below a flow split with everyone above the split. One more site, a roadway maintenance hole that sees most of zone Z13 on its own, comes from a search of the zones that are hardest to estimate. The pool runs through the same transport and design calculations as the main zoning. A site that sees part of a zone is still taken to measure the zone's per-person shedding, which flatters sites that see only a small part of a zone; the population floor limits this.
+
+
+\subsection{Measurement noise from monitoring data}
+\label{sec:methods-noise}
+
+The composites from the plant and the hospital sewershed give the noise of Eq.~\eqref{eq:obs}. Both sites were sampled two to three days a week as time-proportional 24\,h composites. All sampling days are used, wet and dry. Each composite was split into two biological replicates, which were concentrated and extracted separately, and each extract was measured by qPCR in triplicate. The analysis uses the SARS-CoV-2 N1 and N2 targets and PMMoV. The hospital sampler is at a private maintenance hole that receives flow from the hospital site through private connections that are not in the City data, probably from part of the site only.
+
+For a positive qPCR value on day $d$, replicate $b$, and well $q$, the log concentration is
+\begin{equation}
+  y_{dbq} = \mu(t_d) + e_d + e_{db} + e_{dbq},
+  \label{eq:components}
+\end{equation}
+where $\mu$ is a slow trend, $e_d$ is the day's deviation from it, $e_{db}$ is the replicate error from concentration and extraction, and $e_{dbq}$ is the qPCR error, with variances $\sigma_d^2$, $\sigma_b^2$, and $\sigma_q^2$. The trend at each date is the median of the daily means of the four sampling dates around it, leaving the date itself out. A centred median that includes the date returns the date's own value about a fifth of the time and makes the robust estimate of $\sigma_d$ about a quarter too small; with the date left out, the residual also carries the noise of the median of its neighbours, a known fraction of $\sigma_d^2$ (0.30 for Gaussian errors) that is divided out. For the design, every term except the trend is noise, so the standard deviation of a reported value, the mean of two replicates, is
+\begin{equation}
+  \sigma = \left(\sigma_d^2 + \tfrac{1}{2}\left(\sigma_b^2 + \tfrac{1}{3}\sigma_q^2\right)\right)^{1/2}.
+\end{equation}
+
+The variances are estimated by the method of moments. $\sigma_q^2$ comes from the variance within each triplicate, $\sigma_b^2$ from the variance of the difference between the two replicate means of a day less the qPCR part, and $\sigma_d^2$ from the variance of the daily residuals about the trend less the measurement part. Each is estimated two ways: robustly, from medians and median absolute deviations, and classically, from mean squares. The data are heavy-tailed, so the two differ. Samples with any non-detect replicate are excluded. Differences of residuals between dates no more than four days apart give a check on $\sigma_d$ that removes slow drift. The components are estimated over the whole record and, separately, for the period after the laboratory changed its RNA extraction method on \BatchSwitchDate\ (Section~\ref{sec:results-crosssite}), with the trend and every moment recomputed within that period. The full procedure is given in Supplementary Section~\ref{si:noise}.
+
+\subsection{Cross-site checks}
+\label{sec:methods-crosssite}
+
+Two checks use the dates on which both sites were sampled. The first tests whether composite errors are shared between sites. The daily residuals of the two sites are correlated, separately for composites analysed on the same date, in one laboratory batch, and on different dates. PMMoV carries no epidemic signal, so a shared PMMoV residual points to the laboratory or to weather. The residual of the plant's daily flow separates the two, and the other London plants, analysed in the same laboratory, serve as a reference. The same correlations are computed for each period of the RNA extraction method recorded in the data, and in rolling four-month windows stepped by one month, to see whether a shared error persists or belongs to one period.
+
+The second check estimates how strongly the hospital appears in the plant signal. The hospital's share of the plant's N1 load is $w = (Q_h/Q_p)(C_h/C_p)$, from the paired concentrations, the plant's daily flow $Q_p$, and the hospital's flow $Q_h$. A hospital excursion $x$ above its trend, on the log scale, moves the plant by $\ln(1 + w(e^{x}-1))$. The hospital flow has not been measured, so $w$ is given for an assumed range of 250--1000\,m$^3$/d. The regression slope of the plant's residual on the hospital's is its empirical counterpart.
+\note{Hospital flow range is an assumption -- replace with LHSC data if obtained.}
+
+\subsection{Reproducibility}
+\label{sec:methods-repro}
+
+Every parameter is held in one configuration file, each marked by its source. The analysis is scripted from the open data to the figures, and every number in this paper is generated from the result files.
+% TODO: describe the repository, environment and run order once the code is released.
+
+% =========================================================================
+\section{Results}
+\label{sec:results}
+% Figures are drawn by figures/paper_figures.py from the result files.
+
+\subsection{The network model carries the plant's dry-weather flow}
+\label{sec:results-hydraulics}
+The model's mean flow on the third day is \HydDayThreeFlow${}\times10^{3}$\,m$^3$/d, \HydModelOverPlantPct\,\% of the plant's dry-weather flow. Its peak is higher than the plant's and its minimum is close: the maximum rate is \HydMaxOverMean\ and the minimum \HydMinOverMean\ times the mean, against medians of \HydPlantMaxOverMean\ (interquartile range \HydPlantMaxOverMeanLo--\HydPlantMaxOverMeanHi) and \HydPlantMinOverMean\ (\HydPlantMinOverMeanLo--\HydPlantMinOverMeanHi) on the plant's dry days. The plant's dry-weather flow is seasonal, from \DrySummerLo--\DrySummerHi${}\times10^{3}$\,m$^3$/d in July to October to \DrySpringLo--\DrySpringHi\ in February to April (Supplementary Section~\ref{si:dryweather}). The model's steady design infiltration matches the all-season median, so it sits above the summer flow and below the spring flow. Flooding is \HydFloodingPct\,\% of the inflow and the routing continuity error is \HydContinuityPct\,\%. The network delays and spreads the household pattern (Figure~\ref{fig:hydraulics}). The morning peak at the nodes, about \DiurnalMax\ times the mean, arrives at the plant about an hour later and at about half that height, and the overnight minimum is filled by the steady infiltration and by flow still in transit.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{fig_hydraulics.pdf}
+  \caption{Modelled inflow to the Greenway plant on the third day, divided by its daily mean, against the household pattern applied at each node and the plant's daily maximum and minimum rates over its daily mean on the \HydPlantPeakDays\ dry days of the plant summaries, \HydPlantFirstMonth\ to \HydPlantLastMonth\ (median dashed, interquartile range shaded).}
+  \label{fig:hydraulics}
+\end{figure}
+\note{Check how the plant's daily maximum rate is recorded (averaging interval; inlet pumping and storage) before reading the peak difference as a model error; some dry days have maxima of 2--3.5 times the mean. The household pattern is from England in 1987; a London-specific source would be better.}
+% TODO: day-2 vs day-3 agreement for this run.
+
+\subsection{At the plant every zone is represented in proportion to its population}
+\label{sec:results-representation}
+At the plant inlet the representation fraction of every zone is within \TransWPlantMaxDiff\ percentage points of its share of the population. At every candidate site the representation fractions are close to the zones' shares of the population upstream of the site, within \IncMaxDiffPct\ percentage points, and the design built on these population shares alone gives nearly the same results (\IncGreedyPop\ against \IncGreedyTransport\ site-days to separate every pair; \IncAllSevenPop\ against \IncAllSevenTransport\,\% correct with seven days at all sites). For 24\,h composites the design therefore rests on the network's topology and population more than on its hydraulic detail; the hydraulics matter for the flow splits, the decay, and the absolute concentrations. Decay changes the log composite by only \TransDkMin--\TransDkMax\,\% per unit change in $\ln k$ across the \TransCandidateSites\ candidate sites.
+The two inlets of the plant divide the city between them (Figure~\ref{fig:representation}). Inlet WT1392 carries zones \InletOneZones, and inlet WT1420 carries the other \InletTwoZoneCount. Within each inlet, as at the plant, every zone appears in proportion to its population. Upstream, \PassThroughCount\ of the zones (\PassThroughZones) are pass-through zones: the outlet that closes each of them also carries one or more zones from further upstream (Figure~\ref{fig:zones}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{fig_representation.pdf}
+  \caption{Share of each zone in a flow-proportional 24\,h composite at the plant and at its two inlets, against the zone's share of the catchment population. An inlet sample represents only the zones that drain to it, each in proportion to its population.}
+  \label{fig:representation}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_zones_plan.pdf}
+  \caption{The \ZoneCount\ shedding zones and the \TransCandidateSites\ candidate sites on the Greenway network. Pipe width shows the population upstream, and colours only separate neighbouring zones. Filled sites form the smallest greedy plan that separates every pair of zones under a single hot spot, with the number of days at each site.}
+  \label{fig:zones}
+\end{figure}
+
+\subsection{Repeat days at the plant add no information about location}
+\label{sec:results-plant}
+Plans that sample only the plant and its inlets identify at most \DesignPlantMaxRank\ of the \DesignContrasts\ contrasts, however many days are sampled (Figure~\ref{fig:design}a). The plant alone identifies none, because the overall level absorbs its single direction. The two inlets add one contrast, the split between their halves of the city. Adding the plant to the inlets adds none, because the plant composite is the flow-weighted mix of the two inlet composites. A repeat day at the same site measures the same combination of zones again. It reduces the noise on that combination but adds no new direction, so it cannot separate zones that the site mixes in fixed proportions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_design.pdf}
+  \caption{Information against sampling effort. (a) Number of the \DesignContrasts\ zone contrasts identified (rank of the contrast information) by greedy upstream plans and by plans at the plant and its inlets, with 1 or 7 days per site. (b) Share of the zone pairs that a single \provisional{\HotSpotFactor-fold} hot spot separates by at least $2\sigma$, for the greedy plan over site-days, the plant-only plans, and all candidate sites for 1 or 7 days.}
+  \label{fig:design}
+\end{figure}
+
+\subsection{Estimating every zone needs a site at every zone outlet}
+\label{sec:results-precision}
+Each upstream site added by the greedy plan identifies one more contrast, and all \DesignContrasts\ are identified at \DesignFullRankSites\ sites: the plant and \DesignContrasts\ of the zone outlets (Figure~\ref{fig:design}a). Identification is not precision. With one day at each of these sites the median standard deviation of a zone's log shedding is \provisional{\DesignGreedyFullRankMedianSd}, and the largest \provisional{\DesignGreedyFullRankMaxSd}, in natural-log units. Seven days at all sites reduce them to \provisional{\DesignAllSevenMedianSd} and \provisional{\DesignAllSevenMaxSd}. The largest uncertainties belong to the pass-through zones, which are estimated by differencing two noisy composites (Figure~\ref{fig:map-uncertainty}). With one day at each site they lie in the centre of the city, where several trunk sewers join. Repeat days lower every zone's uncertainty by about the same factor, so the pass-through zones remain the least certain.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_map_uncertainty.pdf}
+  \caption{Standard deviation of each zone's log shedding, relative to the mean of the zones, for three plans. Grey zones are not identifiable. Dots are the sampled sites, sized by the number of days. (a) The plant and its inlets identify no zone. (b) One day at each of the \DesignFullRankSites\ sites of the greedy plan identifies every zone. (c) Seven days at all \TransCandidateSites\ candidate sites.}
+  \label{fig:map-uncertainty}
+\end{figure}
+
+\subsection{Fixed plans name the hot zone less often than pair separation suggests}
+\label{sec:results-hotspot}
+\provisional{Ten site-days at \DesignTenDaysSites\ sites separate \DesignTenDaysPairsPct\,\% of the zone pairs, and separating every pair takes \DesignFullSiteDays\ site-days at \DesignFullSites\ sites. Seven days at both plant inlets separate \DesignInletsSevenPairsPct\,\%, and one day at every candidate site \DesignAllOnePairsPct\,\%.} On the map the progression is clear (Figure~\ref{fig:map-separability}). From the plant alone a hot spot cannot be told apart from any other zone. With both inlets, a hot spot in one of the \InletOneZoneCount\ zones of inlet WT1392 is separable from the \InletTwoZoneCount\ zones of the other inlet, and from none of its own; the same holds the other way. The greedy plan separates every zone from every other. A zone whose outlet carries only that zone is separated from all others by one or two site-days (Figure~\ref{fig:design}b). The pairs that remain involve the pass-through zones, and the plan returns to their outlets on repeat days (Figure~\ref{fig:zones}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_map_separability.pdf}
+  \caption{For a \provisional{\HotSpotFactor-fold} hot spot in each zone, the number of other zones from which it is separable by at least $2\sigma$, for three plans. Dots are the sampled sites, sized by the number of days. (a) Seven days at the plant. (b) Seven days at each plant inlet. (c) The greedy plan that separates every pair.}
+  \label{fig:map-separability}
+\end{figure}
+% TODO: sensitivity to sigma, kappa and the threshold.
+
+Separation at $2\sigma$ overstates how often a plan names the hot zone (Figure~\ref{fig:localisation}a). The greedy plan that separates every pair, \provisional{\DesignFullSiteDays\ site-days}, names the right zone \provisional{\LocGreedyFullCorrect\,\%} of the time on average and \provisional{\LocGreedyFullWorst\,\%} for \LocGreedyFullWorstZone. Seven days at every candidate site name it \provisional{\LocAllSevenCorrect\,\%} of the time (worst zone \provisional{\LocAllSevenWorst\,\%}), and fourteen days \provisional{\LocAllFourteenCorrect\,\%}. The plant alone, at \LocPlantCorrect\,\%, does no better than the chance of \LocChance\,\%, and the two inlets reach \LocInletsCorrect\,\%. Heavy-tailed errors with the same median deviation lower the seven-day accuracy to \provisional{\LocAllSevenTthree\,\%} under a Gaussian analysis, and an unmodelled background variation between zones lowers it to \provisional{\LocAllSevenTau\,\%}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_localisation.pdf}
+  \caption{(a) Probability that a plan names the zone of a \provisional{\HotSpotFactor-fold} hot spot, by simulation, against site-days. Lines: the greedy plan built on pair separation, all candidate sites for 1--14 days, and the plant or its inlets alone, with Gaussian errors and a Gaussian analysis. Open circles: fixed plans with heavy-tailed errors and a persistent background between zones, analysed with the model of Section~\ref{sec:methods-design} (best guess). Stars: adaptive campaigns with one, two, or four upstream sites a day under the same errors and analysis, the share of campaigns that name the right zone with 95\,\% confidence within \AdaptMaxDays\ days (median site-days, with a bar to the 90th percentile); filled with results the same day, open with held composites and a \LagTurnaround-day laboratory turnaround. (b) Site-days needed against the upstream noise, with the plant's noise at its measured ratio to it: the fixed plan that separates every pair under Gaussian errors, and the median adaptive campaign with two sites a day and results the same day, under realistic errors. The dotted line is the measured upstream value.}
+  \label{fig:localisation}
+\end{figure}
+
+\subsection{Adaptive sampling names the hot zone with confidence more often than fixed plans}
+\label{sec:results-adaptive}
+With the errors heavy-tailed and the zones differing by a persistent background, an analysis that leaves these out is overconfident. An adaptive campaign that uses it names a zone in nearly every run but is right only \provisional{\AdaptNaiveRealGivenLoc\,\%} of the time, and when no zone is hot it still names one in \provisional{\AdaptNaiveNullFalse\,\%} of runs. With the analysis model of Section~\ref{sec:methods-design}, a name is a reliable result. With the plant and two upstream sites a day, a campaign names the right zone in \provisional{\AdaptKTwoCorrect\,\%} of runs within \AdaptMaxDays\ days and \provisional{\AdaptKTwoGivenLoc\,\%} of its names are right; \provisional{\AdaptKTwoInconclusive\,\%} end without a name. It uses a median of \provisional{\AdaptKTwoSiteDays\ site-days} over \provisional{\AdaptKTwoDays\ days} (mean \provisional{\AdaptKTwoMean}), counting the campaigns that end without a name at their full length. With no hot spot it names a zone in \provisional{\AdaptRobustNullFalse\,\%} of runs. Both parts of the analysis model are needed: the $t$ errors alone leave \provisional{\AdaptTOnlyGivenLoc\,\%} of names right, and the background alone \provisional{\AdaptBgOnlyGivenLoc\,\%}. One upstream site a day names the right zone in \provisional{\AdaptKOneCorrect\,\%} of runs over a median of \provisional{\AdaptKOneDays\ days}, and four sites a day in \provisional{\AdaptKFourCorrect\,\%} over \provisional{\AdaptKFourDays\ days}. The first days split the city at the inlets, and later days go to the trunk sewers of the half that is flagged.
+
+A laboratory turnaround of \LagTurnaround\ days costs samples and time more than accuracy. When each morning's results choose the sites that collect that day, a campaign with the plant and two upstream sites a day names the right zone in \provisional{\LagKTwoCorrect\,\%} of runs, and \provisional{\LagKTwoGivenLoc\,\%} of its names are right, but it needs a median of \provisional{\LagKTwoSiteDays\ site-days} and \provisional{\LagKTwoDays\ days} to answer, against \provisional{\AdaptKTwoSiteDays} and \provisional{\AdaptKTwoDays} with results the same day. Each choice is made without the two latest composites, and the composites in progress when the campaign stops are counted. Fixed samplers that collect every day, with composites held and the laboratory choosing which to analyse, recover part of the loss: the right zone is named in \provisional{\HeldKTwoCorrect\,\%} of runs, \provisional{\HeldKTwoGivenLoc\,\%} of names are right, and the median campaign uses \provisional{\HeldKTwoSiteDays\ site-days} and answers in \provisional{\HeldKTwoDays\ days}. With one or four held composites a day the right zone is named in \provisional{\HeldKOneCorrect\,\%} and \provisional{\HeldKFourCorrect\,\%} of runs. With no hot spot a zone is named in \provisional{\HeldNullFalse\,\%} of runs, and a city-wide level that moves each day changes little (\provisional{\HeldLevelCorrect\,\%}).
+
+Fixed plans analysed in the same way rarely reach the same confidence (Figure~\ref{fig:localisation}a). The greedy plan of \provisional{\DesignFullSiteDays\ site-days} has the right zone as its best guess in \provisional{\FixRobGreedyCorrect\,\%} of runs but at 95\,\% posterior probability in only \provisional{\FixRobGreedyConfident\,\%}; seven days at every site reach \provisional{\FixRobAllSevenCorrect\,\%} and \provisional{\FixRobAllSevenConfident\,\%}, and fourteen days \provisional{\FixRobAllFourteenCorrect\,\%} and \provisional{\FixRobAllFourteenConfident\,\%}. A fixed plan has to cover every zone from the start; an adaptive one spends its samples where the hot spot can still be.
+
+The result also depends on the zone. The pass-through zones are the hardest: the worst is named correctly in \provisional{\AdaptKTwoMinZone\,\%} of campaigns. A city-wide level that moves each day changes little (\provisional{\AdaptLevelCorrect\,\%}), because the plant is sampled every day. A larger background of 0.5 lowers the share to \provisional{\AdaptTauHalfCorrect\,\%}. Adding an explicit hypothesis of no localized hot spot, at even prior odds, lowers false names to \provisional{\AdaptNullHypNullFalse\,\%} but raises the median campaign to \provisional{\AdaptNullHypSiteDays\ site-days}, and no campaign confirms the absence of a hot spot within \AdaptMaxDays\ days.
+
+\subsection{Only a strong hot spot is found at this effort}
+\label{sec:results-kappa}
+The strength of the hot spot matters more than any choice of plan (Fig.~\ref{fig:limits}a). With held composites and two upstream analyses a day, the campaign names the right zone with 95\,\% confidence in \KappaAdaptTwoCorrect, \KappaAdaptThreeCorrect, \KappaAdaptFiveCorrect, \KappaAdaptSevenCorrect, and \KappaAdaptTenCorrect\,\% of campaigns for $\kappa$ of 2, 3, 5, 7, and 10, with median campaigns of \KappaAdaptTwoSiteDays, \KappaAdaptThreeSiteDays, \KappaAdaptFiveSiteDays, \KappaAdaptSevenSiteDays, and \KappaAdaptTenSiteDays\ site-days. Interpolated on the log of $\kappa$, it reaches 80\,\% at $\kappa\approx\KappaEightyPct$. A weak hot spot mostly leaves the campaign without a name rather than with a wrong one: at $\kappa=2$, \KappaAdaptTwoInconclusive\,\% of campaigns end without a name, and \KappaAdaptTwoGivenLoc\,\% of the names given are right. Seven days at every site reach 95\,\% confidence in \KappaAllTwoCorrect--\KappaAllTenCorrect\,\% of campaigns over the same range, and the greedy plan of \DesignFullSiteDays\ site-days in \KappaGreedyTwoCorrect--\KappaGreedyTenCorrect\,\%. With a background of 0.5 in the simulated truth, which the analysis model still takes as 0.3, the adaptive campaign names the right zone in \KappaBgAdaptTwoCorrect, \KappaBgAdaptThreeCorrect, \KappaBgAdaptFiveCorrect, \KappaBgAdaptSevenCorrect, and \KappaBgAdaptTenCorrect\,\% of campaigns, and reaches 80\,\% at $\kappa\approx\KappaBgEightyPct$. A neighbourhood two or three times worse than the rest, the typical case, is named in at most about a third of campaigns. At this effort, upstream sampling finds a strong, early local outbreak, not an ordinary difference between neighbourhoods.
+
+\subsection{The laboratory's limits matter only when the plant concentration is low}
+\label{sec:results-detection}
+\note{These detection results predate the corrected mode search and the new network; rerun pending.}
+Censoring costs almost nothing at the concentrations the Greenway plant has had since the change of extraction method (Fig.~\ref{fig:limits}b). The plant's N1 composite was quantified on \DetPlantQuant\,\% of \DetPlantDates\ dates, with a 5th percentile of \DetPlantQFive\ and a median of \DetPlantMedian\ gene copies per litre. The hospital sewershed was quantified on \DetHospQuant\,\% of \DetHospDates\ dates, detected but not quantified on \DetHospDNQ\,\%, and below the sLOD on \DetHospBelowLOD\,\%. Under uniform shedding the candidate sites carry \DetRhoLo--\DetRhoHi\ times the plant concentration. With plant concentrations from 2{,}000 to 16{,}000 gene copies per litre, the adaptive campaign names the right zone with 95\,\% confidence in \DetAdaptHighLo--\DetAdaptHighHi\,\% of campaigns, against \DetAdaptNoLimitCorrect\,\% with no limits. The accuracy falls below about \DetLOD\ gene copies per litre: \DetAdaptThousandCorrect\,\% at \DetLOD, \DetAdaptSixHundredCorrect\,\% at 600, and \DetAdaptThreeHundredCorrect\,\% at 300, where \DetAllThreeHundredND\,\% of the composites of the fixed plans are non-detects. Seven days at every site follow the same pattern, from \DetAllNoLimitCorrect\,\% with no limits to \DetAllThousandCorrect\,\% at \DetLOD\ and \DetAllThreeHundredCorrect\,\% at 300. A plant concentration of \DetLOD\ gene copies per litre corresponds to a prevalence of about \DetPrevThousand\,\% at the clinical shedding rate and \DetPrevHighThousand\,\% at the back-calculated one. Counting every composite below the sLOQ as censored below it, without the sLOD, changes little from 2{,}000 gene copies per litre up (adaptive \DetLoqAdaptTwoThousandCorrect--\DetLoqAdaptSixteenThousandCorrect\,\%) and lowers the accuracy at \DetLOD\ and 600 (\DetLoqAdaptThousandCorrect\ and \DetLoqAdaptSixHundredCorrect\,\%), so the assumed sLOD is worth using there. Of the posterior evaluations, \DetBadEvidences\ of about \DetHypothesesMillions\ million hypothesis evidences were not finite and were given no weight.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_limits.pdf}
+  \caption{Share of campaigns that name the hot zone correctly with 95\,\% posterior probability. (a) Against the hot-spot factor $\kappa$ of the simulated truth, with a background of 0.3 (solid) or 0.5 (dashed); the analysis model is the same throughout. (b) Against the plant N1 concentration under uniform shedding, with composites censored at the laboratory's limits (solid) or at the sLOQ only (dashed); open markers have no limits. The shaded band holds 95\,\% of the Greenway plant's dates after the change of extraction method. Adaptive campaigns use held composites and a \LagTurnaround-day turnaround.}
+  \label{fig:limits}
+\end{figure}
+
+\subsection{The sampling effort scales with the upstream noise}
+\label{sec:results-sweep}
+The number of site-days depends strongly on the noise of an upstream composite (Figure~\ref{fig:localisation}b). With the upstream noise from \SweepUpLo\ to \SweepUpHi, and the plant's noise kept at its measured ratio to it, the fixed plan that separates every pair under Gaussian errors needs \SweepGreedyLo--\SweepGreedyHi\ site-days, and the median adaptive campaign, with realistic errors and the analysis of Section~\ref{sec:methods-design}, \SweepAdaptLo--\SweepAdaptHi. With the classical rather than the robust noise estimates they need \SweepClassicalGreedy\ and \SweepClassicalAdapt. The two numbers measure different things: the fixed plan's separation says nothing about confidence, while an adaptive campaign stops only when it is confident or has run its course.
+
+\subsection{What the conclusions depend on}
+\label{sec:results-robustness}
+The plant's inability to locate a hot spot holds under every alternative examined; the number of site-days does not (Table~\ref{tab:si-robustness}).
+\begin{itemize}
+  \item \textit{Analysis and normalization.} Analysing with a Student-$t$ likelihood, which the heavy-tailed errors call for, raises the site-days to separate every pair from \RobBiasZero\ to \RobTlikGreedy; a Gaussian least-squares analysis of the same errors needs \RobLSGreedy. Using N1/PMMoV, which removes the need to know each site's flow, needs \RobPmmovGreedy.
+  \item \textit{Persistent site bias.} If each upstream site carries its own bias that repeat days cannot average out (unmeasured flow, recovery, sampler placement), \RobBiasOne\ and \RobBiasTwo\ site-days are needed at a bias of 0.1 and 0.2, and every pair is never separated at 0.3. The bias also sets a floor on precision that no number of days removes: with a bias of 0.2 at every site, the least certain zone stays at \RobFloorAllTwo\ log units, and at \RobFloorUpTwo\ if only the upstream sites are biased.
+  \item \textit{Calendar time.} With a free city-wide level each day and zone effects that drift, reaching 95\,\% correct takes \RobPanelEightDays\ days with eight sites sampled a day and \RobPanelFourDays\ days with four, so panels must be scheduled with a reference site each day.
+  \item \textit{Detection limits.} The laboratory's limits are treated in Section~\ref{sec:results-detection}.
+  \item \textit{Population.} An error in the allocated population of each zone of \RobPopTau\ on the log scale, the size of the difference between the allocations by block and by DA, lowers the seven-day accuracy from \RobPopNone\ to \RobPopRob\,\%.
+  \item \textit{Decay.} The plant represents every zone within \DecayOneMaxDiff\ percentage points of its population share for loss rates up to 1.2\,d$^{-1}$; at an apparent loss of 13\,d$^{-1}$ far zones fall to \DecayHighMinRatio\ and near zones rise to \DecayHighMaxRatio\ times their share. The design results are unchanged across this range.
+  \item \textit{Zones and candidate sites.} The zones were cut at the candidate sites, so identifying every zone with one site per zone is true by construction. With zones and sites decoupled, a hundred candidate maintenance holes, and a fixed budget of 30 site-days, the hot zone is named \ZoneResFour, \ZoneResEight, \ZoneResThirteen, \ZoneResTwenty, and \ZoneResTwentySix\,\% of the time for 4, 8, 13, 20, and 26 zones; the 15 current sites give \ZoneResThirteenCurrent\,\% for the 13 zones. A hot spot that covers only part of a zone, a cluster of dissemination areas with two to five thousand people, is placed in the right zone only \SubZoneHot\,\% of the time even at 100 site-days, and \SubZoneLoad\,\% if it carries the same excess load as a whole zone.
+\end{itemize}
+\note{Robustness analyses: scenarios/review/. Transport-sensitivity design checks were run at the earlier sigma (0.35/0.74); their conclusions are relative.}
+
+\subsection{Zones without a site of their own are estimated worst, and they are more marginalized}
+\label{sec:results-equity}
+
+The zones differ in material resources: the share of their people who live in Ontario's most marginalized fifth of DAs runs from \EqMatQFiveLo\ to \EqMatQFiveHi\,\%. Each zone is also mixed inside. The median spread of DA scores within a zone is \EqMatWithin, against \EqMatBetween\ between zones.
+
+In the first full-rank plan, the \EqOwnCount\ zones whose outlet site sees only that zone have standard deviations of \EqOwnSdLo--\EqOwnSdHi. The \EqDiffCount\ zones resolved only by differencing nested sites along the trunk sewers have \EqDiffSdLo--\EqDiffSdHi, and the worst, \EqWorstZone, is \EqWorstBest\ times the best (Fig.~\ref{fig:equity}a). The differenced zones are more marginalized: their mean material resources score is \EqDiffMat, against \EqOwnMat\ for the zones with their own site. Across the \ZoneCount\ zones, the rank correlation of zone standard deviation with the score is \EqRhoMat\ for material resources ($p=\EqPMat$), \EqRhoAge\ for age and labour force ($p=\EqPAge$), \EqRhoHouse\ for households and dwellings ($p=\EqPHouse$), and \EqRhoRace\ for racialized and newcomer populations ($p=\EqPRace$). Under the $D_s$ design the concentration index of zone variance on material resources stays at \EqCIDsLo--\EqCIDsHi\ at every budget, and from 30 site-days on the worst zone stays \EqRatioDsLo--\EqRatioDsHi\ times less precise than the best: added days go mostly to zones that are already well estimated.
+
+The minimax design closes most of the gap (Fig.~\ref{fig:equity}b). Every zone's shedding is known within a factor of 3 (a standard deviation of \EqFactorThreeSd\ or less on the log scale) in \EqFactorThreeMm\ site-days, against \EqFactorThreeDs\ for the $D_s$ design, and within a factor of 2 (\EqFactorTwoSd\ or less) in \EqFactorTwoMm, against \EqFactorTwoDs. From 45 site-days on, the worst zone is \EqRatioMmLo--\EqRatioMmHi\ times less precise than the best, and the concentration index falls to \EqCIMmLo--\EqCIMmHi. The days go to the trunk sites that separate the nested zones: of its \EqMmMaxDays\ site-days, \EqMmTopDays\ are at \EqMmTopSites. The price is paid by the best-estimated zones, whose standard deviation at 45 site-days is \EqBestMmFortyFive\ under minimax, against \EqBestDsFortyFive. From 45 site-days on, the greedy minimax plan is within \EqRelaxGapLo--\EqRelaxGapHi\,\% of the best possible worst zone (\EqWorstMmFortyFive\ against \EqRelaxFortyFive\ at 45). At 14 site-days it is far from it (\EqGreedyFourteen\ against \EqRelaxFourteen), because the optimum spreads fractions of a day over sites in a way that whole days cannot copy.
+
+\note{On the recut zones the ratio-2 design does not reach its bound within \EqRTwoMaxDays\ site-days (best ratio \EqRTwoBestRatio; \texttt{EqRTwoReached} = \EqRTwoReached); rewrite this paragraph when the equity reruns are final.} A guaranteed gap is not the same as equal precision. The design that keeps every zone within twice the best first meets that bound at \EqRTwoFirst\ site-days, when its total information equals what the $D_s$ design has at \EqRTwoDsEquiv. A bound of 1.5 is not met within \EqRTwoMaxDays\ site-days. At \EqRTwoMaxDays\ site-days its worst zone is less precise than under minimax (\EqRTwoWorstTwoHundred\ against \EqWorstMmTwoHundred), and its best zone is held at \EqRTwoBestTwoHundred: it meets the bound partly by not improving the zones that are already good.
+
+Cutting the network by material resources sharpens the zones only partly. With the same bounds on zone size, the ON-Marg zoning has \EqOnmZones\ zones and raises the share of the score's variance between zones from \EqRSqMain\ to \EqRSqOnm, and its most marginalized zone scores \EqOnmMaxMean, against \EqMainMaxMean\ for the main zoning. Allowing zones down to 3 or 2\,\% of the catchment raises the share to \EqRSqOnmThree\ or \EqRSqOnmTwo, and no further. About two-thirds of the variation in material resources lies within any zoning the network allows, because marginalized and other DAs drain to the same branches.
+
+On the ON-Marg zoning with the same bounds (Fig.~\ref{fig:zones-onmarg}), its smallest zone, of about \AltOnmSmallPop\ people above the plant inlet WT1420, is merged with the smaller of the two zones that drain into it, leaving \AltOnmZones\ zones and \AltOnmSites\ candidate sites. The most marginalized zone, \AltOnmTopZone\ (score \AltOnmTopScore), has a site of its own and a standard deviation of \AltOnmTopSd\ in the first full-rank plan. Uncertainty no longer gathers among the more marginalized: the concentration index falls from \AltMainStartCI\ to \AltOnmStartCI, and the rank correlation of zone standard deviation with the score to \AltOnmStartRho\ ($p=\AltOnmStartRhoP$). The zones between trunk sites are still the worst estimated, so the gap between zones remains (worst \AltOnmStartRatio\ times the best, \AltOnmStartWorstZone), and the zoning costs precision: the minimax design needs \AltOnmMmFactorThree\ site-days to bring every zone within a factor of 3, against \EqFactorThreeMm\ on the main zoning, the best possible worst zone at 45 site-days is \AltOnmRelaxFortyFive\ against \AltMainRelaxFortyFive, and separating every pair of zones under a hot spot takes \AltOnmHotSiteDays\ site-days at \AltOnmHotSites\ sites, against \DesignFullSiteDays.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_zones_onmarg.pdf}
+  \caption{The alternative zoning cut by ON-Marg material resources, with each zone's mean score (higher is more marginalized) and its \AltOnmSites\ candidate sites. Pipe width shows the population upstream, and colours only separate neighbouring zones. Filled sites form the smallest greedy plan that separates every pair of zones under a single hot spot, with the number of days at each site.}
+  \label{fig:zones-onmarg}
+\end{figure}
+
+A wider pool of candidate sites helps more than a different zoning (Fig.~\ref{fig:candidates}). Of \PoolCandidates\ candidates, \PoolDropped\ receive the flow of fewer than 5,000 people in the model and are dropped, leaving \PoolPumps\ pumping stations, \PoolFlowMonitors\ flow-monitoring maintenance holes, \PoolOffRoad\ off-road maintenance holes, the trunk site for Z13, and the current sites. With these, separating every pair of zones under a hot spot takes \AltPoolHotSiteDays\ site-days at \AltPoolHotSites\ sites, \PoolHotNewSites\ of them new, against \DesignFullSiteDays\ with the current sites. The minimax design brings every zone within a factor of 3 in \AltPoolMmFactorThree\ site-days and within a factor of 2 in \AltPoolMmFactorTwo, against \EqFactorThreeMm\ and \EqFactorTwoMm, and the best possible worst zone at 45 site-days falls from \AltMainRelaxFortyFive\ to \AltPoolRelaxFortyFive. The gain is uneven: \PoolNoEightyZones\ have no candidate that sees at least 80\,\% of the zone, because their people enter along the trunk sewer itself, and the best minimax plan of 100 site-days still spends \PoolTopTwoPct\,\% of its days at two trunk zone outlets, \PoolTopTwoSites.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_candidates.pdf}
+  \caption{The wider pool of candidate sites on the main zoning: the current sites, pumping stations, maintenance holes used for flow monitoring, public maintenance holes off the roadway with no drop structure, and a trunk maintenance hole for zone Z13, each receiving the flow of at least 5,000 people in the model. Filled markers are the sites used by the best minimax plan of 100 site-days (at least half a day each).}
+  \label{fig:candidates}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_equity.pdf}
+  \caption{Precision of zone estimates and marginalization. (a) Standard deviation of each zone's log shedding in the first full-rank plan (one day at each of \EqStart\ sites) against the zone's ON-Marg material resources score; higher scores are more marginalized. (b) Worst and best zone standard deviation against site-days for the $D_s$ and minimax designs, the worst zone of the design that keeps every zone within twice the best, and the best worst zone any plan of that size can reach (fractional site-days).}
+  \label{fig:equity}
+\end{figure}
+
+\subsection{Composite noise is larger upstream, and PMMoV normalization does not reduce it}
+\label{sec:results-noise}
+After the change of extraction method, the robust standard deviation of a reported N1 value at the plant is \NoisePlantSigmaTwoPost, from \NoisePlantDaysPost\ sampling dates, against \NoisePlantSigmaTwo\ over the whole record of \NoisePlantDays\ dates (Figure~\ref{fig:noise}). The fall is in the day-to-day part ($\sigma_d=\NoisePlantDayPost$, against \NoisePlantDay), which remains the largest component; the replicate and qPCR parts are $\sigma_b=\NoisePlantBiorepPost$ and $\sigma_q=\NoisePlantQpcrPost$. At the hospital the standard deviation is \NoiseHospSigmaTwoPost\ after the change and \NoiseHospSigmaTwo\ over the whole record, and its day-to-day part, \NoiseHospDayPost, is the largest component in both. The hospital's day-to-day variation is therefore mainly real variation in a small sewershed, and an upstream composite is noisier than a plant composite (\NoiseHospSigmaTwoPost\ against \NoisePlantSigmaTwoPost). Across the monitored plants after the change (\NoiseScaleSites\ with flow records), the log noise falls with the population equivalent served with a slope of only \NoiseScaleSlope, far from the $-0.5$ that independent shedders alone would give, so a size-independent part dominates (Supplementary Section~\ref{si:noise}). The classical estimates are larger, \NoisePlantSigmaTwoClassicalPost\ at the plant and \NoiseHospSigmaTwoClassicalPost\ at the hospital after the change, because the errors are heavy-tailed. Dividing by the same sample's PMMoV raises the standard deviation to \NoisePlantSigmaTwoPMMoVPost\ at the plant and \NoiseHospSigmaTwoPMMoVPost\ at the hospital. At the plant the increase is in the day-to-day part, and at the hospital in the replicates as well, so at these two sites PMMoV adds variation of its own rather than removing that of N1. The comparison is of the scatter about a slow trend at one site; it does not test normalization as a correction for dilution events or for differences in flow between sites.
+The design uses these two values: \SigmaPlant\ at the plant and its inlets, and \SigmaUpstream\ at every upstream site (Section~\ref{sec:methods-observation}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_noise.pdf}
+  \caption{Robust estimates of the components of composite noise at the Greenway plant and the Victoria Hospital sewershed: qPCR replicates, biological replicates of the same composite, day-to-day variation about a running median of the four neighbouring sampling dates, and the total for the mean of two replicates. Bars are for the period after the change of extraction method on \BatchSwitchDate; ticks are the whole record. (a) N1 concentration; (b) N1 divided by PMMoV.}
+  \label{fig:noise}
+\end{figure}
+
+\subsection{Shared laboratory error belongs mostly to one extraction method}
+\label{sec:results-crosssite}
+Over the whole record, PMMoV residuals at the plant and the hospital are correlated when the two are analysed in the same batch (Spearman $\rho=\XPMMoVSameRho$, 95\,\% interval \XPMMoVSameLo--\XPMMoVSameHi) and not otherwise ($\rho=\XPMMoVDiffRho$). Across the London plants the PMMoV correlation is \XPMMoVPlantsLo--\XPMMoVPlantsHi, and it is unrelated to the plant flow. For N1 the shared part is small ($\rho=\XNOneRho$).
+
+Most of this shared error belongs to the period when RNA was extracted with one kit, which ended on \BatchRNeasyEnd. Between the Greenway plant and another London plant, the same-batch correlation was \BatchRneVxPm\ for PMMoV and \BatchRneVxNone\ for N1 in that period, and \BatchPostVxPm\ and \BatchPostVxNone\ after the change of method on \BatchSwitchDate. The PMMoV replicate noise at the plant fell at the same date, from \BatchGrwyPmRepRne\ to \BatchGrwyPmRepPost, and its day-to-day residual from \BatchGrwyPmDayRne\ to \BatchGrwyPmDayPost. The hospital's PMMoV residual did not fall (\BatchVictPmDay), so its day-to-day variation is mostly real variation in the sewershed. Between the plant and the hospital, a PMMoV correlation remains after the change: \BatchPostVictPm\ (\BatchPostVictPmLo--\BatchPostVictPmHi; $n=\BatchPostVictPmN$) on same-batch dates and \BatchPostVictPmDiff\ on different-batch dates. It rests on one pair of sites and is not seen between the two plants. For N1 after the change the shared part is \BatchPostVictNone\ with the hospital and \BatchPostVxNone\ with the other plant, so for the N1 design a batch correlation of about 0.2 is a reasonable upper value.
+\note{analysisDate equals the sample date for 91--100\,\% of measurements before Dec 2022, so before 2023 the same/different-batch split tests little. Confirm what analysisDate records then.}
+
+\subsection{A hospital surge barely moves the plant}
+\label{sec:results-dilution}
+On \DilPairedDates\ paired dates the hospital's N1 concentration is a median \DilRatio\ times the plant's. For an assumed hospital flow of 250--1000\,m$^3$/d, its share of the plant's N1 load is \DilWLo--\DilWHi\,\%, and an excursion \DilExcursionFactor\ times its trend, the 95th percentile, moves the plant by \DilShiftLo--\DilShiftHi\,\%. The observed slope of the plant residual on the hospital residual is \DilSlope\ (95\,\% interval \DilSlopeLo\ to \DilSlopeHi). It is far larger than the hospital's share of the load, so it measures variation shared by the two sites, such as the laboratory batch (Section~\ref{sec:results-crosssite}), rather than hospital sewage reaching the plant.
+
+% =========================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why the plant cannot locate a hot spot}
+\label{sec:discussion-plant}
+
+The plant's blindness to location is a mass balance, not a property of this network. A 24\,h composite at the plant is the flow-weighted mix of everything upstream, and over a day almost all of it arrives, so each zone appears in proportion to its population. A rise in any one zone then moves the plant signal in the same direction as a rise in the overall level, and the unknown level absorbs it. Repeat days measure the same mix again. They reduce the noise on the city-wide level but add nothing about where the change is. The same argument fixes what the inlets can add: the plant composite is the flow-weighted mix of the inlet composites, so the plant adds no contrast to its inlets, and two inlets identify one contrast between the halves of the city they drain. These results do not depend on the hydraulic detail. The representation fractions follow the population upstream of each site to within \IncMaxDiffPct\ percentage points, and they hold for in-sewer loss rates up to about 1\,d$^{-1}$. They would fail only if the apparent loss were an order of magnitude larger, when distant zones fade from the plant signal. They therefore hold for plant-centred surveillance in any city whose travel times are hours rather than days.
+
+The hospital data show the same dilution in practice. A hospital sewershed whose concentration rises \DilExcursionFactor-fold above its trend, its 95th-percentile excursion, moves the plant by \DilShiftLo--\DilShiftHi\,\% for any plausible hospital flow, well inside the plant's day-to-day noise. A zone is larger than the hospital's contribution, but it still holds only \ZoneShareMin--\ZoneShareMax\,\% of the catchment's population. A local outbreak can therefore double a zone's shedding without leaving a mark at the plant that could be told from noise.
+
+\subsection{What localisation costs}
+\label{sec:discussion-cost}
+
+Separating every pair of zones is a weaker requirement than naming the hot zone. Two hypotheses separated by $2\sigma$ are still confused about one time in six, and with \ZoneCount\ hypotheses these confusions add up. The plan that separates every pair names the right zone \LocGreedyFullCorrect\,\% of the time, and the least favourable zone only \LocGreedyFullWorst\,\%. The simulated probability of a correct name is the measure a surveillance programme can act on. It should replace pair separation in reporting, with separation kept as a fast criterion inside the search for a plan.
+
+The cost is set by the zones whose outlets also carry other zones. A zone whose outlet carries only that zone is resolved by one or two samples there. A zone drained through the outlet of another is resolved only by the difference between two noisy composites, and that difference needs repeat days at both. This penalty belongs to the zoning as much as to the network. When zones and candidate sites are chosen independently, the claim that a city needs one site per zone survives only as a counting identity, true of any network. What generalizes is the trade between the resolution asked for and the samples it costs: with a fixed budget of 30 site-days, the hot zone is named \ZoneResFour\,\% of the time among 4 zones and \ZoneResTwentySix\,\% among 26. A hot spot that does not follow zone boundaries is harder still. A cluster of a few thousand people is placed in the right zone only \SubZoneHot\,\% of the time. Finer localisation therefore needs finer hypotheses, not only more samples.
+
+\subsection{Adaptive sampling}
+\label{sec:discussion-adaptive}
+
+The largest gain available is to choose each day's sites from the results so far, but only with an analysis that matches the data. With fixed samplers at the candidate sites, a \LagTurnaround-day laboratory turnaround, and the plant and two held upstream composites analysed each day, an adaptive campaign names the right zone with 95\,\% confidence in \HeldKTwoCorrect\,\% of runs within \AdaptMaxDays\ days, and \HeldKTwoGivenLoc\,\% of its names are right, while a fixed plan of nearly twice the site-days reaches that confidence in \FixRobAllSevenConfident\,\% of runs. The turnaround adds about a tenth to the samples and three days to the answer when composites are held, and about a quarter and six days when only the chosen sites collect. The first analyses are of the two inlets, which split the city in half. This is the strategy of \citet{larson2020} and \citet{nourinejad2021}, who search the sewer tree by halving it after each test, and of the entropy-based relocation of samplers by \citet{yao2025}. Those searches assume a noise-free or binary test and one source. The campaign here works with noisy composites, a common level that is never observed, and a hot spot whose strength is unknown, and it stops on a stated probability. The halving logic survives the noise, but each step takes repeat samples rather than one test.
+
+The stated probability holds only if the analysis carries the features of the data. The composite errors are heavy-tailed, and zones differ by more than the hot spot alone; a Gaussian analysis with neither feature names a zone in almost every campaign and is right two times in three, and it names one in most campaigns where no zone is hot. A campaign whose analysis carries both is slower, and it ends without a name in about a quarter of runs, but its names can be acted on. A weak hot spot is the hard case: a two- or three-fold excess in one zone, the typical difference between a worse-off neighbourhood and the rest, is named with 95\,\% confidence in \KappaAdaptTwoCorrect\ and \KappaAdaptThreeCorrect\,\% of campaigns within \AdaptMaxDays\ days, and 80\,\% needs a factor of about \KappaEightyPct. Upstream sampling at this effort is therefore a tool for a strong, early local outbreak, the case a programme would act on first. Telling an ordinary worse-off neighbourhood from the rest needs more composites or less noise in each. The absence of a hot spot is never confirmed in that time either, so the practical outcome of a campaign is a name or ``no zone stands out'', not ``no hot spot''.
+
+Calendar time matters as much as samples. An outbreak doubling every few days changes the contrast it creates within a week. With a city-wide level that moves each day and zone effects that drift, reaching 95\,\% correct takes \RobPanelEightDays\ days with eight sites sampled a day and \RobPanelFourDays\ days with four. The practical design is therefore fixed samplers at the candidate sites that collect every day, with the laboratory analysing a few held composites a day chosen from the results so far, and each day's set should include the plant or an inlet as a common reference. It trades the cost of a sampler at every candidate site for fewer analyses and a faster answer.
+
+\subsection{The noise of a composite}
+\label{sec:discussion-noise}
+
+The design is only as reliable as the noise it assumes, and three findings about the noise changed the design. First, the estimator matters. A running median that includes the date itself returns the date's own value about a fifth of the time and, in an earlier version of this analysis, made the robust estimate of the day-to-day noise about a quarter too small; any study that estimates composite noise against a running trend should leave the date out. Second, noise hardly depends on the size of the sewershed. Across the monitored plants the log noise falls with the population served with a slope of only \NoiseScaleSlope, so a size-independent part dominates, and an upstream composite is noisier than a plant composite (\NoiseHospSigmaTwoPost\ against \NoisePlantSigmaTwoPost) but not by the square root of their populations. Third, the errors are heavy-tailed, so the analysis must be robust. With a Student-$t$ likelihood the design needs \RobTlikGreedy\ site-days to separate every pair; a Gaussian least-squares analysis of the same data needs \RobLSGreedy.
+
+At these two sites, normalizing by PMMoV did not reduce the day-to-day noise. It added variation of its own, and the design with it needs \RobPmmovGreedy\ site-days. This does not test the main uses of normalization, correcting for dilution by rain and infiltration and comparing sites whose flows differ, and wet weather lies outside this study. For a dry-weather design its value is that it removes the need to know the flow at each upstream site. Without measured flows, each upstream site carries a bias of its own that repeat days cannot average out, and a bias of 0.2 on the log scale leaves the least certain zone at \RobFloorAllTwo\ log units however long the campaign runs. A programme must therefore choose between measuring flow at its upstream sites and accepting the noise of normalization. The shared laboratory error was largest under one extraction method and is small afterwards, so analysing a day's sites in one batch costs little and keeps any shared error out of the contrasts between them.
+
+\subsection{Equal precision as a design goal}
+\label{sec:discussion-equity}
+
+Studies that bring equity into wastewater surveillance have so far described fixed sites by the socio-economic make-up of their sewersheds \citep{saingam2024, cowger2025}. Here equity enters the design. The network decides who is estimated well: a zone with its own outlet site is measured directly, while a zone that lies between sites on a trunk sewer is the difference of two noisy composites. In Greenway the trunk zones are the more marginalized, so a design that maximizes total information leaves the most marginalized zones the least well estimated, and more site-days do not change that. Designing for the worst-estimated zone removes most of the inequality, at the cost of less precision in the zones that were already best estimated. It does not need new sites, only a different allocation of days among the existing ones, with more repeat days at the trunk sites. A fixed ratio between the worst and best zones is a weaker goal, because it can be met by leaving the best zones as they are.
+
+Where a zone has no outlet site of its own, the remedy is a site partway up its branch: in Greenway the off-road maintenance holes, which need no traffic control, lower the minimax plan's worst zone at 45 site-days from \AltMainRelaxFortyFive\ to \AltPoolRelaxFortyFive. Zones whose people enter along a trunk sewer, such as \PoolNoEightyZones, have no such site; for them only a finer or redrawn zone helps. Redrawing the zones by marginalization, in contrast, makes the uncertainty fall evenly on marginalized and other zones but costs precision overall, because the network still sets which zones lie between sites.
+
+Two limits apply. The analysis is at the level of zones, and about two-thirds of the variation in material resources lies within zones, so a precise zone estimate does not mean that its most marginalized households are well served. Zones drawn from the index sharpen the contrast between zones but cannot remove the mixing, which is set by where the sewers run. Where a fairness claim must be made about marginalized residents as such, the shedding of DAs grouped by index class, wherever they drain, would have to be estimated instead of that of places.
+
+\subsection{Limits}
+\label{sec:discussion-limits}
+
+The study is limited to dry weather by design. The hydraulics are those of one repeating dry day, with steady infiltration at the City's design allowance, while the plant's dry-weather flow is seasonal. Rain and snowmelt would change the flows, the dilution, and the travel times, and so the representation fractions and the noise; a campaign planned with these results would set aside composites from wet days, and a design for wet weather is left to later work. The noise itself was estimated from composites on all days, wet ones included, so it is if anything larger than that of dry days. The results take shedding to be proportional to residential population with one rate, so a hospital, a campus, or commuting would add sources the model does not hold. The laboratory's limits are applied to one pattern of shedding, a single hot spot over a background, and the results are stated against the plant concentration because the prevalence it stands for is uncertain by a factor of about a hundred. The upstream noise comes from one hospital sewershed, checked against plants of zone size. The candidate sites are maintenance holes in the open data, and three of them have drop structures that the City's rules exclude for sampling. The noise, the hot-spot factor, and the separation threshold carry over as stated choices; the shedding and decay parameters matter little, because the design depends on shares rather than on absolute concentrations, as long as the plant concentration stays above about \DetLOD\ gene copies per litre.
+
+\subsection{Implications for practice}
+\label{sec:discussion-practice}
+
+Plant sampling remains the efficient way to follow a city's trend, and the results do not argue against it. They show what it cannot do and what it costs to do more. Three uses follow.
+
+First, a programme that needs to know where infection is rising cannot get it from the plant, however often it samples. Repeat days at the plant buy precision on the city-wide level only. The inlets of a plant with more than one are the cheapest first step, since they split the catchment in two.
+
+Second, upstream sampling should be adaptive. With fixed samplers at the candidate sites, composites held for up to \LagHold\ days, and a laboratory that analyses each day the plant and two held composites, starting from the inlets and moving toward the half of the city that the data point to, a campaign names a \HotSpotFactor-fold hot zone with 95\,\% confidence in \HeldKTwoCorrect\,\% of runs within \AdaptMaxDays\ days despite a \LagTurnaround-day turnaround, while seven days at every candidate site, nearly twice the site-days, reach that confidence in \FixRobAllSevenConfident\,\%; a two- or three-fold hot zone is rarely named. The analysis must allow for heavy-tailed errors and for persistent differences between zones, or its confidence is false. The design calculation that chooses each day's sites needs only the network topology, the population upstream of each candidate site, and the composite noise, all of which a utility and a laboratory already hold.
+
+Third, the noise model decides the cost, and it must be measured and stated. A programme should estimate the noise of its own composites with a trend that leaves the date out, analyse with a robust likelihood, decide whether upstream flows will be measured or the data normalized, and treat non-detects and composites below the limit of quantification as censored, which costs little while the plant concentration stays above about \DetLOD\ gene copies per litre. Each of these choices changes the number of samples needed, from about a tenth for a robust likelihood to a factor of two for normalization or a non-robust analysis.
+
+The workflow is not specific to London. It needs a sewer layer with connectivity and inverts, a population layer, and composite noise from a few months of monitoring, and the open-source builder used here converts such data to a model in minutes.
+
+% =========================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+A 24\,h composite at a treatment plant represents every neighbourhood in proportion to its population, so plant samples, however many days are taken, cannot tell which neighbourhood a rise in shedding comes from; two plant inlets can tell only which half of the city. Locating a hot spot needs upstream sites. On the Greenway catchment, with the heavy-tailed errors and persistent differences between neighbourhoods that the data show, a fixed plan of \provisional{\DesignFullSiteDays\ site-days} reaches 95\,\% confidence in the right one of \ZoneCount\ neighbourhoods in \provisional{\FixRobGreedyConfident\,\%} of campaigns, while an adaptive campaign that analyses two held upstream composites a day, with a \LagTurnaround-day laboratory turnaround, does so in \provisional{\HeldKTwoCorrect\,\%}, in a median of \provisional{\HeldKTwoSiteDays\ site-days}, and a weaker, two- or three-fold hot spot is rarely named. The cost scales with the noise of an upstream composite, which the monitoring after the laboratory's change of extraction method puts at \NoiseHospSigmaTwoPost\ on the log scale upstream, against \NoisePlantSigmaTwoPost\ at the plant, and with whether upstream flows are known. A design that maximizes total information leaves the zones between trunk sites, which in Greenway are the more marginalized, \EqRatioDsLo--\EqRatioDsHi\ times less precisely estimated than the best; designing for the worst-estimated zone brings every zone's shedding within a factor of 3 in \EqFactorThreeMm\ site-days instead of \EqFactorThreeDs, and within a factor of 2 in \EqFactorTwoMm. Convenient sites beyond the zone outlets, chiefly public maintenance holes off the roadway, would cut the site-days needed to separate every pair of zones from \DesignFullSiteDays\ to \AltPoolHotSiteDays. These conclusions rest on the network's topology and population more than on its hydraulic detail, so they transfer to other plant-centred programmes. Below a plant concentration of about \DetLOD\ gene copies per litre, censored composites erode the accuracy. The analysis is limited to dry weather and residential shedding; wet weather and non-residential sources are left to later work.
+
+% =========================================================================
+\section*{Code and data availability}
+The analysis scripts, the network model, and a pinned software environment that reproduce every number and figure are available at \url{https://github.com/DeGrootResearchGroup/PLACEHOLDER}, archived on Zenodo under \url{https://doi.org/10.5281/zenodo.PLACEHOLDER}. The data derived in this study are archived with them. The City's open data, the census data, the ON-Marg index, and the climate data are available from their providers under their own licences.
+\note{Placeholder: repository name and Zenodo DOI to be filled in at release; decide which monitoring data are released.}
+
+\section*{Declaration of competing interests}
+The authors declare no competing interests.
+
+\section*{Funding sources}
+This work was supported by the Natural Sciences and Engineering Research Council of Canada [RGPIN-2024-05703] and the Ontario Ministry of the Environment, Conservation and Parks (MECP).
+
+\section*{Acknowledgements}
+The authors thank the City of London for access to its wastewater treatment plants and for help with the sampling process.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Anthropic's Claude Opus 5.5 to write/edit certain sections of code and prose under their direction. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% =========================================================================
+% SUPPLEMENTARY MATERIAL (same document for review; numbered S1, S2, ...)
+\clearpage
+\setcounter{section}{0} \setcounter{equation}{0}
+\setcounter{table}{0} \setcounter{figure}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\section{Network construction with \texttt{swmmbuilder}}
+\label{si:network}
+\texttt{swmmbuilder} reads a city's sewer layers through a schema that maps the city's field names to its own, so the same code serves other cities. The London schema reads the pipe layer with the maintenance-hole, pumping-station, outfall, and other-node layers, in the City's projected coordinate system (EPSG:2958). The build for this study is \texttt{hydraulics/build\_greenway.py}, with all settings in \texttt{config/params.yaml}.
+
+\paragraph{Selection.} Pipes are kept if their flow type is sanitary and their construction status is built. Abandoned, proposed, and removed pipes are dropped, as are overflow pipes, which carry no dry-weather flow and would add spurious splits and dead ends. Corrections to individual pipes are applied before selection, so that a pipe the City still lists as proposed can be taken as built (\NetInServicePipes\ pipes) and a pipe that closes an unresolvable loop can be removed (\NetDroppedPipes\ pipes).
+
+\paragraph{Nodes.} Each node takes its type, invert, and rim elevation from its layer. Node IDs are normalized by stripping leading zeros, which changed between City exports. Two IDs whose points lie within 0.5\,m are merged, keeping the maintenance-hole ID, unless their inverts differ by more than 1\,m (pipes crossing rather than joining) or a pipe already joins them. Every merge is reported. Rim elevations outside 150--350\,m, the range of ground levels in London, are treated as missing, and the \NetNoRim\ junctions without a usable rim are given the median recorded depth of \NetMedianDepth\,m as their maximum depth.
+
+\paragraph{Catchment.} The network is a directed multigraph in the direction of flow, with one edge per pipe, so parallel pipes are kept. The catchment is every node with a path to the plant inlet. Its topology report lists the flow splits, the cycles, the force mains, and the dead ends, each dead end classified as capped, an outfall, a pumping station, or unexplained.
+
+\paragraph{Reused IDs and loops.} Some node IDs in the open data are used for two structures far apart, up to \NetReusedMaxSep\,m (issue D26). The pipes of a 2017 subdivision on Heardcreek Trail, Red Pine Cross, and Tokala Trail, for instance, carry the IDs of a 2015 subdivision more than a kilometre away. Read by ID, the two are joined, which creates false loops. The pipe ends that carry each ID are therefore grouped into structures, ends more than \SplitTolerance\,m apart belonging to different structures, and each structure becomes its own node, named by appending a letter to the ID (FH207a, FH207b). A structure with no point of its own in the node layers takes its invert and type from its pipes. Splitting runs before the merge of coincident IDs, so a pipe end that carries a mistyped ID but lies on another structure is then merged into that structure. Across the city \NetReusedIDs\ IDs are split into \NetReusedNodes\ nodes, \NetReusedIDsCatchment\ of the IDs in the catchment, and each split is listed with the build.
+
+The \NetCycles\ loops that remain are in the data. On Grand Avenue, a 200\,mm local sewer leaves the 600\,mm trunk at OS772, 3.8\,m above the trunk's invert, runs through OS1013 to OS1301, and rejoins the trunk upstream at OS770. At the Pond Mills pumping station (issue D14), the 350\,mm force main discharges at PM171. Its flow goes on by the 675\,mm sewer, but a 200\,mm sewer also leaves PM171, 1\,m above its invert, and drains back to the station along Deveron Crescent, directly and by way of Edmunds Crescent, Worthington Avenue, and Glenroy Road; the two routes make two loops. In each loop, the link that closes it leaves a deeper pipe above the level of its flow and carries no flow in the model, so it is removed before transport and no flow-carrying link is cut.
+
+\paragraph{Gaps.} The gap report found \NetGaps\ missing values in the catchment, and \NetGapsFilled\ were filled by opt-in rules; the rest are pipe-end inverts taken from the invert of the node. Pipe and drop-structure inverts outside 150--350\,m are treated as missing. A missing node invert is interpolated by length between the nearest recorded nodes upstream and downstream, or, at the head of a run, set at a slope of 0.005 from the node downstream. A missing pipe size is copied from the pipe downstream. The unknown shape code is taken as circular. A force main without a downstream invert discharges 200\,mm above the flow line of the receiving maintenance hole, the City design rule. Each filled value is written to a table with the rule and the source values.
+
+\paragraph{Pumping stations.} Each of the \NetPumps\ stations with a force main is an ideal pump at the station node that discharges into the first pipe of its force main. The force main is kept as a chain of full-flowing conduits with their mapped lengths, so that the transport operator sees its travel time. Their roughness is the City's Hazen--Williams coefficient for the diameter: 100 for 100--150\,mm, 110 for 200--250\,mm, 120 for 300--600\,mm and 130 above 600\,mm. A station's invert is lowered to the lowest arriving pipe where the layer gives a higher value.
+
+\paragraph{Loading.} Sanitary flow enters as a dry-weather inflow at each loaded node, with the hourly pattern of Supplementary Section~\ref{si:diurnal}. Infiltration enters as a steady baseline inflow. Its total is the City allowance times the footprint of the network, the area within $d$ of a pipe with gaps narrower than about $d$ filled in, where $d=\NetFootprintD$\,m is twice the median pipe length, capped at 5\,\% of the extent of the network. It is shared among the gravity pipes by length and placed at their upstream nodes.
+
+\paragraph{SWMM settings.} Dynamic-wave routing with a 5\,s routing step and a 5\,s lengthening step, results reported every \ReportStep\,s, and three days of repeating loading. SWMM's dynamic-wave solver accepts only one inlet link at an outfall, so the plant inlet is a junction that drains through a 30\,m dummy conduit at a slope of 1\,\% to a free outfall.
+
+\section{Diurnal sanitary pattern}
+\label{si:diurnal}
+The hourly multipliers come from Fig.~1 of \citet{butler1995}, the England curve of per-capita domestic wastewater discharge in litres per 100 people per 10 minutes. The survey covered 28 households over seven days. The published figure is a scan, so the curve was digitized from the image. The page was rendered at 400 dots per inch, and the solid curve was traced column by column. Where it crosses the dashed Malta curve, the trace keeps to the path with the smallest vertical jumps. The axes were calibrated from their tick marks. The trace reproduces the paper's own summary values: a maximum of \DiurnalTraceMaxMean\ times the mean, against \DiurnalPaperMaxMean\ in its Table~1, and \DiurnalTraceVolume\,L per person per day, against \DiurnalPaperVolume\ in its Table~2. The hourly means of the trace, divided by their daily mean, are the multipliers in Table~\ref{tab:si-diurnal}. Only the shape is used: the daily volume is the City's design value.
+
+\begin{table}[h]
+\centering
+\caption{Hourly sanitary flow multipliers (unit mean), from \citet{butler1995}, Fig.~1. Each value applies from the hour shown to the next.}
+\label{tab:si-diurnal}
+\begin{tabular}{cccccc}
+\toprule
+Hour & Multiplier & Hour & Multiplier & Hour & Multiplier \\
+\midrule
+\DiurnalTableRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dry-weather flow at the plant}
+\label{si:dryweather}
+Two flow records are used. The monitoring data give the daily mean flow at Greenway on each sampling day, from January 2020 to June 2024. The City's monthly plant summaries give the daily total, maximum, and minimum rates for every day from \HydPlantFirstMonth\ to \HydPlantLastMonth; April 2022 has no flow values. Rainfall and snow on the ground come from the LONDON CS station (climate ID 6144478) at the airport. The other airport stations report no precipitation for these years. Days with no precipitation value are treated as unknown, never as dry.
+
+A day is dry when precipitation is below \DryRuleMm\,mm on it and on the \DryRuleDays\ days ending with it, and there is no snow on the ground. The definition of dry-weather flow quoted by \citet{butler2025}, seven days without rain after seven days with no more than 0.25\,mm on any day, leaves only two of the sampling days, so it is too strict for this record. A rule of 2 days below 1\,mm gives a median within 1\,\% of the 4-day rule. Some plant summaries record daily maxima of 2--3.5 times the daily mean on dry days, which are probably meter or pumping artefacts, so the peaking ratios are summarized by medians and quartiles.
+
+Table~\ref{tab:si-dryweather} gives the dry days by month. The flow is highest in late winter and spring and lowest from July to October, while the peaking ratios change less. The seasonal part is groundwater infiltration, which the model holds steady at the City's design allowance.
+
+\begin{table}[h]
+\centering
+\caption{Dry days by month. Monitoring data: number of dry sampling days and their median flow (10$^3$\,m$^3$/d). Plant summaries: number of dry days, median flow, and median ratios of the daily maximum and minimum rates to the daily mean.}
+\label{tab:si-dryweather}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Monitoring data} & \multicolumn{4}{c}{Plant summaries} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+Month & Days & Flow & Days & Flow & Max/mean & Min/mean \\
+\midrule
+\DrySeasonRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Robustness of the hot-spot design}
+\label{si:robustness}
+Table~\ref{tab:si-robustness} gives the site-days the greedy plan needs to separate every pair of zones by $2\sigma$ under each alternative assumption of Section~\ref{sec:results-robustness}. The analyses and their methods are in \texttt{scenarios/review/}.
+
+\begin{table}[h]
+\centering
+\caption{Site-days for the greedy plan to separate every pair of zones by at least $2\sigma$ under alternative assumptions.}
+\label{tab:si-robustness}
+\begin{tabular}{lr}
+\toprule
+Assumption & Site-days \\
+\midrule
+\RobTableRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data issues in the London open data}
+\label{si:dataissues}
+Table~\ref{tab:si-dataissues} lists every problem found in the City of London's open sewer data \citep{londonopendata} while building the model, and how the model resolves it. \textit{Resolved} issues are settled by the data themselves or by the method. \textit{Provisional} resolutions are assumptions made where the data are ambiguous or incomplete, and may change if better information becomes available. \textit{Open} issues cannot be resolved from the data; the model omits the element or keeps it as recorded. Counts are for the city-wide layers or for the Greenway catchment, as each row states. The table is generated from \texttt{data/london\_data\_issues.csv}.
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}@{}}
+\caption{Register of issues in the London open data and their resolution in the model.}\label{tab:si-dataissues}\\
+\toprule
+ID & Area & Issue & Resolution & Status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Area & Issue & Resolution & Status \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\input{generated_data_issues}
+\end{longtable}
+\endgroup
+
+\section{Measurement-noise estimation}
+\label{si:noise}
+% TODO: add the methods of the noise components with the full table
+% (noise_components.csv), and the cross-site checks.
+
+\end{document}

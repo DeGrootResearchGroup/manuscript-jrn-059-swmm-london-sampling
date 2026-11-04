@@ -1,0 +1,165 @@
+# Single source of every numeric parameter in the project.
+#
+# Markers:
+#   LIT  – value taken from the literature; sources are BibTeX keys in paper/references.bib.
+#   PLACEHOLDER – no basis yet; a placeholder, not a final value.
+#   DATA – measured or reported value; source given.
+
+hydraulics:
+  outlet: WT6011
+  samplers: [WT6011, OK0329, OK0070]
+  n_days: 3                  # repeated diurnal loading; day 3 is analysed
+  analysis_day: 3
+  report_step_s: 60          # must be <= 60 s to resolve the ~11 min outlet delay
+  day_agreement_tol: 0.01    # day-2 vs day-3 outlet flow agreement
+  min_velocity_m_s: 1.0e-4   # floor for dry/stagnant links in the parcel march
+
+loading:
+  litres_per_person_day: 230         # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3, §3.8–3.9
+  industrial_sheds: false            # PLACEHOLDER
+  block_pipe_distance_m: 30          # each 2021 dissemination block's people go to the Built SAN gravity pipes within this
+                                     #   distance of the block, by drain connections (15 m gives zone shares within 0.15 points)
+  block_nearest_max_m: 500           # a mainly residential block with no pipe that close goes to its nearest pipe if within
+                                     #   this distance (private sewers); other blocks and farther ones contribute no one
+  # Sanitary diurnal multipliers, hours 0–23, unit mean. LIT: Butler, Friedler &
+  # Gatt 1995 [butler1995], Fig. 1, England per-capita household discharge, hourly means of the 10-min
+  # curve, digitized by hydraulics/diurnal/digitize_butler1995.py (checks: max/mean 3.47 vs 3.48,
+  # 101.9 vs 101 L/head/d). Applied at every loaded node.
+  diurnal_pattern: [0.563, 0.167, 0.023, 0.029, 0.092, 0.173, 1.027, 2.902, 3.061, 1.694, 1.089, 0.992,
+                    0.670, 0.753, 0.758, 0.728, 0.903, 1.119, 1.491, 1.551, 1.218, 0.900, 1.036, 1.062]
+  infiltration_L_s_ha: 0.1           # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3.
+                                     #   For comparison only: over the 8,244 ha footprint it gives 824 L/s, above the plant's
+                                     #   dry-day minimum flow in most months, so the model uses infiltration_L_s instead
+  # Groundwater infiltration, steady, no biomarker, shared over the gravity pipes by length. DATA: minimum night-flow
+  # method [epa2014ii] on the plant's dry-day minimum rates (data/plant/greenway_daily_mps.csv): the total is set by
+  # hydraulics/calibrate_loading.py so that the model's routed outlet minimum/mean equals the plant's dry-day median and
+  # its mean equals the plant's dry-weather flow (calibration block). The routed residential and non-residential flow
+  # still arriving at the minimum is the allowance for night-time wastewater.
+  infiltration_L_s: 635.0            # DATA, calibrated 2026-11-04 (hydraulics/calibrate_loading.py, 4 iterations, last
+                                     #   changes 1 L/s): 47 % of dry-weather flow, 0.077 L/s/ha over the footprint; the
+                                     #   routed wastewater still arriving at the outlet minimum is 0.16 of its mean
+  # Non-residential flow in the City's commercial, institutional, and industrial zones (data/Zoning_Areas.geojson,
+  # GeneralizedLandUse; zone areas clipped to the network footprint), shared over each zone's pipes by length and lumped
+  # at their upstream nodes. It carries no biomarker. The City's design allowances (Design Specifications & Requirements
+  # Manual, 2024, Ch. 3, s. 3.8: commercial and institutional 100 people/ha x 230 L = 23,000 L/ha/d; industrial
+  # 20,000 L/ha/d for areas of 200 ha or more) give the relative weights only; the total is set by calibrate_loading.py.
+  nonresidential:
+    zoning: data/Zoning_Areas.geojson
+    weights_L_ha_day: {COMMERCIAL: 23000, INSTITUTIONAL: 23000, INDUSTRIAL: 20000}
+    total_L_s: 174.0                 # DATA, calibrated with infiltration_L_s (13 % of dry-weather flow; about 0.42 of
+                                     #   the City allowances, 23,000 and 20,000 L/ha/d, on the zoned areas)
+    # Hourly multipliers, hours 0-23, unit mean (measured water demand; indoor use reaches the sewer within minutes).
+    # LIT: commercial = mean of the shop, catering, and office profiles of [lodi2026], Fig. 7 (hourly values read from the
+    #   figure, each normalized to unit mean); night (02:00-05:00) level 0.10.
+    # LIT: institutional = the measured nursing-home profile of [blokker2011], Fig. 7 (hourly means read from the
+    #   figure), standing in for the 24 h care of the large institutional parcels (hospitals); night level 0.25.
+    # PLACEHOLDER: industrial = the measured office profile of [blokker2011], Fig. 3; no source for industry; night
+    #   level 0.20.
+    patterns:
+      COMMERCIAL: [0.155, 0.116, 0.096, 0.093, 0.109, 0.199, 0.364, 0.647, 1.095, 1.754, 1.917, 2.103,
+                   1.877, 1.810, 1.810, 1.510, 1.528, 1.638, 1.502, 1.272, 1.105, 0.602, 0.436, 0.261]
+      INSTITUTIONAL: [0.411, 0.250, 0.242, 0.242, 0.266, 0.330, 0.629, 1.572, 2.740, 2.579, 1.692, 1.531,
+                      1.451, 1.370, 1.048, 0.927, 0.806, 0.927, 1.007, 0.806, 0.806, 0.758, 0.806, 0.806]
+      INDUSTRIAL: [0.163, 0.190, 0.217, 0.217, 0.163, 0.163, 0.190, 0.760, 1.710, 2.199, 2.362, 2.579,
+                   2.606, 2.226, 2.036, 2.036, 1.819, 1.059, 0.407, 0.271, 0.163, 0.163, 0.163, 0.136]
+  calibration:                       # targets for hydraulics/calibrate_loading.py
+    dry_flow_1e3m3d: 116.18          # DATA: all-season median of the dry sampling days, scenarios/odm/dry_weather_summary.csv (4d_1mm)
+    plant_min_over_mean: 0.560       # DATA: median min/total of the plant's dry days, data/plant/greenway_daily_mps.csv (132 days, 2022-23)
+  external_inflows: none            # Arva, A.E. Duffield, Wellington Heights, Coves MHP, and 69 Waterloo St are
+                                     #   omitted: no flow data for them yet
+
+network:
+  gis: data/Sewer_Pipes.geojson      # City of London sewer pipes layer; built sanitary pipes
+  split_tolerance_m: 50              # pipe ends of one node ID farther apart than this are different structures (an ID
+                                     #   reused); below ~25 m pipes drawn short of their maintenance holes split falsely
+  gap_fills:                         # swmmbuilder's gap-fill rules where the GIS has no value; every fill flagged
+    invert_fill: interpolate
+    headwater_slope: 0.005
+    size_fill: downstream
+    shape_codes: {S: CIRCULAR}       # meaning of 'S' not documented; taken as circular
+    force_main_discharge: london_design   # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: 200 mm above the receiving invert
+  manning_n: 0.013                   # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3; all gravity pipes
+  pumps: ideal                       # ideal pump per station, no wet-well storage; force mains as conduits
+  force_main_roughness: london_design     # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: Hazen-Williams C by diameter
+
+kinetics:
+  sewer_temperature_C: 15.0          # LIT – southern Ontario observed ~13–23 °C [hart2020]; Alberta 10.8–18.9 °C [maalbared2023].
+                                     #   Kept in preference to the measured Greenway July value, 21.2 °C, as a year-round value
+  ref_temperature_C: 20.0            # LIT – T_ref used by [burnet2023][ahmed2020][guo2023]
+  RNA:
+    k_ref_per_day: 0.3               # LIT – pooled k20 0.30 ± 0.04 d⁻¹ [guo2023]; between 0.145 [ahmed2020] and 0.42–0.70 [burnet2023]
+    theta: 1.04                      # LIT – 1.038 [ahmed2020], 1.04–1.06 [mccall2022], ~1.04 [wiesnerfriedman2023]; literature range 1.01–1.09 [mercier2025][jung2026]
+  PMMoV:
+    k_ref_per_day: 1.0e-6            # LIT – effectively 0: no decay in suspension [burnet2023][mercier2025]. aquakin's positive_log
+                                     #   transform needs k > 0, so the lower bound stands in for zero.
+    theta: 1.04                      # LIT – irrelevant while k ≈ 0; bed value 1.037 [mercier2025]
+
+noise:                               # multiplicative (log-normal) error, natural-log units
+  # Design noise by site. DATA: robust σ of the mean of two replicates, N1, after the April 2023
+  # extraction switch (scenarios/odm/noise_components_postswitch.csv): plant (GRWY) 0.613, hospital
+  # sewershed (VICT) 0.833. The plant value applies at the plant and its inlets, the sewershed value at
+  # every upstream site. The trend leaves the date out; a centred median that includes the date biases
+  # the robust σ low (0.355 and 0.742).
+  sigma_ln_plant: 0.61
+  sigma_ln_upstream: 0.83
+  plant_sites: [WT6011, WT1392, WT1420, OS2272]
+  sigma_ln_composite: 0.5            # superseded in the design by the two values above (2026-11-03)
+                                     # LIT – 24 h composite, one target. Composites ≤ 0.41 [ahmed2021] and ≈ 0.35 [konig2023];
+                                     #   PMMoV composites 0.37–0.85 [rosengart2024][goitom2024]; recovery noise survives compositing [bivins2021]
+  sigma_ln_normalized: 0.7           # LIT – PMMoV-normalized composite ≈ √2 × 0.5 if target and PMMoV errors are
+                                     #   independent (recoveries differ [bivins2021])
+  sigma_ln_grab: 0.8                 # LIT – grabs (comparison only) at >= 2,000 people [grijalva2022][farkas2023][bivins2021][george2022];
+                                     #   >= 2 below ~500 people [george2022]; censoring at low prevalence [grijalva2022]
+  small_catchment_flag_people: 1000  # LIT – grab error jumps between 2,200 and 400 people [george2022]; noisy < 4,000 [oswald2025]
+
+shedding:
+  s_rna_gc_per_infected_day: 2.0e8   # LIT – clinical 1.6–3.9×10⁸ [arts2023], 2.4×10⁸ [hoffmann2023]; WBE back-calc ~2×10¹⁰ [prasek2022].
+                                     #   Doesn't affect relative localisation unless detection limits are modelled.
+  s_pmmov_gc_per_person_day: 3.0e9   # LIT – ~3×10⁹ [arts2023]; 3×10⁹–1×10¹⁰ [goitom2024]; 10^8.9–10^9.8 [chen2025]
+
+detection:                           # composites below the laboratory's sLOQ are censored
+  # Sample limits of the laboratory's N1 method after the April 2023 extraction switch, from the ODM
+  # workbook, sheet "5 - AssayMethod", assayMethodID "PowerFecal Pro covN1": sLOD 1.0 and sLOQ 2.5 gc/mL
+  # of original sample (sampleSizeL 0.5, mCF 400, mESV 1 mL). DATA.
+  # Protocol (dx.doi.org/10.17504/protocols.io.j8nlko8owv5r/v1, steps 1-5, read 2026-11-03): 40 mL of
+  # wastewater is centrifuged (4500 g, 120 min) and the pellet extracted. mCF 400 and mESV 1 mL fit a
+  # 40 mL aliquot (sampleSizeL 0.5 is probably the volume collected). With 1 mL of original sample per
+  # qPCR reaction, the limits are 1 and 2.5 gene copies per reaction; the RNeasy limits (0.6 and 1.5 gc/mL,
+  # mESV 1.67 mL) give the same per-reaction values.
+  # The sLOD assumes 1 copy per reaction (theoretical, not measured); the sLOQ was established by testing.
+  # A composite whose value is below the sLOQ is "detected, not quantified": known only to lie in
+  # [sLOD, sLOQ); below the sLOD it is a non-detect, known only to lie below the sLOD.
+  slod_gc_L: 1000
+  sloq_gc_L: 2500
+
+design:
+  k_prior_sigma_ln: 1.0986           # LIT – log-normal prior on k_RNA, x/÷ 3 around the model value (≈ the 0.1–1.2 /d
+                                     #   literature range [burnet2023][ahmed2020][guo2023][li2023]); k can't be estimated from the data
+  hot_spot_factor: 5.0               # PLACEHOLDER – hot zone sheds this many times the others (a strong, early local
+                                     #   outbreak; results are also given against this factor)
+  equity_factors: [3, 2]             # equal-precision targets: every zone's shedding known
+                                     #   within these factors, i.e. zone SD of log shedding <= ln 3 and ln 2
+
+sensitivity:                         # LIT ranges for one-at-a-time sensitivity runs
+  k_RNA_ref_per_day: [0.1, 1.2]      # [burnet2023][ahmed2020][guo2023][li2023]
+  theta_RNA: [1.01, 1.09]            # [mercier2025][jung2026]
+  k_PMMoV_ref_per_day: [1.0e-6, 0.03]  # settled-bed 0.014–0.025 [mercier2025]
+  sewer_temperature_C: [10.0, 23.0]  # [hart2020][maalbared2023]
+  apparent_loss_k_per_day: [5.0, 13.0]  # apparent field loss beyond decay [pitton2026][wiesnerfriedman2023]; sensitivity case only
+  sigma_ln_composite: [0.3, 0.8]     # sweep, part of the main results
+  sigma_ln_grab: [0.6, 2.0]          # [grijalva2022][farkas2023][bivins2021][george2022]
+  s_rna_gc_per_infected_day: [2.0e7, 2.0e10]  # [arts2023][hoffmann2023][prasek2022]
+  s_pmmov_gc_per_person_day: [1.0e9, 1.0e10]  # [chen2025][goitom2024][arts2023]
+
+scenarios:
+  A_uniform:
+    f: 0.01                          # PLACEHOLDER
+  B_cluster:
+    neighbourhood: null              # PLACEHOLDER: a neighbourhood upstream of OK0329 or OK0070
+    f: 0.05                          # PLACEHOLDER
+  C_point:
+    nodes: []                        # PLACEHOLDER: 1–5 nodes on one branch
+    f: 1.0                           # PLACEHOLDER
+
+sampling:
+  grab_times: ["06:00", "09:00", "12:00", "15:00"]

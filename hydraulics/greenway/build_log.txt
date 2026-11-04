@@ -1,0 +1,412 @@
+dropped pipe 112216: Dingman Creek P.S. force main to WO893: station taken as gravity pass-through via the 2011 outlet
+dropped pipe 299074: Dingman Dr force main WT7026 -> WT7025 (2020, no inverts): loops against the 2009 Wonderland main
+dropped pipe 144575: self-loop CV364 -> CV364 (0.1 m)
+dropped pipe 144194: self-loop WT2265 -> WT2265 (0.3 m)
+pipe 328065 taken as built: Ridout St N 900 mm DS1893 -> DS1894 (Proposed in GIS)
+pipe 328066 taken as built: Ridout St N 900 mm DS1894 -> DS1895 (Proposed in GIS)
+pipe 144019: node IDs swapped (Heardcreek Trail, recorded FH212 -> FH213 but drawn and graded from FH213 (FH240 in the maintenance-hole layer) to FH212 (FH239), where 144025 leaves at its downstream invert, 269.93 m)
+pipe 126976: UpstreamInvert 111.8 outside 150-350 m, treated as missing
+pipe 127790: UpstreamInvert 20.778 outside 150-350 m, treated as missing
+pipe 129662: UpstreamInvert 24.536 outside 150-350 m, treated as missing
+pipe 136205: UpstreamInvert 266008.0 outside 150-350 m, treated as missing
+pipe 140085: UpstreamInvert 22.555 outside 150-350 m, treated as missing
+pipe 152099: UpstreamInvert 2179.443 outside 150-350 m, treated as missing
+pipe 209948: UpstreamInvert 18.55 outside 150-350 m, treated as missing
+pipe 298672: UpstreamInvert 2586.32 outside 150-350 m, treated as missing
+pipe 321833: UpstreamInvert 2552.482 outside 150-350 m, treated as missing
+pipe 334356: UpstreamInvert 366.75 outside 150-350 m, treated as missing
+pipe 351331: UpstreamInvert 25.7 outside 150-350 m, treated as missing
+pipe 107520: DownstreamInvert 25.76 outside 150-350 m, treated as missing
+pipe 126976: DownstreamInvert 111.02 outside 150-350 m, treated as missing
+pipe 127790: DownstreamInvert 19.955 outside 150-350 m, treated as missing
+pipe 129662: DownstreamInvert 24.131 outside 150-350 m, treated as missing
+pipe 140085: DownstreamInvert 20.778 outside 150-350 m, treated as missing
+pipe 142170: DownstreamInvert 25089.0 outside 150-350 m, treated as missing
+pipe 209948: DownstreamInvert 18.0 outside 150-350 m, treated as missing
+pipe 212357: DownstreamInvert 625.31 outside 150-350 m, treated as missing
+pipe 302288: DownstreamInvert 358.0 outside 150-350 m, treated as missing
+pipe 321782: DownstreamInvert 2622.81 outside 150-350 m, treated as missing
+pipe 335608: DownstreamInvert 26.47 outside 150-350 m, treated as missing
+pipe 344637: DownstreamInvert 26.351 outside 150-350 m, treated as missing
+pipe 359169: DownstreamInvert 2754.9 outside 150-350 m, treated as missing
+pipe 99538: DropStructureInvert 2.5 outside 150-350 m, treated as missing
+pipe 101520: DropStructureInvert 1.7 outside 150-350 m, treated as missing
+pipe 102886: DropStructureInvert 2.5 outside 150-350 m, treated as missing
+pipe 103405: DropStructureInvert 4.1 outside 150-350 m, treated as missing
+pipe 104272: DropStructureInvert 2.6 outside 150-350 m, treated as missing
+pipe 105241: DropStructureInvert 1.0 outside 150-350 m, treated as missing
+pipe 105646: DropStructureInvert 2.0 outside 150-350 m, treated as missing
+pipe 105668: DropStructureInvert 2.1 outside 150-350 m, treated as missing
+pipe 113748: DropStructureInvert 5.0 outside 150-350 m, treated as missing
+pipe 116021: DropStructureInvert 6.0 outside 150-350 m, treated as missing
+pipe 132529: DropStructureInvert 4.6 outside 150-350 m, treated as missing
+pipe 133200: DropStructureInvert 1.8 outside 150-350 m, treated as missing
+pipe 133951: DropStructureInvert 2.0 outside 150-350 m, treated as missing
+pipe 137346: DropStructureInvert 5.0 outside 150-350 m, treated as missing
+pipe 138550: DropStructureInvert 1.0 outside 150-350 m, treated as missing
+pipe 142596: DropStructureInvert 11.0 outside 150-350 m, treated as missing
+pipe 142901: DropStructureInvert 3.0 outside 150-350 m, treated as missing
+pipe 144238: DropStructureInvert 277862.0 outside 150-350 m, treated as missing
+pipe 202732: DropStructureInvert 0.4 outside 150-350 m, treated as missing
+pipe 309572: DropStructureInvert 12.0 outside 150-350 m, treated as missing
+pipe 351361: DropStructureInvert 1.0 outside 150-350 m, treated as missing
+catchment WT6011: 10855 nodes, 11124 pipes, 268 splits, 3 cycles, 47 force-main pipes
+cycles: [['OS1013', 'OS1301', 'OS770', 'OS771', 'OS772'], ['PM139', 'PM140', 'PM6002', 'PM171', 'PM28', 'PM29', 'PM40', 'PM41', 'PM52', 'PM85', 'PM86', 'PM90', 'PM91'], ['PM139', 'PM140', 'PM6002', 'PM171', 'PM28', 'PM29', 'PM40', 'PM42', 'PM43', 'PM44', 'PM45', 'PM50', 'PM62', 'PM63', 'PM77', 'PM80', 'PM81', 'PM82', 'PM83', 'PM84', 'PM85', 'PM86', 'PM90', 'PM91']]
+reused node IDs: 42 split into 84 nodes (23 IDs in the catchment)
+  CV109 -> CV109a: pipes 117328, 132199, 140228; 643 m from the other structures; attributes from maintenance_holes
+  CV109 -> CV109b: pipes 118556; 643 m from the other structures; attributes from its pipes, merged into CH109
+  FH204 -> FH204a: pipes 142626, 143420; 1,076 m from the other structures; attributes from maintenance_holes
+  FH204 -> FH204b: pipes 144001, 144003, 144013; 1,076 m from the other structures; attributes from its pipes
+  FH205 -> FH205a: pipes 142625, 142626; 950 m from the other structures; attributes from maintenance_holes
+  FH205 -> FH205b: pipes 144003, 144006; 950 m from the other structures; attributes from its pipes
+  FH206 -> FH206a: pipes 142625; 784 m from the other structures; attributes from maintenance_holes
+  FH206 -> FH206b: pipes 144006, 144007; 784 m from the other structures; attributes from its pipes
+  FH207 -> FH207a: pipes 142657, 142669, 175473; 1,313 m from the other structures; attributes from maintenance_holes
+  FH207 -> FH207b: pipes 144007, 144009; 1,313 m from the other structures; attributes from its pipes
+  FH208 -> FH208a: pipes 142656, 142657; 1,281 m from the other structures; attributes from maintenance_holes
+  FH208 -> FH208b: pipes 144009, 144011; 1,281 m from the other structures; attributes from its pipes
+  FH209 -> FH209a: pipes 142655, 142656, 142664; 1,267 m from the other structures; attributes from maintenance_holes
+  FH209 -> FH209b: pipes 144011, 144021, 144024; 1,267 m from the other structures; attributes from its pipes
+  FH210 -> FH210a: pipes 142654, 142655; 1,465 m from the other structures; attributes from maintenance_holes
+  FH210 -> FH210b: pipes 144013, 144015; 1,465 m from the other structures; attributes from its pipes
+  FH211 -> FH211a: pipes 142654, 319548; 1,462 m from the other structures; attributes from maintenance_holes
+  FH211 -> FH211b: pipes 144015, 144017; 1,462 m from the other structures; attributes from its pipes
+  FH212 -> FH212a: pipes 142668, 142669, 142679; 1,348 m from the other structures; attributes from maintenance_holes
+  FH212 -> FH212b: pipes 144017, 144019, 144025; 1,348 m from the other structures; attributes from its pipes
+  FH213 -> FH213a: pipes 142667, 142668; 1,217 m from the other structures; attributes from maintenance_holes
+  FH213 -> FH213b: pipes 144019, 144021; 1,217 m from the other structures; attributes from its pipes
+  FH214 -> FH214a: pipes 142666, 142667; 463 m from the other structures; attributes from maintenance_holes
+  FH214 -> FH214b: pipes 144133; 463 m from the other structures; attributes from its pipes
+  FH215 -> FH215a: pipes 142665, 142666; 450 m from the other structures; attributes from maintenance_holes
+  FH215 -> FH215b: pipes 144133, 144134; 450 m from the other structures; attributes from its pipes
+  FH218 -> FH218a: pipes 142663, 142664, 142678; 508 m from the other structures; attributes from maintenance_holes
+  FH218 -> FH218b: pipes 144142; 508 m from the other structures; attributes from its pipes, merged into FH244
+  FH219 -> FH219a: pipes 142678, 142679; 515 m from the other structures; attributes from maintenance_holes
+  FH219 -> FH219b: pipes 144142; 515 m from the other structures; attributes from its pipes, merged into FH245
+  FH248 -> FH248a: pipes 144138, 144139; 966 m from the other structures; attributes from maintenance_holes
+  FH248 -> FH248b: pipes 149187, 149189, 149191; 966 m from the other structures; attributes from its pipes
+  FH275 -> FH275a: pipes 149247, 149268; 54 m from the other structures; attributes from maintenance_holes
+  FH275 -> FH275b: pipes 149268, 149269; 54 m from the other structures; attributes from its pipes, merged into FH276
+  FH3014 -> FH3014a: pipes 348428, 348429; 145 m from the other structures; attributes from its pipes
+  FH3014 -> FH3014b: pipes 348432; 145 m from the other structures; attributes from maintenance_holes
+  FH3015 -> FH3015a: pipes 348429; 104 m from the other structures; attributes from its pipes, merged into FH3019
+  FH3015 -> FH3015b: pipes 348432, 348433; 104 m from the other structures; attributes from maintenance_holes
+  FH7003 -> FH7003a: pipes 143419, 143420; 1,112 m from the other structures; attributes from its pipes
+  FH7003 -> FH7003b: pipes 144001, 149189; 1,112 m from the other structures; attributes from other_nodes
+  SL251 -> SL251a: pipes 144540, 147120; 71 m from the other structures; attributes from maintenance_holes
+  SL251 -> SL251b: pipes 144541; 71 m from the other structures; attributes from its pipes, merged into SL309
+  WT2265 -> WT2265a: pipes 142952, 142953; 1,311 m from the other structures; attributes from maintenance_holes
+  WT2265 -> WT2265b: pipes 144195; 1,311 m from the other structures; attributes from its pipes, merged into WT2315; not in the catchment
+  WT2325 -> WT2325a: pipes 144293; 1,077 m from the other structures; attributes from maintenance_holes; not in the catchment
+  WT2325 -> WT2325b: pipes 147520; 1,077 m from the other structures; attributes from its pipes, merged into WT2370
+population: 196,463 (7554 nodes), connections 44,744; city 420,342; blocks: 2669 served by pipes within 30 m; 30 residential ones with none given their nearest pipe (1,478 people, up to 473 m); 67 others with people and none (1,982 people, not allocated); 122 given the one-connection fallback
+footprint 8,258 ha (d = 122 m); infiltration 635.0 L/s (54.9 x 10^3 m3/d), 0.0769 L/s/ha; City design allowance 825.8 L/s
+non-residential commercial: 346 zoning polygons, 636 ha in the footprint, 71.4 L/s at 979 nodes
+non-residential institutional: 117 zoning polygons, 400 ha in the footprint, 45.0 L/s at 364 nodes
+non-residential industrial: 70 zoning polygons, 590 ha in the footprint, 57.6 L/s at 458 nodes
+non-residential total 174.0 L/s (15.0 x 10^3 m3/d)
+sanitary 523.0 L/s (45.2 x 10^3 m3/d) at 230 L/cap/d
+pump station WO6012 (Dingman Creek Transfer) has no force main: junction
+ideal pump at SH93: force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer
+ideal pumps at 16 stations: 6K6001 (69 Waterloo St.), BD6001 (BROUGHDALE P.S.), GB6002 (Victoria St Pumping Station), LA6001 (Southland Lift Station), MC6004 (ARVA P.S.), OS6001 (CHELSEA GREEN P.S.), OS6009 (Wellington Heights Private), OS6010 (Coves Mobile Home Park), OS6011 (Stanley St. PS), PM6002 (PONDMILLS P.S.), SH93 (nan), SL6001 (WONDERLAND RD. P.S.), SL6002 (A.E. Duffield PS), WL6001 (W12A), WM6002 (MEDWAY P.S.), WM6003 (PITCARNIE P.S.)
+station GB6002: invert 236.300 -> 233.690 (lowest arriving pipe)
+station WL6001: invert nan -> 267.880 (lowest arriving pipe)
+station WM6002: invert 238.290 -> 234.630 (lowest arriving pipe)
+junctions with no usable rim: 770, given the median recorded depth 3.56 m
+data gaps: 640 (216 filled); see data_gaps.csv
+[INFLOWS] rows 10807; non-residential time series 3 (0 nodes with mixed land use)
+WT6011 written as a junction draining to the free outfall WT6011_OUT through a 30.0 m dummy conduit (DYNWAVE allows one inlet link per outfall)
+
+--- swmmbuilder log ---
+WARNING:swmmbuilder.network:1 pipes have no geometry; they are kept (their length is from the data), but they give no node positions or vertices: 100611
+WARNING:swmmbuilder.network:1 pipes are MultiLineStrings whose parts do not join; their parts are joined in order, with a straight segment across each gap: 112580
+INFO:swmmbuilder.network:Removed 3 pipes with flow type None (keeping ['sanitary'])
+INFO:swmmbuilder.network:Removed 29688 pipes with flow type storm (keeping ['sanitary'])
+INFO:swmmbuilder.network:Removed 639 pipes with status abandoned (keeping ['built'])
+INFO:swmmbuilder.network:Removed 414 pipes with status proposed (keeping ['built'])
+INFO:swmmbuilder.network:Removed 139 pipes with status removed (keeping ['built'])
+INFO:swmmbuilder.network:Removed 215 pipes with structure type overflow (include_overflows=False)
+INFO:swmmbuilder.network:Read 23763 nodes from the maintenance_holes layer
+INFO:swmmbuilder.network:Read 50 nodes from the pump_stations layer
+INFO:swmmbuilder.network:Read 1117 nodes from the outfalls layer
+INFO:swmmbuilder.network:Read 2614 nodes from the other_nodes layer
+INFO:swmmbuilder.network:8 pipes are drawn from their downstream node to their upstream node; their ends were matched to their node IDs the other way round: 126265, 143729, 144627, 144628, 236139, 236140, 319733, 321884
+WARNING:swmmbuilder.network:Node ID BL115 is used for 2 structures, at least 75 m apart; split into BL115a (pipes 123094, 123222; maintenance_holes point 0.0 m away); BL115b (pipes 256623; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID BY2082 is used for 2 structures, at least 2421 m apart; split into BY2082a (pipes 143751; maintenance_holes point 0.0 m away); BY2082b (pipes 143988, 143989; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID BY7056 is used for 2 structures, at least 80 m apart; split into BY7056a (pipes 290639; no node-layer point: attributes from its pipes); BY7056b (pipes 291038; other_nodes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID CV109 is used for 2 structures, at least 643 m apart; split into CV109a (pipes 117328, 132199, 140228; maintenance_holes point 0.0 m away); CV109b (pipes 118556; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID DN7504 is used for 2 structures, at least 64 m apart; split into DN7504a (pipes 129870; no node-layer point: attributes from its pipes); DN7504b (pipes 349365; other_nodes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID DS1857 is used for 2 structures, at least 71 m apart; split into DS1857a (pipes 318470; no node-layer point: attributes from its pipes); DS1857b (pipes 318471, 318472, 318474, 338503; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID DS3002 is used for 2 structures, at least 155 m apart; split into DS3002a (pipes 325153, 325154; maintenance_holes point 0.0 m away); DS3002b (pipes 356384; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH204 is used for 2 structures, at least 1076 m apart; split into FH204a (pipes 142626, 143420; maintenance_holes point 0.0 m away); FH204b (pipes 144001, 144003, 144013; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH205 is used for 2 structures, at least 950 m apart; split into FH205a (pipes 142625, 142626; maintenance_holes point 0.0 m away); FH205b (pipes 144003, 144006; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH206 is used for 2 structures, at least 784 m apart; split into FH206a (pipes 142625; maintenance_holes point 0.0 m away); FH206b (pipes 144006, 144007; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH207 is used for 2 structures, at least 1313 m apart; split into FH207a (pipes 142657, 142669, 175473; maintenance_holes point 0.0 m away); FH207b (pipes 144007, 144009; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH208 is used for 2 structures, at least 1281 m apart; split into FH208a (pipes 142656, 142657; maintenance_holes point 0.0 m away); FH208b (pipes 144009, 144011; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH209 is used for 2 structures, at least 1267 m apart; split into FH209a (pipes 142655, 142656, 142664; maintenance_holes point 0.0 m away); FH209b (pipes 144011, 144021, 144024; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH210 is used for 2 structures, at least 1465 m apart; split into FH210a (pipes 142654, 142655; maintenance_holes point 0.0 m away); FH210b (pipes 144013, 144015; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH211 is used for 2 structures, at least 1462 m apart; split into FH211a (pipes 142654, 319548; maintenance_holes point 0.0 m away); FH211b (pipes 144015, 144017; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH212 is used for 2 structures, at least 1348 m apart; split into FH212a (pipes 142668, 142669, 142679; maintenance_holes point 0.0 m away); FH212b (pipes 144017, 144019, 144025; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH213 is used for 2 structures, at least 1217 m apart; split into FH213a (pipes 142667, 142668; maintenance_holes point 0.0 m away); FH213b (pipes 144019, 144021; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH214 is used for 2 structures, at least 463 m apart; split into FH214a (pipes 142666, 142667; maintenance_holes point 0.0 m away); FH214b (pipes 144133; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH215 is used for 2 structures, at least 450 m apart; split into FH215a (pipes 142665, 142666; maintenance_holes point 0.0 m away); FH215b (pipes 144133, 144134; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH218 is used for 2 structures, at least 508 m apart; split into FH218a (pipes 142663, 142664, 142678; maintenance_holes point 0.0 m away); FH218b (pipes 144142; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH219 is used for 2 structures, at least 515 m apart; split into FH219a (pipes 142678, 142679; maintenance_holes point 0.0 m away); FH219b (pipes 144142; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH248 is used for 2 structures, at least 966 m apart; split into FH248a (pipes 144138, 144139; maintenance_holes point 0.0 m away); FH248b (pipes 149187, 149189, 149191; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH275 is used for 2 structures, at least 54 m apart; split into FH275a (pipes 149247, 149268; maintenance_holes point 0.0 m away); FH275b (pipes 149268, 149269; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID FH3014 is used for 2 structures, at least 145 m apart; split into FH3014a (pipes 348428, 348429; no node-layer point: attributes from its pipes); FH3014b (pipes 348432; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID FH3015 is used for 2 structures, at least 104 m apart; split into FH3015a (pipes 348429; no node-layer point: attributes from its pipes); FH3015b (pipes 348432, 348433; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID FH7003 is used for 2 structures, at least 1112 m apart; split into FH7003a (pipes 143419, 143420; no node-layer point: attributes from its pipes); FH7003b (pipes 144001, 149189; other_nodes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID HP447 is used for 2 structures, at least 313 m apart; split into HP447a (pipes 142722; maintenance_holes point 0.0 m away); HP447b (pipes 144027, 144033; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID HP7008 is used for 2 structures, at least 1873 m apart; split into HP7008a (pipes 143656; other_nodes point 0.0 m away); HP7008b (pipes 144071, 144075; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID IN52 is used for 2 structures, at least 1289 m apart; split into IN52a (pipes 121555, 295462; maintenance_holes point 0.0 m away); IN52b (pipes 342543; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID OS1050 is used for 2 structures, at least 104 m apart; split into OS1050a (pipes 131564; no node-layer point: attributes from its pipes); OS1050b (pipes 140265; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID SB33 is used for 2 structures, at least 1445 m apart; split into SB33a (pipes 109573, 129068, 130561; maintenance_holes point 0.0 m away); SB33b (pipes 112132; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID SB702 is used for 2 structures, at least 137 m apart; split into SB702a (pipes 107578; maintenance_holes point 0.0 m away); SB702b (pipes 256230; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID SL251 is used for 2 structures, at least 71 m apart; split into SL251a (pipes 144540, 147120; maintenance_holes point 0.0 m away); SL251b (pipes 144541; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID SU396 is used for 2 structures, at least 54 m apart; split into SU396a (pipes 319739, 319740; maintenance_holes point 0.0 m away); SU396b (pipes 319741; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID SU402 is used for 2 structures, at least 57 m apart; split into SU402a (pipes 319743, 319744; maintenance_holes point 0.0 m away); SU402b (pipes 319744; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID SU455 is used for 2 structures, at least 102 m apart; split into SU455a (pipes 335421; no node-layer point: attributes from its pipes); SU455b (pipes 335425, 335426; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID VH272 is used for 2 structures, at least 78 m apart; split into VH272a (pipes 118768, 119007; maintenance_holes point 0.0 m away); VH272b (pipes 255825; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID VH460 is used for 2 structures, at least 353 m apart; split into VH460a (pipes 280233, 288640; no node-layer point: attributes from its pipes); VH460b (pipes 292259; maintenance_holes point 0.0 m away)
+WARNING:swmmbuilder.network:Node ID WT2020 is used for 2 structures, at least 2198 m apart; split into WT2020a (pipes 123447; maintenance_holes point 0.0 m away); WT2020b (pipes 352664; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID WT2265 is used for 2 structures, at least 1311 m apart; split into WT2265a (pipes 142952, 142953; maintenance_holes point 0.0 m away); WT2265b (pipes 144195; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID WT2325 is used for 2 structures, at least 1077 m apart; split into WT2325a (pipes 144293; maintenance_holes point 0.0 m away); WT2325b (pipes 147520; no node-layer point: attributes from its pipes)
+WARNING:swmmbuilder.network:Node ID WV163 is used for 2 structures, at least 62 m apart; split into WV163a (pipes 128719, 130345, 131288; maintenance_holes point 0.0 m away); WV163b (pipes 130994; no node-layer point: attributes from its pipes)
+INFO:swmmbuilder.network:Split 42 reused node IDs into 84 nodes (structures more than 50 m apart)
+INFO:swmmbuilder.network:2 node IDs are in more than one node layer (or were merged); the first layer's record is kept
+INFO:swmmbuilder.network:6 node IDs are in more than one node layer (or were merged); the first layer's record is kept
+INFO:swmmbuilder.network:Snapped 97 node IDs within 0.5 m into 97 nodes
+INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
+INFO:swmmbuilder.population:pipes within 30 of a polygon: 24501, of which 21118 serve more than one
+INFO:swmmbuilder.population:3 polygons flagged sewered are more than 500 from any pipe; not allocated
+INFO:swmmbuilder.population:30 polygons flagged sewered had no pipe; given their nearest (median 127, max 473 away)
+INFO:swmmbuilder.population:497 of 62090 pipe weights invalid; imputed (per_length); 626 pipes given the fallback weight
+WARNING:swmmbuilder.population:67 polygons with no pipe and 0 whose pipes all weigh 0 are not allocated
+INFO:swmmbuilder.population:population: 420336 of 422324 placed at 16783 nodes; 1988 not allocated
+INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 143489: unknown_shape filled by shape_codes with CIRCULAR (shape code '')
+INFO:swmmbuilder.gaps:Pipe 143490: unknown_shape filled by shape_codes with CIRCULAR (shape code '')
+INFO:swmmbuilder.gaps:Pipe 143509: unknown_shape filled by shape_codes with CIRCULAR (shape code '')
+INFO:swmmbuilder.gaps:Pipe 145041: unknown_shape filled by shape_codes with CIRCULAR (shape code '')
+INFO:swmmbuilder.gaps:Pipe 145056: unknown_shape filled by shape_codes with CIRCULAR (shape code '')
+INFO:swmmbuilder.gaps:Pipe 360080: unknown_shape filled by shape_codes with CIRCULAR (shape code nan)
+INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
+INFO:swmmbuilder.gaps:Pipe 273054: no_size filled by size_fill with ('CIRCULAR', np.float64(0.2), 0.0) (downstream pipe 273055)
+INFO:swmmbuilder.gaps:Pipe 319155: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 126027)
+INFO:swmmbuilder.gaps:Pipe 319968: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 134616)
+INFO:swmmbuilder.gaps:Pipe 360080: no_size filled by size_fill with ('CIRCULAR', np.float64(1.05), 0.0) (downstream pipe 131476)
+INFO:swmmbuilder.gaps:Pipe 363499: no_size filled by size_fill with ('CIRCULAR', np.float64(0.3), 0.0) (downstream pipe 120928)
+INFO:swmmbuilder.gaps:Pipe 319154: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 319155)
+INFO:swmmbuilder.gaps:Pipe 363498: no_size filled by size_fill with ('CIRCULAR', np.float64(0.3), 0.0) (downstream pipe 363499)
+INFO:swmmbuilder.gaps:Node WL6001: no_node_invert filled by height_correction with 267.88
+INFO:swmmbuilder.gaps:Node BD140: no_node_invert filled by interpolate with 239.4221 (nodes BD74 (82.9 m up) and BD76 (5.5 m down))
+INFO:swmmbuilder.gaps:Node BD3000: no_node_invert filled by headwater_slope with 239.017 (node BD3001 (78.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node BD7001: no_node_invert filled by interpolate with 235.5042 (nodes BD6001 (71.6 m up) and BD7004 (226.7 m down))
+INFO:swmmbuilder.gaps:Node BD7002: no_node_invert filled by interpolate with 238.091 (nodes BD6001 (205.4 m up) and BD7004 (92.9 m down))
+INFO:swmmbuilder.gaps:Node CV336: no_node_invert filled by headwater_slope with 235.4195 (node CV388 (41.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV377: no_node_invert filled by headwater_slope with 237.5285 (node CV7012 (9.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV379: no_node_invert filled by headwater_slope with 237.1995 (node CV7014 (19.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV380: no_node_invert filled by headwater_slope with 233.485 (node CV362 (41.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV382: no_node_invert filled by headwater_slope with 237.2795 (node CV7013 (35.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV387: no_node_invert filled by headwater_slope with 235.28 (node CV388 (14.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV396: no_node_invert filled by interpolate with 235.3533 (nodes CV47 (26.3 m up) and CV7004 (34.6 m down))
+INFO:swmmbuilder.gaps:Node CV397: no_node_invert filled by interpolate with 230.9964 (nodes CV7025 (0.8 m up) and CV226 (11.0 m down))
+INFO:swmmbuilder.gaps:Node CV7024: no_node_invert filled by headwater_slope with 235.3915 (node CV388 (36.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV7027: no_node_invert filled by headwater_slope with 230.606 (node CV184 (28.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node CV7604: no_node_invert filled by headwater_slope with 232.46 (node CV133 (77.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DN752: no_node_invert filled by headwater_slope with 245.839 (node DN598 (19.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DN753: no_node_invert filled by headwater_slope with 246.0905 (node DN927 (20.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DN925: no_node_invert filled by headwater_slope with 244.368 (node DN924 (5.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DN948: no_node_invert filled by interpolate with 244.259 (nodes DN483 (10.1 m up) and DN484 (65.9 m down))
+INFO:swmmbuilder.gaps:Node DS1599: no_node_invert filled by headwater_slope with 243.954 (node DN7013 (50.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS1880: no_node_invert filled by headwater_slope with 248.302 (node DS213 (12.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS1881: no_node_invert filled by headwater_slope with 249.364 (node DS211 (22.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS1882: no_node_invert filled by headwater_slope with 249.342 (node DS211 (18.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS3004: no_node_invert filled by headwater_slope with 232.725 (node DS509 (4.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS491: no_node_invert filled by headwater_slope with 233.3035 (node DS509 (120.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS7016: no_node_invert filled by headwater_slope with 244.785 (node DS358 (42.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS7026: no_node_invert filled by headwater_slope with 237.196 (node DS492 (11.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node DS7106: no_node_invert filled by headwater_slope with 248.3855 (node DS213 (29.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node FH3000: no_node_invert filled by headwater_slope with 270.2375 (node FH203 (35.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node FH7501: no_node_invert filled by headwater_slope with 271.634 (node FH3007 (2.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node FH7502: no_node_invert filled by headwater_slope with 271.2595 (node FH3025 (2.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node GB152: no_node_invert filled by headwater_slope with 247.1845 (node GB45 (28.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC198: no_node_invert filled by headwater_slope with 263.9535 (node MC199 (14.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC304: no_node_invert filled by headwater_slope with 237.2745 (node MC305 (54.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC6004: no_node_invert filled by headwater_slope with 286.728 (node MC587 (1733.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC655: no_node_invert filled by headwater_slope with 246.882 (node MC130 (31.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC657: no_node_invert filled by headwater_slope with 237.2125 (node MC305 (42.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC663: no_node_invert filled by headwater_slope with 247.1795 (node MC234 (13.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC664: no_node_invert filled by headwater_slope with 247.51 (node MC234 (79.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC669: no_node_invert filled by headwater_slope with 246.9635 (node MC130 (47.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC670: no_node_invert filled by headwater_slope with 238.6595 (node MC121 (14.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC671: no_node_invert filled by headwater_slope with 238.7715 (node MC121 (36.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC672: no_node_invert filled by headwater_slope with 237.4295 (node MC305 (85.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC673: no_node_invert filled by headwater_slope with 237.824 (node MC305 (164.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC674: no_node_invert filled by headwater_slope with 238.248 (node MC305 (249.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC7012: no_node_invert filled by headwater_slope with 279.9805 (node MC587 (383.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node MC7013: no_node_invert filled by headwater_slope with 279.5555 (node MC587 (298.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OK913: no_node_invert filled by headwater_slope with 229.2515 (node OK7013 (29.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1237: no_node_invert filled by headwater_slope with 245.84 (node OS1699 (53.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1488: no_node_invert filled by headwater_slope with 251.359 (node OS7020 (8.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1526: no_node_invert filled by headwater_slope with 250.2375 (node OS2237 (62.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1535: no_node_invert filled by headwater_slope with 274.8225 (node OS1532 (52.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1544: no_node_invert filled by headwater_slope with 248.22 (node OS351 (10.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1701: no_node_invert filled by headwater_slope with 246.192 (node OS1235 (51.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS1884: no_node_invert filled by interpolate with 264.0825 (nodes OS1893 (878.9 m up) and OS890 (104.2 m down))
+INFO:swmmbuilder.gaps:Node OS1885: no_node_invert filled by interpolate with 265.3714 (nodes OS1893 (788.0 m up) and OS890 (195.1 m down))
+INFO:swmmbuilder.gaps:Node OS1886: no_node_invert filled by interpolate with 266.3413 (nodes OS1893 (719.6 m up) and OS890 (263.5 m down))
+INFO:swmmbuilder.gaps:Node OS1887: no_node_invert filled by interpolate with 266.7299 (nodes OS1893 (692.2 m up) and OS890 (290.9 m down))
+INFO:swmmbuilder.gaps:Node OS1888: no_node_invert filled by interpolate with 267.8883 (nodes OS1893 (610.5 m up) and OS890 (372.6 m down))
+INFO:swmmbuilder.gaps:Node OS1889: no_node_invert filled by interpolate with 268.2031 (nodes OS1893 (588.3 m up) and OS890 (394.8 m down))
+INFO:swmmbuilder.gaps:Node OS1890: no_node_invert filled by interpolate with 270.4648 (nodes OS1893 (428.8 m up) and OS890 (554.3 m down))
+INFO:swmmbuilder.gaps:Node OS1891: no_node_invert filled by interpolate with 272.9661 (nodes OS1893 (252.4 m up) and OS890 (730.7 m down))
+INFO:swmmbuilder.gaps:Node OS1892: no_node_invert filled by interpolate with 274.7087 (nodes OS1893 (129.5 m up) and OS890 (853.6 m down))
+INFO:swmmbuilder.gaps:Node OS1900: no_node_invert filled by interpolate with 271.463 (nodes OS1893 (358.4 m up) and OS890 (624.7 m down))
+INFO:swmmbuilder.gaps:Node OS2235: no_node_invert filled by headwater_slope with 245.485 (node OS2234 (15.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS2270: no_node_invert filled by headwater_slope with 229.4895 (node WT6011 (1029.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS2271: no_node_invert filled by headwater_slope with 227.677 (node WT6011 (667.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS2272: no_node_invert filled by headwater_slope with 226.107 (node WT6011 (353.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS2300: no_node_invert filled by interpolate with 231.4609 (nodes DS630 (61.0 m up) and OS1303 (86.7 m down))
+INFO:swmmbuilder.gaps:Node OS2319: no_node_invert filled by interpolate with 235.8844 (nodes OS1395 (92.0 m up) and OS1394 (2.5 m down))
+INFO:swmmbuilder.gaps:Node OS3005: no_node_invert filled by headwater_slope with 242.6155 (node OS1153 (51.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3006: no_node_invert filled by headwater_slope with 242.425 (node OS1153 (13.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3033: no_node_invert filled by headwater_slope with 253.7025 (node OS2165 (7.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3034: no_node_invert filled by headwater_slope with 236.739 (node OS1339 (306.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3035: no_node_invert filled by headwater_slope with 235.968 (node OS1339 (152.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3115: no_node_invert filled by headwater_slope with 254.767 (node OS2175 (57.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3116: no_node_invert filled by headwater_slope with 254.854 (node OS2175 (74.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3117: no_node_invert filled by headwater_slope with 255.154 (node OS2175 (134.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3118: no_node_invert filled by headwater_slope with 255.4085 (node OS2175 (185.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3119: no_node_invert filled by headwater_slope with 255.8565 (node OS2175 (274.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3120: no_node_invert filled by headwater_slope with 256.0745 (node OS2175 (318.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3121: no_node_invert filled by headwater_slope with 256.8245 (node OS2175 (468.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS3122: no_node_invert filled by headwater_slope with 257.009 (node OS2175 (505.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS449: no_node_invert filled by interpolate with 242.7293 (nodes OS448 (94.2 m up) and OS1841 (74.7 m down))
+INFO:swmmbuilder.gaps:Node OS6009: no_node_invert filled by headwater_slope with 273.211 (node OS42 (268.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS7035: no_node_invert filled by headwater_slope with 230.547 (node WT6011 (1241.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS7047: no_node_invert filled by headwater_slope with 249.988 (node OS2237 (12.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS7108: no_node_invert filled by headwater_slope with 231.279 (node CV325 (6.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS7506: no_node_invert filled by headwater_slope with 240.8285 (node OS1335 (307.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node OS7507: no_node_invert filled by headwater_slope with 237.4925 (node OS1339 (457.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node PC22: no_node_invert filled by headwater_slope with 244.0895 (node PC23 (22.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node PC4: no_node_invert filled by headwater_slope with 250.079 (node PC301 (3.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node PC7001: no_node_invert filled by headwater_slope with 251.489 (node PC87 (12.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SH3000: no_node_invert filled by headwater_slope with 261.0985 (node SH30 (10.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SH7001: no_node_invert filled by interpolate with 246.9793 (nodes SH7002 (225.4 m up) and OK360 (113.4 m down))
+INFO:swmmbuilder.gaps:Node SL3000: no_node_invert filled by headwater_slope with 271.0995 (node SL75 (10.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SL3023: no_node_invert filled by headwater_slope with 258.212 (node SL7025 (62.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SL3024: no_node_invert filled by headwater_slope with 258.4785 (node SL7025 (115.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SL3030: no_node_invert filled by interpolate with 264.3195 (nodes SL3036 (320.2 m up) and SL7040 (3.2 m down))
+INFO:swmmbuilder.gaps:Node SL3031: no_node_invert filled by interpolate with 264.9451 (nodes SL3036 (222.5 m up) and SL7040 (100.9 m down))
+INFO:swmmbuilder.gaps:Node SL3032: no_node_invert filled by interpolate with 265.5439 (nodes SL3036 (129.0 m up) and SL7040 (194.4 m down))
+INFO:swmmbuilder.gaps:Node SL3033: no_node_invert filled by interpolate with 265.7117 (nodes SL3036 (102.8 m up) and SL7040 (220.6 m down))
+INFO:swmmbuilder.gaps:Node SL3034: no_node_invert filled by interpolate with 266.0255 (nodes SL3036 (53.8 m up) and SL7040 (269.6 m down))
+INFO:swmmbuilder.gaps:Node SL3035: no_node_invert filled by interpolate with 266.1734 (nodes SL3036 (30.7 m up) and SL7040 (292.7 m down))
+INFO:swmmbuilder.gaps:Node SL368: no_node_invert filled by headwater_slope with 273.525 (node WT329 (107.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node SL369: no_node_invert filled by headwater_slope with 273.2255 (node WT329 (47.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB323: no_node_invert filled by headwater_slope with 244.826 (node TB325 (175.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB324: no_node_invert filled by headwater_slope with 244.3825 (node TB325 (86.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB332: no_node_invert filled by headwater_slope with 252.594 (node TB731 (47.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB389: no_node_invert filled by headwater_slope with 249.498 (node TB390 (38.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB504: no_node_invert filled by headwater_slope with 244.3815 (node TB824 (25.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB7021: no_node_invert filled by headwater_slope with 244.4395 (node TB325 (98.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB7022: no_node_invert filled by headwater_slope with 244.4445 (node TB325 (99.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB739: no_node_invert filled by interpolate with 234.608 (nodes TB740 (22.0 m up) and TB694 (60.5 m down))
+INFO:swmmbuilder.gaps:Node TB743: no_node_invert filled by headwater_slope with 236.6805 (node TB7009 (59.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB7500: no_node_invert filled by headwater_slope with 248.118 (node TB470 (7.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node TB868: no_node_invert filled by interpolate with 238.4228 (nodes TB357 (6.3 m up) and TB516 (178.9 m down))
+INFO:swmmbuilder.gaps:Node WL7001: no_node_invert filled by interpolate with 267.5818 (nodes WL6001 (185.0 m up) and WL7002 (181.0 m down))
+INFO:swmmbuilder.gaps:Node WM1732: no_node_invert filled by interpolate with 264.1985 (nodes WM647 (48.5 m up) and WM648 (40.2 m down))
+INFO:swmmbuilder.gaps:Node WM1738: no_node_invert filled by interpolate with 262.2566 (nodes WM1304 (51.0 m up) and WM1303 (37.3 m down))
+INFO:swmmbuilder.gaps:Node WM1739: no_node_invert filled by interpolate with 267.7218 (nodes WM167 (12.0 m up) and WM168 (80.3 m down))
+INFO:swmmbuilder.gaps:Node WM3002: no_node_invert filled by headwater_slope with 267.274 (node WM1085 (189.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM3003: no_node_invert filled by headwater_slope with 267.1975 (node WM1085 (174.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM3004: no_node_invert filled by headwater_slope with 266.793 (node WM1085 (93.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM3005: no_node_invert filled by headwater_slope with 266.572 (node WM1085 (49.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM3006: no_node_invert filled by headwater_slope with 266.413 (node WM1085 (17.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM3007: no_node_invert filled by headwater_slope with 266.3965 (node WM1085 (14.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WM7002: no_node_invert filled by headwater_slope with 258.8875 (node WM765 (34.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2145: no_node_invert filled by headwater_slope with 255.4936 (node WO612 (412.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2146: no_node_invert filled by headwater_slope with 254.0325 (node WO612 (120.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2147: no_node_invert filled by headwater_slope with 254.544 (node WO612 (222.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2148: no_node_invert filled by headwater_slope with 254.6975 (node WO612 (253.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2149: no_node_invert filled by headwater_slope with 254.888 (node WO612 (291.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2150: no_node_invert filled by headwater_slope with 255.1871 (node WO612 (351.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2159: no_node_invert filled by interpolate with 260.1438 (nodes WO817 (106.7 m up) and WO256 (115.0 m down))
+INFO:swmmbuilder.gaps:Node WO2160: no_node_invert filled by headwater_slope with 255.4505 (node WO612 (403.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2161: no_node_invert filled by headwater_slope with 255.6415 (node WO612 (441.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2162: no_node_invert filled by headwater_slope with 255.9035 (node WO612 (494.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2163: no_node_invert filled by headwater_slope with 256.0245 (node WO612 (518.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO2164: no_node_invert filled by headwater_slope with 254.366 (node WO612 (186.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO3003: no_node_invert filled by headwater_slope with 266.5055 (node SL3036 (27.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO3004: no_node_invert filled by headwater_slope with 266.4585 (node SL3036 (17.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO820: no_node_invert filled by headwater_slope with 262.904 (node WO816 (46.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WR1075: no_node_invert filled by interpolate with 256.465 (nodes WR748 (26.3 m up) and WR749 (74.9 m down))
+INFO:swmmbuilder.gaps:Node WR3017: no_node_invert filled by interpolate with 254.161 (nodes WR773 (268.2 m up) and WR928 (14.1 m down))
+INFO:swmmbuilder.gaps:Node WR3018: no_node_invert filled by interpolate with 254.9604 (nodes WR773 (173.5 m up) and WR928 (108.8 m down))
+INFO:swmmbuilder.gaps:Node WR3019: no_node_invert filled by interpolate with 255.5977 (nodes WR773 (98.0 m up) and WR928 (184.3 m down))
+INFO:swmmbuilder.gaps:Node WR3020: no_node_invert filled by interpolate with 256.3524 (nodes WR773 (8.6 m up) and WR928 (273.7 m down))
+INFO:swmmbuilder.gaps:Node WR3101: no_node_invert filled by headwater_slope with 266.1145 (node WR675 (54.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WR3102: no_node_invert filled by headwater_slope with 265.8965 (node WR675 (10.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WR683: no_node_invert filled by headwater_slope with 265.569 (node WR684 (14.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1193: no_node_invert filled by headwater_slope with 271.276 (node WT1201 (256.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1194: no_node_invert filled by headwater_slope with 271.0625 (node WT1201 (213.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1195: no_node_invert filled by headwater_slope with 270.6255 (node WT1201 (126.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1196: no_node_invert filled by headwater_slope with 270.4485 (node WT1201 (90.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1206: no_node_invert filled by headwater_slope with 262.614 (node WT1213 (325.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1207: no_node_invert filled by headwater_slope with 262.355 (node WT1213 (274.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1208: no_node_invert filled by headwater_slope with 262.271 (node WT1213 (257.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1209: no_node_invert filled by headwater_slope with 262.035 (node WT1213 (210.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1210: no_node_invert filled by headwater_slope with 261.6785 (node WT1213 (138.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1211: no_node_invert filled by headwater_slope with 261.5745 (node WT1213 (117.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1212: no_node_invert filled by headwater_slope with 261.404 (node WT1213 (83.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1343: no_node_invert filled by headwater_slope with 240.3965 (node WT1344 (113.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1357: no_node_invert filled by headwater_slope with 242.7295 (node WT1367 (383.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1358: no_node_invert filled by headwater_slope with 242.2725 (node WT1367 (292.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1359: no_node_invert filled by headwater_slope with 241.8155 (node WT1367 (201.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1360: no_node_invert filled by interpolate with 242.0756 (nodes WT2312 (82.0 m up) and WT1367 (97.5 m down))
+INFO:swmmbuilder.gaps:Node WT1361: no_node_invert filled by headwater_slope with 241.8085 (node WT1367 (199.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1362: no_node_invert filled by headwater_slope with 241.313 (node WT1367 (100.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1363: no_node_invert filled by headwater_slope with 242.0795 (node WT1367 (253.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1364: no_node_invert filled by headwater_slope with 241.8325 (node WT1367 (204.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1365: no_node_invert filled by headwater_slope with 241.4745 (node WT1367 (132.9 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1366: no_node_invert filled by headwater_slope with 241.1455 (node WT1367 (67.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1370: no_node_invert filled by headwater_slope with 247.596 (node WT1373 (125.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1371: no_node_invert filled by headwater_slope with 247.4895 (node WT1373 (104.5 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1375: no_node_invert filled by headwater_slope with 240.991 (node WT1808 (170.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1376: no_node_invert filled by headwater_slope with 240.595 (node WT1808 (91.4 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1662: no_node_invert filled by headwater_slope with 270.7555 (node WT1201 (152.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT1780: no_node_invert filled by interpolate with 268.7396 (nodes WT1779 (85.3 m up) and WT1460 (80.8 m down))
+INFO:swmmbuilder.gaps:Node WT184: no_node_invert filled by headwater_slope with 269.0985 (node WT186 (87.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT185: no_node_invert filled by headwater_slope with 268.7405 (node WT186 (16.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT2348: no_node_invert filled by headwater_slope with 254.4885 (node WT2347 (11.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT2354: no_node_invert filled by headwater_slope with 269.468 (node WT2227 (10.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT2356: no_node_invert filled by headwater_slope with 269.266 (node WT2229 (22.6 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT2369: no_node_invert filled by interpolate with 260.9197 (nodes WT206 (41.1 m up) and WT207 (17.3 m down))
+INFO:swmmbuilder.gaps:Node WT2388: no_node_invert filled by headwater_slope with 268.364 (node WT1604 (79.2 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT2389: no_node_invert filled by interpolate with 239.2886 (nodes WT1350 (97.7 m up) and WT2024 (40.3 m down))
+INFO:swmmbuilder.gaps:Node WT529: no_node_invert filled by headwater_slope with 273.2585 (node WT532 (132.7 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT530: no_node_invert filled by headwater_slope with 273.0115 (node WT532 (83.3 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT531: no_node_invert filled by headwater_slope with 272.699 (node WT532 (20.8 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WT7063: no_node_invert filled by interpolate with 239.6602 (nodes WT2202 (3.8 m up) and WT2382 (5.7 m down))
+INFO:swmmbuilder.gaps:Node WT7064: no_node_invert filled by interpolate with 239.6159 (nodes WT2382 (3.0 m up) and WT2383 (40.7 m down))
+INFO:swmmbuilder.gaps:Node WT7065: no_node_invert filled by interpolate with 238.2678 (nodes WT2384 (9.1 m up) and WT2205 (96.7 m down))
+INFO:swmmbuilder.gaps:Node cv3001: no_node_invert filled by headwater_slope with 232.4775 (node CV133 (81.1 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Pipe 112511: no_ds_invert filled by force_main_discharge with 278.263 (node MC587 invert 278.063)
+INFO:swmmbuilder.gaps:Pipe 130025: no_ds_invert filled by force_main_discharge with 272.07 (node OS42 invert 271.87)
+INFO:swmmbuilder.gaps:Pipe 137291: no_ds_invert filled by force_main_discharge with 273.07 (node PM171 invert 272.87)
+INFO:swmmbuilder.gaps:Pipe 139921: no_ds_invert filled by force_main_discharge with 242.19 (node OS869 invert 241.99)
+INFO:swmmbuilder.gaps:Pipe 315992: no_ds_invert filled by force_main_discharge with 252.103 (node SL170 invert 251.903)
+INFO:swmmbuilder.swmm.build:Node GB6002: invert set to 233.6905 by height_correction
+INFO:swmmbuilder.swmm.build:Node WL6001: invert set to 267.88 by height_correction
+INFO:swmmbuilder.swmm.build:Node WM6002: invert set to 234.63 by height_correction
+INFO:swmmbuilder.swmm.build:Dry-weather flow: total base flow 522.991 LPS at 7554 nodes
+INFO:swmmbuilder.swmm.build:Writing hydraulics/greenway/greenway.inp

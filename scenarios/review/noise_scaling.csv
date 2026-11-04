@@ -1,0 +1,77 @@
+period,site,kind,target,method,first,last,days,pairs,flow_m3d,size_flow,size_census,pe_lo,pe_hi,sd_qpcr,sd_biorep,sd_day,sd_day_lag,sd_meas_two_reps,sigma_one_rep,sigma_mean_two_reps,n_diff,sigma_diff,flag
+whole,GRWY,London plant,covN1,robust,2020-12-05,2024-08-20,534,470,120200.000,196462.560,196462.560,,,0.277,0.390,0.651,0.567,0.298,0.776,0.716,496,0.641,
+whole,SARN,Other plant,covN1,robust,2021-06-10,2024-07-25,354,282,24624.000,40247.039,70000.000,,,0.365,0.509,0.599,0.431,0.389,0.814,0.714,261,0.581,
+whole,ADEL,London plant,covN1,robust,2020-12-05,2023-03-30,245,199,23070.000,37707.082,37707.082,,,0.318,0.561,0.786,0.777,0.417,0.983,0.890,217,0.882,ends before switch: whole record only (RNeasy era)
+whole,POTT,London plant,covN1,robust,2020-12-05,2023-03-30,250,195,22800.000,37265.777,37265.777,,,0.352,0.461,0.638,0.647,0.356,0.813,0.730,225,0.739,ends before switch: whole record only (RNeasy era)
+whole,WDSTK,Other plant,covN1,robust,2021-05-09,2024-07-25,492,428,21614.000,35327.303,46000.000,,,0.277,0.471,0.597,0.562,0.351,0.777,0.693,472,0.663,
+whole,VXHL,London plant,covN1,robust,2020-12-05,2024-07-25,428,357,13840.000,22620.980,22620.980,,,0.344,0.438,0.880,0.812,0.340,1.003,0.943,393,0.880,
+whole,OXFO,London plant,covN1,robust,2020-12-05,2023-03-30,242,195,10905.000,17823.829,17823.829,,,0.312,0.468,0.803,0.752,0.355,0.947,0.878,214,0.831,ends before switch: whole record only (RNeasy era)
+whole,SIMC,Other plant,covN1,robust,2022-10-25,2024-07-25,313,295,7476.165,12219.522,15000.000,,,0.294,0.396,0.700,0.681,0.304,0.821,0.763,295,0.746,
+whole,VICT,Hospital,covN1,robust,2021-05-05,2024-08-09,207,153,,817.232,817.232,408.616,1634.464,0.406,0.361,0.956,0.830,0.304,1.049,1.004,85,0.884,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+whole,CALE,Other plant,covN1,robust,2021-06-15,2024-07-22,326,287,,,11000.000,,,0.302,0.456,0.904,0.676,0.345,1.028,0.968,193,0.759,"no flow in ODM: approx census population, census fit only"
+whole,HAGR,Other plant,covN1,robust,2021-06-15,2022-11-22,91,76,,,3000.000,,,0.260,0.294,0.853,0.663,0.234,0.914,0.884,45,0.703,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,POED,Other plant,covN1,robust,2022-05-30,2022-10-18,52,55,,,2000.000,,,0.248,0.299,0.794,0.808,0.234,0.861,0.828,50,0.841,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,GRWY,London plant,covN1,classical,2020-12-05,2024-08-20,534,470,120200.000,196462.560,196462.560,,,0.403,0.508,0.710,0.650,0.395,0.903,0.812,496,0.760,
+whole,SARN,Other plant,covN1,classical,2021-06-10,2024-07-25,354,282,24624.000,40247.039,70000.000,,,0.517,0.546,0.681,0.586,0.440,0.923,0.811,261,0.733,
+whole,ADEL,London plant,covN1,classical,2020-12-05,2023-03-30,245,199,23070.000,37707.082,37707.082,,,0.437,0.625,0.817,0.719,0.477,1.059,0.946,217,0.863,ends before switch: whole record only (RNeasy era)
+whole,POTT,London plant,covN1,classical,2020-12-05,2023-03-30,250,195,22800.000,37265.777,37265.777,,,0.465,0.574,0.755,0.727,0.448,0.986,0.878,225,0.854,ends before switch: whole record only (RNeasy era)
+whole,WDSTK,Other plant,covN1,classical,2021-05-09,2024-07-25,492,428,21614.000,35327.303,46000.000,,,0.413,0.540,0.717,0.655,0.417,0.929,0.830,472,0.777,
+whole,VXHL,London plant,covN1,classical,2020-12-05,2024-07-25,428,357,13840.000,22620.980,22620.980,,,0.485,0.547,0.887,0.859,0.435,1.080,0.988,393,0.963,
+whole,OXFO,London plant,covN1,classical,2020-12-05,2023-03-30,242,195,10905.000,17823.829,17823.829,,,0.513,0.531,0.900,0.860,0.430,1.086,0.997,214,0.962,ends before switch: whole record only (RNeasy era)
+whole,SIMC,Other plant,covN1,classical,2022-10-25,2024-07-25,313,295,7476.165,12219.522,15000.000,,,0.397,0.538,0.666,0.657,0.414,0.886,0.784,295,0.776,
+whole,VICT,Hospital,covN1,classical,2021-05-05,2024-08-09,207,153,,817.232,817.232,408.616,1634.464,0.496,0.508,0.988,0.865,0.412,1.148,1.071,85,0.958,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+whole,CALE,Other plant,covN1,classical,2021-06-15,2024-07-22,326,287,,,11000.000,,,0.467,0.536,0.925,0.697,0.424,1.103,1.018,193,0.816,"no flow in ODM: approx census population, census fit only"
+whole,HAGR,Other plant,covN1,classical,2021-06-15,2022-11-22,91,76,,,3000.000,,,0.370,0.467,1.153,0.590,0.363,1.262,1.208,45,0.692,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,POED,Other plant,covN1,classical,2022-05-30,2022-10-18,52,55,,,2000.000,,,0.339,0.550,0.912,0.931,0.413,1.083,1.001,50,1.018,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,GRWY,London plant,covN1/PMMoV,robust,2020-12-05,2024-08-20,534,470,120200.000,196462.560,196462.560,,,0.277,0.400,0.873,0.717,0.304,0.973,0.924,496,0.779,
+whole,SARN,Other plant,covN1/PMMoV,robust,2021-06-10,2024-07-25,353,282,24624.000,40247.039,70000.000,,,0.364,0.455,0.637,0.424,0.354,0.811,0.729,260,0.552,
+whole,ADEL,London plant,covN1/PMMoV,robust,2020-12-05,2023-03-30,244,199,23070.000,37707.082,37707.082,,,0.316,0.428,0.917,0.777,0.329,1.028,0.974,217,0.844,ends before switch: whole record only (RNeasy era)
+whole,POTT,London plant,covN1/PMMoV,robust,2020-12-05,2023-03-30,250,195,22800.000,37265.777,37265.777,,,0.352,0.549,1.096,0.882,0.414,1.243,1.172,225,0.974,ends before switch: whole record only (RNeasy era)
+whole,WDSTK,Other plant,covN1/PMMoV,robust,2021-05-09,2024-07-25,491,428,21614.000,35327.303,46000.000,,,0.277,0.496,0.773,0.715,0.369,0.932,0.856,470,0.804,
+whole,VXHL,London plant,covN1/PMMoV,robust,2020-12-05,2024-07-25,426,354,13840.000,22620.980,22620.980,,,0.343,0.487,0.953,0.884,0.372,1.088,1.023,390,0.959,
+whole,OXFO,London plant,covN1/PMMoV,robust,2020-12-05,2023-03-30,241,194,10905.000,17823.829,17823.829,,,0.311,0.515,0.956,0.736,0.386,1.100,1.031,213,0.831,ends before switch: whole record only (RNeasy era)
+whole,SIMC,Other plant,covN1/PMMoV,robust,2022-10-25,2024-07-25,312,294,7476.165,12219.522,15000.000,,,0.294,0.404,0.845,0.772,0.310,0.952,0.900,294,0.832,
+whole,VICT,Hospital,covN1/PMMoV,robust,2021-05-05,2024-08-09,207,153,,817.232,817.232,408.616,1634.464,0.406,0.568,1.296,1.313,0.434,1.435,1.367,85,1.383,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+whole,CALE,Other plant,covN1/PMMoV,robust,2021-06-15,2024-07-22,326,286,,,11000.000,,,0.302,0.432,0.792,0.658,0.329,0.919,0.858,193,0.736,"no flow in ODM: approx census population, census fit only"
+whole,HAGR,Other plant,covN1/PMMoV,robust,2021-06-15,2022-11-22,91,76,,,3000.000,,,0.260,0.338,0.900,0.520,0.261,0.973,0.937,45,0.582,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,POED,Other plant,covN1/PMMoV,robust,2022-05-30,2022-10-18,52,55,,,2000.000,,,0.248,0.258,0.808,0.801,0.209,0.860,0.834,50,0.828,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,GRWY,London plant,covN1/PMMoV,classical,2020-12-05,2024-08-20,534,470,120200.000,196462.560,196462.560,,,0.403,0.554,0.935,0.849,0.425,1.112,1.028,496,0.949,
+whole,SARN,Other plant,covN1/PMMoV,classical,2021-06-10,2024-07-25,353,282,24624.000,40247.039,70000.000,,,0.517,0.545,0.880,0.634,0.439,1.077,0.983,260,0.772,
+whole,ADEL,London plant,covN1/PMMoV,classical,2020-12-05,2023-03-30,244,199,23070.000,37707.082,37707.082,,,0.437,0.611,1.140,0.928,0.467,1.318,1.232,217,1.039,ends before switch: whole record only (RNeasy era)
+whole,POTT,London plant,covN1/PMMoV,classical,2020-12-05,2023-03-30,250,195,22800.000,37265.777,37265.777,,,0.465,0.514,1.027,1.001,0.410,1.179,1.106,225,1.082,ends before switch: whole record only (RNeasy era)
+whole,WDSTK,Other plant,covN1/PMMoV,classical,2021-05-09,2024-07-25,491,428,21614.000,35327.303,46000.000,,,0.413,0.568,0.829,0.786,0.436,1.033,0.937,470,0.899,
+whole,VXHL,London plant,covN1/PMMoV,classical,2020-12-05,2024-07-25,426,354,13840.000,22620.980,22620.980,,,0.486,0.711,1.150,1.012,0.541,1.381,1.271,390,1.148,
+whole,OXFO,London plant,covN1/PMMoV,classical,2020-12-05,2023-03-30,241,194,10905.000,17823.829,17823.829,,,0.512,0.627,1.043,0.988,0.490,1.252,1.152,213,1.103,ends before switch: whole record only (RNeasy era)
+whole,SIMC,Other plant,covN1/PMMoV,classical,2022-10-25,2024-07-25,312,294,7476.165,12219.522,15000.000,,,0.397,0.608,0.849,0.794,0.459,1.069,0.966,294,0.917,
+whole,VICT,Hospital,covN1/PMMoV,classical,2021-05-05,2024-08-09,207,153,,817.232,817.232,408.616,1634.464,0.496,0.755,1.323,1.224,0.571,1.550,1.441,85,1.350,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+whole,CALE,Other plant,covN1/PMMoV,classical,2021-06-15,2024-07-22,326,286,,,11000.000,,,0.467,0.553,1.008,0.777,0.435,1.181,1.098,193,0.890,"no flow in ODM: approx census population, census fit only"
+whole,HAGR,Other plant,covN1/PMMoV,classical,2021-06-15,2022-11-22,91,76,,,3000.000,,,0.370,0.431,1.419,0.557,0.340,1.498,1.459,45,0.653,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+whole,POED,Other plant,covN1/PMMoV,classical,2022-05-30,2022-10-18,52,55,,,2000.000,,,0.339,0.500,0.905,0.848,0.380,1.052,0.981,50,0.929,"ends before switch: whole record only (RNeasy era); no flow in ODM: approx census population, census fit only"
+post,GRWY,London plant,covN1,robust,2023-04-03,2024-08-20,276,262,126131.250,196462.560,196462.560,,,0.258,0.358,0.549,0.559,0.274,0.672,0.613,268,0.623,
+post,SARN,Other plant,covN1,robust,2023-04-04,2024-07-25,222,184,25388.000,39544.454,70000.000,,,0.357,0.471,0.363,0.287,0.364,0.630,0.514,204,0.463,
+post,WDSTK,Other plant,covN1,robust,2023-04-04,2024-07-25,260,239,22436.000,34946.407,46000.000,,,0.276,0.476,0.569,0.492,0.355,0.759,0.671,263,0.607,
+post,VXHL,London plant,covN1,robust,2023-04-03,2024-07-25,197,185,13381.000,20842.301,20842.301,,,0.298,0.427,0.855,0.796,0.325,0.971,0.915,195,0.860,
+post,SIMC,Other plant,covN1,robust,2023-04-03,2024-07-25,250,235,7567.485,11787.146,15000.000,,,0.292,0.389,0.687,0.679,0.300,0.807,0.749,237,0.742,
+post,VICT,Hospital,covN1,robust,2023-04-05,2024-08-09,91,65,,778.802,778.802,389.401,1557.604,0.361,0.338,0.784,0.666,0.281,0.879,0.833,40,0.723,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+post,CALE,Other plant,covN1,robust,2023-04-03,2024-07-22,186,169,,,11000.000,,,0.292,0.418,0.777,0.624,0.318,0.898,0.839,128,0.700,"no flow in ODM: approx census population, census fit only"
+post,GRWY,London plant,covN1,classical,2023-04-03,2024-08-20,276,262,126131.250,196462.560,196462.560,,,0.344,0.488,0.575,0.538,0.372,0.779,0.685,268,0.655,
+post,SARN,Other plant,covN1,classical,2023-04-04,2024-07-25,222,184,25388.000,39544.454,70000.000,,,0.524,0.499,0.582,0.530,0.413,0.824,0.714,204,0.672,
+post,WDSTK,Other plant,covN1,classical,2023-04-04,2024-07-25,260,239,22436.000,34946.407,46000.000,,,0.399,0.520,0.691,0.630,0.402,0.896,0.800,263,0.748,
+post,VXHL,London plant,covN1,classical,2023-04-03,2024-07-25,197,185,13381.000,20842.301,20842.301,,,0.436,0.588,0.789,0.780,0.452,1.016,0.910,195,0.901,
+post,SIMC,Other plant,covN1,classical,2023-04-03,2024-07-25,250,235,7567.485,11787.146,15000.000,,,0.412,0.523,0.672,0.661,0.406,0.884,0.785,237,0.776,
+post,VICT,Hospital,covN1,classical,2023-04-05,2024-08-09,91,65,,778.802,778.802,389.401,1557.604,0.485,0.589,0.968,0.844,0.461,1.167,1.072,40,0.962,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+post,CALE,Other plant,covN1,classical,2023-04-03,2024-07-22,186,169,,,11000.000,,,0.468,0.527,0.853,0.700,0.419,1.039,0.950,128,0.816,"no flow in ODM: approx census population, census fit only"
+post,GRWY,London plant,covN1/PMMoV,robust,2023-04-03,2024-08-20,276,263,126131.250,196462.560,196462.560,,,0.258,0.377,0.692,0.622,0.287,0.803,0.749,268,0.685,
+post,SARN,Other plant,covN1/PMMoV,robust,2023-04-04,2024-07-25,222,184,25388.000,39544.454,70000.000,,,0.357,0.427,0.493,0.396,0.335,0.684,0.596,204,0.519,
+post,WDSTK,Other plant,covN1/PMMoV,robust,2023-04-04,2024-07-25,260,239,22436.000,34946.407,46000.000,,,0.276,0.475,0.687,0.583,0.354,0.850,0.773,263,0.682,
+post,VXHL,London plant,covN1/PMMoV,robust,2023-04-03,2024-07-25,195,182,13381.000,20842.301,20842.301,,,0.295,0.452,0.823,0.895,0.342,0.955,0.891,192,0.958,
+post,SIMC,Other plant,covN1/PMMoV,robust,2023-04-03,2024-07-25,249,234,7567.485,11787.146,15000.000,,,0.292,0.402,0.802,0.742,0.309,0.913,0.859,236,0.804,
+post,VICT,Hospital,covN1/PMMoV,robust,2023-04-05,2024-08-09,91,65,,778.802,778.802,389.401,1557.604,0.361,0.493,1.253,1.510,0.378,1.363,1.309,40,1.557,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+post,CALE,Other plant,covN1/PMMoV,robust,2023-04-03,2024-07-22,186,168,,,11000.000,,,0.292,0.395,0.712,0.595,0.304,0.832,0.775,128,0.668,"no flow in ODM: approx census population, census fit only"
+post,GRWY,London plant,covN1/PMMoV,classical,2023-04-03,2024-08-20,276,263,126131.250,196462.560,196462.560,,,0.345,0.560,0.718,0.710,0.420,0.932,0.832,268,0.825,
+post,SARN,Other plant,covN1/PMMoV,classical,2023-04-04,2024-07-25,222,184,25388.000,39544.454,70000.000,,,0.524,0.539,0.713,0.620,0.437,0.943,0.836,204,0.758,
+post,WDSTK,Other plant,covN1/PMMoV,classical,2023-04-04,2024-07-25,260,239,22436.000,34946.407,46000.000,,,0.399,0.561,0.685,0.661,0.429,0.915,0.809,263,0.788,
+post,VXHL,London plant,covN1/PMMoV,classical,2023-04-03,2024-07-25,195,182,13381.000,20842.301,20842.301,,,0.436,0.672,0.940,0.993,0.507,1.182,1.068,192,1.115,
+post,SIMC,Other plant,covN1/PMMoV,classical,2023-04-03,2024-07-25,249,234,7567.485,11787.146,15000.000,,,0.413,0.629,0.806,0.754,0.476,1.050,0.936,236,0.891,
+post,VICT,Hospital,covN1/PMMoV,classical,2023-04-05,2024-08-09,91,65,,778.802,778.802,389.401,1557.604,0.485,0.733,1.295,1.299,0.555,1.514,1.409,40,1.413,"hospital: PE from assumed flow 250-1000 m3/d, not fitted"
+post,CALE,Other plant,covN1/PMMoV,classical,2023-04-03,2024-07-22,186,168,,,11000.000,,,0.469,0.505,0.933,0.789,0.405,1.095,1.017,128,0.887,"no flow in ODM: approx census population, census fit only"

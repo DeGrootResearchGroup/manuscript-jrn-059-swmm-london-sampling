@@ -1,0 +1,18 @@
+indicator onm_material; catchment mean 0.2398
+main trunk zoning: 12 zones + rest, R^2 = 0.225, zone means -0.426 to 1.171
+indicator zoning (zone size 5%-20%):  11 zones + rest, R^2 = 0.268, zone means -0.423 to 1.086
+cut nodes shared with the main zoning: ['WT277', 'WT6011']
+
+zone cut_node  population  share  nodes                cut_name  onm_material
+ E01   WM1530  38,317.659  0.195   2521                                -0.423
+ E02    WO605  24,750.225  0.126    951                                 0.867
+ E03   DS1526  10,107.495  0.051    604                                 1.086
+ E04    WO626  16,918.902  0.086   1166                                 0.671
+ E05      CV2  12,907.112  0.066    841                                -0.242
+ E06   WT1462  11,396.858  0.058    829                                -0.233
+ E07    WT277  10,817.252  0.055    446                                 0.848
+ E08     OK47  15,324.557  0.078    414                                 0.571
+ E09    OK451  18,125.277  0.092    868                                -0.270
+ E10   OS2114  11,734.314  0.060    565                                -0.075
+ E11   OS1136  16,936.751  0.086   1154                                 0.646
+rest   WT6011   9,126.158  0.046    496 Greenway Low Level P.S.         0.243

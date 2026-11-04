@@ -1,0 +1,106 @@
+sigma,bias_at,sigma_b,plan,site_days,median_zone_sd,max_zone_sd,min_separation,pairs_separable
+N1 review (0.35/0.74),all,0.0000,all 15 x 7 d,105,0.5421,1.7564,2.2074,1.0000
+N1 review (0.35/0.74),all,0.0000,all 15 x 30 d,450,0.2620,0.8484,4.5697,1.0000
+N1 review (0.35/0.74),all,0.0000,all 15 x 1000 d,15000,0.0466,0.1470,26.3830,1.0000
+N1 review (0.35/0.74),all,0.0000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.0953,4.2358,2.0141,1.0000
+N1 review (0.35/0.74),all,0.0000,"greedy hot-spot, current plan (52 site-days)",52,0.8632,2.0304,2.3972,1.0000
+N1 review (0.35/0.74),all,0.1000,all 15 x 7 d,105,0.5771,1.8959,2.0708,1.0000
+N1 review (0.35/0.74),all,0.1000,all 15 x 30 d,450,0.3284,1.1423,3.6411,1.0000
+N1 review (0.35/0.74),all,0.1000,all 15 x 1000 d,15000,0.2034,0.7921,5.9246,1.0000
+N1 review (0.35/0.74),all,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.1142,4.3750,1.8254,0.9615
+N1 review (0.35/0.74),all,0.1000,"greedy hot-spot, current plan (52 site-days)",52,0.8857,2.2032,2.2208,1.0000
+N1 review (0.35/0.74),all,0.2000,all 15 x 7 d,105,0.6714,2.3275,1.7804,0.9872
+N1 review (0.35/0.74),all,0.2000,all 15 x 30 d,450,0.4748,1.7675,2.5259,1.0000
+N1 review (0.35/0.74),all,0.2000,all 15 x 1000 d,15000,0.3986,1.5638,3.0210,1.0000
+N1 review (0.35/0.74),all,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.1687,4.7666,1.4242,0.9359
+N1 review (0.35/0.74),all,0.2000,"greedy hot-spot, current plan (52 site-days)",52,0.9500,2.6321,1.8674,0.9744
+N1 review (0.35/0.74),all,0.3000,all 15 x 7 d,105,0.8042,2.9070,1.4886,0.9487
+N1 review (0.35/0.74),all,0.3000,all 15 x 30 d,450,0.6491,2.4808,1.8508,0.9872
+N1 review (0.35/0.74),all,0.3000,all 15 x 1000 d,15000,0.5957,2.3401,2.0215,1.0000
+N1 review (0.35/0.74),all,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.2540,5.4075,1.1113,0.8718
+N1 review (0.35/0.74),all,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.0482,3.1921,1.5350,0.9359
+N1 review (0.35/0.74),upstream,0.1000,all 15 x 7 d,105,0.5752,1.8576,2.0813,1.0000
+N1 review (0.35/0.74),upstream,0.1000,all 15 x 30 d,450,0.3251,1.0408,3.6903,1.0000
+N1 review (0.35/0.74),upstream,0.1000,all 15 x 1000 d,15000,0.1980,0.6148,6.1262,1.0000
+N1 review (0.35/0.74),upstream,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.1122,4.3045,2.0025,1.0000
+N1 review (0.35/0.74),upstream,0.1000,"greedy hot-spot, current plan (52 site-days)",52,0.8846,2.1240,2.2355,1.0000
+N1 review (0.35/0.74),upstream,0.2000,all 15 x 7 d,105,0.6648,2.1306,1.8036,0.9872
+N1 review (0.35/0.74),upstream,0.2000,all 15 x 30 d,450,0.4656,1.4695,2.5868,1.0000
+N1 review (0.35/0.74),upstream,0.2000,all 15 x 1000 d,15000,0.3876,1.2020,3.1305,1.0000
+N1 review (0.35/0.74),upstream,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.1613,4.5041,1.7549,0.9487
+N1 review (0.35/0.74),upstream,0.2000,"greedy hot-spot, current plan (52 site-days)",52,0.9457,2.3763,1.8968,0.9872
+N1 review (0.35/0.74),upstream,0.3000,all 15 x 7 d,105,0.7919,2.5178,1.5172,0.9872
+N1 review (0.35/0.74),upstream,0.3000,all 15 x 30 d,450,0.6340,1.9854,1.9049,0.9872
+N1 review (0.35/0.74),upstream,0.3000,all 15 x 1000 d,15000,0.5791,1.7951,2.0973,1.0000
+N1 review (0.35/0.74),upstream,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.2389,4.8186,1.4874,0.9103
+N1 review (0.35/0.74),upstream,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.0396,2.7323,1.5680,0.9487
+N1 current (0.61/0.83),all,0.0000,all 15 x 7 d,105,0.6135,2.1593,1.9493,0.9872
+N1 current (0.61/0.83),all,0.0000,all 15 x 30 d,450,0.2965,1.0432,4.0355,1.0000
+N1 current (0.61/0.83),all,0.0000,all 15 x 1000 d,15000,0.0524,0.1816,23.2992,1.0000
+N1 current (0.61/0.83),all,0.0000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.2428,5.0967,1.2460,0.8846
+N1 current (0.61/0.83),all,0.0000,"greedy hot-spot, current plan (52 site-days)",52,0.9777,2.6994,2.0057,1.0000
+N1 current (0.61/0.83),all,0.1000,all 15 x 7 d,105,0.6446,2.2955,1.8559,0.9872
+N1 current (0.61/0.83),all,0.1000,all 15 x 30 d,450,0.3565,1.3018,3.3610,1.0000
+N1 current (0.61/0.83),all,0.1000,all 15 x 1000 d,15000,0.2048,0.7994,5.8849,1.0000
+N1 current (0.61/0.83),all,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.2594,5.2525,1.1887,0.8846
+N1 current (0.61/0.83),all,0.1000,"greedy hot-spot, current plan (52 site-days)",52,0.9979,2.8395,1.9123,0.9615
+N1 current (0.61/0.83),all,0.2000,all 15 x 7 d,105,0.7302,2.6625,1.6403,0.9744
+N1 current (0.61/0.83),all,0.2000,all 15 x 30 d,450,0.4946,1.8744,2.4276,1.0000
+N1 current (0.61/0.83),all,0.2000,all 15 x 1000 d,15000,0.3993,1.5676,3.0157,1.0000
+N1 current (0.61/0.83),all,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.3081,5.6939,1.0554,0.8590
+N1 current (0.61/0.83),all,0.2000,"greedy hot-spot, current plan (52 site-days)",52,1.0561,3.2103,1.6986,0.9359
+N1 current (0.61/0.83),all,0.3000,all 15 x 7 d,105,0.8539,3.1812,1.4044,0.9359
+N1 current (0.61/0.83),all,0.3000,all 15 x 30 d,450,0.6637,2.5581,1.8112,0.9872
+N1 current (0.61/0.83),all,0.3000,all 15 x 1000 d,15000,0.5961,2.3425,2.0199,1.0000
+N1 current (0.61/0.83),all,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.3851,6.3605,0.9082,0.8205
+N1 current (0.61/0.83),all,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.1461,3.7211,1.4476,0.9359
+N1 current (0.61/0.83),upstream,0.1000,all 15 x 7 d,105,0.6430,2.2316,1.8591,0.9872
+N1 current (0.61/0.83),upstream,0.1000,all 15 x 30 d,450,0.3535,1.1854,3.3809,1.0000
+N1 current (0.61/0.83),upstream,0.1000,all 15 x 1000 d,15000,0.1994,0.6233,6.0645,1.0000
+N1 current (0.61/0.83),upstream,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.2577,5.1537,1.2426,0.8846
+N1 current (0.61/0.83),upstream,0.1000,"greedy hot-spot, current plan (52 site-days)",52,0.9968,2.7738,1.9174,0.9744
+N1 current (0.61/0.83),upstream,0.2000,all 15 x 7 d,105,0.7243,2.4353,1.6495,0.9872
+N1 current (0.61/0.83),upstream,0.2000,all 15 x 30 d,450,0.4859,1.5688,2.4639,1.0000
+N1 current (0.61/0.83),upstream,0.2000,all 15 x 1000 d,15000,0.3884,1.2065,3.1205,1.0000
+N1 current (0.61/0.83),upstream,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.3013,5.3216,1.2335,0.8846
+N1 current (0.61/0.83),upstream,0.2000,"greedy hot-spot, current plan (52 site-days)",52,1.0520,2.9828,1.7190,0.9359
+N1 current (0.61/0.83),upstream,0.3000,all 15 x 7 d,105,0.8426,2.7490,1.4186,0.9487
+N1 current (0.61/0.83),upstream,0.3000,all 15 x 30 d,450,0.6491,2.0659,1.8506,0.9872
+N1 current (0.61/0.83),upstream,0.3000,all 15 x 1000 d,15000,0.5796,1.7982,2.0925,1.0000
+N1 current (0.61/0.83),upstream,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.3710,5.5903,1.2213,0.8462
+N1 current (0.61/0.83),upstream,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.1379,3.2941,1.4615,0.9359
+N1/PMMoV (0.75/1.31),all,0.0000,all 15 x 7 d,105,0.9624,3.1784,1.2416,0.9359
+N1/PMMoV (0.75/1.31),all,0.0000,all 15 x 30 d,450,0.4650,1.5354,2.5704,1.0000
+N1/PMMoV (0.75/1.31),all,0.0000,all 15 x 1000 d,15000,0.0812,0.2666,14.8400,1.0000
+N1/PMMoV (0.75/1.31),all,0.0000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.9464,7.6822,0.9853,0.6026
+N1/PMMoV (0.75/1.31),all,0.0000,"greedy hot-spot, current plan (52 site-days)",52,1.5334,3.8291,1.3212,0.7436
+N1/PMMoV (0.75/1.31),all,0.1000,all 15 x 7 d,105,0.9826,3.2727,1.2160,0.9359
+N1/PMMoV (0.75/1.31),all,0.1000,all 15 x 30 d,450,0.5054,1.7220,2.3646,1.0000
+N1/PMMoV (0.75/1.31),all,0.1000,all 15 x 1000 d,15000,0.2140,0.8230,5.6241,1.0000
+N1/PMMoV (0.75/1.31),all,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.9570,7.7599,0.9559,0.5769
+N1/PMMoV (0.75/1.31),all,0.1000,"greedy hot-spot, current plan (52 site-days)",52,1.5463,3.9270,1.2950,0.7308
+N1/PMMoV (0.75/1.31),all,0.2000,all 15 x 7 d,105,1.0407,3.5403,1.1481,0.9103
+N1/PMMoV (0.75/1.31),all,0.2000,all 15 x 30 d,450,0.6108,2.1877,1.9593,0.9872
+N1/PMMoV (0.75/1.31),all,0.2000,all 15 x 1000 d,15000,0.4041,1.5797,2.9788,1.0000
+N1/PMMoV (0.75/1.31),all,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.9887,7.9881,0.8816,0.5513
+N1/PMMoV (0.75/1.31),all,0.2000,"greedy hot-spot, current plan (52 site-days)",52,1.5843,4.2013,1.2224,0.7051
+N1/PMMoV (0.75/1.31),all,0.3000,all 15 x 7 d,105,1.1310,3.9458,1.0570,0.8974
+N1/PMMoV (0.75/1.31),all,0.3000,all 15 x 30 d,450,0.7543,2.7960,1.5893,0.9615
+N1/PMMoV (0.75/1.31),all,0.3000,all 15 x 1000 d,15000,0.5994,2.3507,2.0087,1.0000
+N1/PMMoV (0.75/1.31),all,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,2.0403,8.3539,0.7892,0.5000
+N1/PMMoV (0.75/1.31),all,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.6455,4.6086,1.1120,0.6538
+N1/PMMoV (0.75/1.31),upstream,0.1000,all 15 x 7 d,105,0.9815,3.2278,1.2176,0.9359
+N1/PMMoV (0.75/1.31),upstream,0.1000,all 15 x 30 d,450,0.5033,1.6411,2.3757,1.0000
+N1/PMMoV (0.75/1.31),upstream,0.1000,all 15 x 1000 d,15000,0.2089,0.6551,5.7827,1.0000
+N1/PMMoV (0.75/1.31),upstream,0.1000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.9559,7.7202,0.9840,0.5897
+N1/PMMoV (0.75/1.31),upstream,0.1000,"greedy hot-spot, current plan (52 site-days)",52,1.5456,3.8808,1.2984,0.7308
+N1/PMMoV (0.75/1.31),upstream,0.2000,all 15 x 7 d,105,1.0366,3.3817,1.1532,0.9231
+N1/PMMoV (0.75/1.31),upstream,0.2000,all 15 x 30 d,450,0.6037,1.9479,1.9835,0.9872
+N1/PMMoV (0.75/1.31),upstream,0.2000,all 15 x 1000 d,15000,0.3933,1.2234,3.0795,1.0000
+N1/PMMoV (0.75/1.31),upstream,0.2000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,1.9843,7.8333,0.9805,0.5513
+N1/PMMoV (0.75/1.31),upstream,0.2000,"greedy hot-spot, current plan (52 site-days)",52,1.5816,4.0307,1.2289,0.7051
+N1/PMMoV (0.75/1.31),upstream,0.3000,all 15 x 7 d,105,1.1224,3.6444,1.0656,0.9103
+N1/PMMoV (0.75/1.31),upstream,0.3000,all 15 x 30 d,450,0.7413,2.3674,1.6188,0.9872
+N1/PMMoV (0.75/1.31),upstream,0.3000,all 15 x 1000 d,15000,0.5829,1.8096,2.0797,1.0000
+N1/PMMoV (0.75/1.31),upstream,0.3000,"greedy hot-spot, 0.35/0.74 plan (34 site-days)",34,2.0307,8.0182,0.9752,0.5513
+N1/PMMoV (0.75/1.31),upstream,0.3000,"greedy hot-spot, current plan (52 site-days)",52,1.6398,4.2654,1.1225,0.6667

@@ -1,0 +1,7 @@
+noise,sigma_plant,sigma_upstream,greedy_all_pairs_site_days,greedy_all_pairs_reached,greedy_correct,all7_correct,adaptive_K2_site_days_median,adaptive_K2_site_days_mean,adaptive_K2_correct,adaptive_K2_inconclusive
+upstream 0.50,0.367,0.500,22,True,0.796,0.979,27.000,46.338,0.862,0.131
+upstream 0.65,0.478,0.650,32,True,0.729,0.944,48.000,60.046,0.769,0.215
+upstream 0.83 (design),0.610,0.830,52,True,0.722,0.893,60.000,68.654,0.654,0.323
+upstream 1.00,0.735,1.000,72,True,0.710,0.836,97.500,79.131,0.585,0.415
+classical,0.685,1.072,77,True,0.695,0.813,96.000,82.408,0.554,0.438
+N1/PMMoV,0.749,1.309,81,False,0.654,0.730,120.000,91.754,0.469,0.508

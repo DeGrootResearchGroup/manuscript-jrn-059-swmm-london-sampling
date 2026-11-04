@@ -1,0 +1,4 @@
+case,sites,zones,start_site_days,own_site_zones,zones_without_80pct_site,start_max_sd,start_min_sd,start_ratio,start_worst_zone,start_ci,start_rho,start_rho_p,mat_own,mat_diff,Ds_days_sd_le_3,minimax_days_sd_le_3,Ds_days_sd_le_2,minimax_days_sd_le_2,Ds_days_sd_le_1.5,minimax_days_sd_le_1.5,Ds_days_factor_3,minimax_days_factor_3,Ds_days_factor_2,minimax_days_factor_2
+main,15,13,13,6,7,7.7159,0.9527,8.0990,Z13,0.2301,0.5275,0.0640,0.0244,0.3390,89,42,192,60,347,106,652,210,1673,566
+onmarg,14,13,13,7,6,10.4260,1.1059,9.4274,E12,0.0946,0.0824,0.7890,0.1499,0.3727,91,47,204,96,360,178,678,326,1753,816
+pool,124,13,13,9,2,9.2342,1.0152,9.0963,Z12,0.5263,0.5275,0.0640,0.0150,0.5962,27,15,43,21,79,30,155,72,401,212

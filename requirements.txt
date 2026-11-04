@@ -1,0 +1,20 @@
+# Python 3.13. aquakin and swmmbuilder are the group's libraries (DeGrootResearchGroup on GitHub).
+aquakin==0.1.0
+swmmbuilder @ git+https://github.com/DeGrootResearchGroup/swmmbuilder@87f486c539447ac6bcd87133ada39e853895bb45  # PR 97 (reused node IDs) on main with PR 96; a release once merged
+pyswmm==2.2.0
+swmm-toolkit==0.17.0
+jax==0.12.0.1
+jaxlib==0.12.0.1
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.0
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+networkx==3.7
+matplotlib==3.11.2
+pyyaml==6.0.3
+openpyxl==3.1.5
+xlrd==2.0.2
+pycancensus==0.2.0
+pytest==9.2.0
