@@ -104,6 +104,47 @@ def panel(ax, letter):
             fontweight="bold", color=INK)
 
 
+def ring(radii=(9, 14, 20, 28, 38, 50), n=8, centre=True):
+    """Label offsets in points: the anchor itself, then rings of n directions, starting above."""
+    offs = [(0.0, 0.0)] if centre else []
+    for r in radii:
+        offs += [(r * np.sin(2 * np.pi * k / n), r * np.cos(2 * np.pi * k / n)) for k in range(n)]
+    return offs
+
+
+def place_labels(ax, labels, obstacles, pad=1.5):
+    """Place each label at the first of its offsets where it clears the point obstacles and the labels
+    already placed, so that no label covers a marker or another label. Call it once the axes and the
+    figure layout are final. labels: dicts with xy (data), text, kw (annotate arguments), offsets
+    (points, tried in order) and leader (a thin line back to xy when the label is moved off it).
+    obstacles: (x, y, radius in points)."""
+    fig = ax.figure
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    k = fig.dpi / 72
+    boxes = []
+    for x, y, rad in obstacles:
+        X, Y = ax.transData.transform((x, y))
+        boxes.append((X - rad * k, Y - rad * k, X + rad * k, Y + rad * k))
+
+    def extent(L, dx, dy):
+        t = ax.annotate(L["text"], L["xy"], xytext=(dx, dy), textcoords="offset points", **L["kw"])
+        e = t.get_window_extent(rend)
+        t.remove()
+        return (e.x0 - pad * k, e.y0 - pad * k, e.x1 + pad * k, e.y1 + pad * k)
+
+    for L in labels:
+        tried = [(dx, dy, extent(L, dx, dy)) for dx, dy in L["offsets"]]
+        free = [t for t in tried if all(t[2][2] < o[0] or t[2][0] > o[2] or t[2][3] < o[1] or t[2][1] > o[3]
+                                        for o in boxes)]
+        dx, dy, b = free[0] if free else tried[0]
+        kw = dict(L["kw"])
+        if L.get("leader") and np.hypot(dx, dy) > 7:
+            kw["arrowprops"] = dict(arrowstyle="-", color=MUTED, lw=0.5, shrinkA=0, shrinkB=2)
+        ax.annotate(L["text"], L["xy"], xytext=(dx, dy), textcoords="offset points", **kw)
+        boxes.append(b)
+
+
 # ---------------------------------------------------------------------------------------------
 def fig_hydraulics():
     q = pd.read_csv(ROOT / "hydraulics" / "greenway" / "outlet_flow_day3.csv")
@@ -116,11 +157,16 @@ def fig_hydraulics():
     # median (dashed) and interquartile range (band).
     p = pd.read_csv(ROOT / "data" / "plant" / "greenway_daily_mps.csv")
     dd = p[p["dry"].astype(bool)]
+    # Labels where the curves leave room: the maximum above its band at the start of the day, the
+    # minimum below its band at the end.
     for col, lab in (("max_over_total", "plant daily maximum"), ("min_over_total", "plant daily minimum")):
         lo, med, hi = dd[col].quantile([0.25, 0.5, 0.75])
         ax.axhspan(lo, hi, color=ORANGE, alpha=0.15, lw=0)
         ax.axhline(med, color=ORANGE, lw=1.2, ls=(0, (4, 2)))
-        ax.text(24, hi, lab, color=MUTED, fontsize=7, ha="right", va="bottom")
+        if col == "max_over_total":
+            ax.text(0.3, hi + 0.03, lab, color=MUTED, fontsize=7, ha="left", va="bottom")
+        else:
+            ax.text(23.7, lo - 0.03, lab, color=MUTED, fontsize=7, ha="right", va="top")
     ax.axhline(1, color=MUTED, lw=0.5)
     ax.set_xlim(0, 24)
     ax.set_xticks(range(0, 25, 3))
@@ -157,8 +203,9 @@ def zone_colours(G, zones: pd.Series) -> dict[str, str]:
 
 
 def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 7.4)):
-    """The network coloured by zone, pipe width by upstream population, zones labelled: the base of
-    the zone maps. label(z) gives a zone's label text (default its name). Returns fig, ax, nodes, extent."""
+    """The network coloured by zone, pipe width by upstream population: the base of the zone maps.
+    label(z) gives a zone's label text (default its name). Returns fig, ax, nodes, the width legend, and
+    the zone and plant labels for place_labels."""
     from hydraulics.build_greenway import OUTLET, load_network
     net = load_network(lambda msg: None)
     sub = net.catchment(OUTLET)
@@ -186,16 +233,20 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
     idx = np.argsort(widths, kind="stable")
     ax.add_collection(LineCollection([lines[i] for i in idx], colors=[cols[i] for i in idx],
                                      linewidths=[widths[i] for i in idx], capstyle="round", zorder=5))
-    # Zone labels at the median of their nodes.
+    # Zone labels near the median of their nodes, placed later by place_labels clear of the sites.
+    items = []
+    x0, y0 = N.geometry[OUTLET].x, N.geometry[OUTLET].y
+    items.append(dict(xy=(x0, y0), text="plant", leader=True, offsets=[(-16, -12)] + ring(centre=False),
+                      kw=dict(fontsize=7, color=INK, zorder=11, ha="center", va="center")))
     for z in summary["zone"]:
         if z == "rest":
             continue
         pts = N.loc[[m for m in zones.index[zones == z] if m in N.index]].geometry
-        ax.annotate(label(z) if label else z, (pts.x.median(), pts.y.median()), fontsize=7.5, fontweight="bold",
-                    color=INK, zorder=9, ha="center", va="center", linespacing=0.9,
-                    bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor=colour[z], lw=1, alpha=0.9))
-    x0, y0 = N.geometry[OUTLET].x, N.geometry[OUTLET].y
-    ax.annotate("plant", (x0, y0), xytext=(8, -12), textcoords="offset points", fontsize=7, color=INK, zorder=11)
+        items.append(dict(xy=(pts.x.median(), pts.y.median()), text=label(z) if label else z, leader=True,
+                          offsets=ring(), kw=dict(fontsize=7.5, fontweight="bold", color=INK, zorder=9, ha="center",
+                                                  va="center", linespacing=0.9,
+                                                  bbox=dict(boxstyle="round,pad=0.15", facecolor="white",
+                                                            edgecolor=colour[z], lw=1, alpha=0.9))))
     xmin, ymin, xmax, ymax = P.loc[[k for *_, k in G.edges(keys=True)]].total_bounds
     ax.set_xlim(xmin - 400, xmax + 400)
     ax.set_ylim(ymin - 400, ymax + 400)
@@ -205,33 +256,41 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
         sp.set_visible(False)
     width_legend = [Line2D([], [], color=MUTED, lw=0.25 + 3.5 * np.sqrt(f), label=f"{f:.0%} of population upstream")
                     for f in (0.01, 0.1, 0.5)]
-    return fig, ax, N, width_legend
+    return fig, ax, N, width_legend, items
 
 
 def plan_sites(ax, N, sites, plan):
-    """Candidate sites as open circles; sites in the plan filled, with their number of days."""
+    """Candidate sites as open circles; sites in the plan filled. Returns the legend handles, the sites
+    as obstacles for place_labels, and the day-count labels of the plan's sites."""
+    obstacles, items = [], []
+    near = [(9, 6), (9, -6), (-9, 6), (-9, -6), (0, 9), (0, -9), (11, 0), (-11, 0)]
     for s in sites:
         if s not in N.index:
             continue
         x, y = N.geometry[s].x, N.geometry[s].y
         n = plan.get(s, 0)
         ax.scatter([x], [y], s=36, facecolor=INK if n else "white", edgecolor=INK, linewidths=1, zorder=10)
+        obstacles.append((x, y, 3.5))
         if n:
-            ax.annotate(f"×{n}", (x, y), xytext=(4, 3), textcoords="offset points", fontsize=7, color=INK,
-                        zorder=11, bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none",
-                                             alpha=0.8))
-    return [Line2D([], [], marker="o", color="w", markeredgecolor=INK, markersize=5, label="candidate site"),
-            Line2D([], [], marker="o", color="w", markerfacecolor=INK, markeredgecolor=INK, markersize=5,
-                   label="site in the plan (× days)")]
+            items.append(dict(xy=(x, y), text=f"×{n}", leader=True, offsets=near + ring((16, 22, 30), centre=False),
+                              kw=dict(fontsize=7, color=INK, zorder=11, ha="center", va="center",
+                                      bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none",
+                                                alpha=0.8))))
+    handles = [Line2D([], [], marker="o", color="w", markeredgecolor=INK, markersize=5, label="candidate site"),
+               Line2D([], [], marker="o", color="w", markerfacecolor=INK, markeredgecolor=INK, markersize=5,
+                      label="site in the plan (× days)")]
+    return handles, obstacles, items
 
 
 def fig_zones_plan():
     zones = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_proposed.csv", index_col="node")["zone"]
     summary = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv")
     sites = [str(s) for s in np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")["sites"]]
-    fig, ax, N, wl = zone_map(zones, summary)
-    ax.legend(handles=wl + plan_sites(ax, N, sites, final_plan()),
+    fig, ax, N, wl, zl = zone_map(zones, summary)
+    handles, obstacles, dl = plan_sites(ax, N, sites, final_plan())
+    ax.legend(handles=wl + handles,
               loc="lower left", fontsize=6.5, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
+    place_labels(ax, dl + zl, obstacles)
     fig.savefig(OUT / "fig_zones_plan.pdf")
     plt.close(fig)
 
@@ -248,9 +307,11 @@ def fig_zones_onmarg():
     h = pd.read_csv(Z / "greenway" / "greedy_hotspot.csv")
     full = h[h["pairs_separable"] >= 1.0].iloc[0]
     plan = {site: int(n) for site, n in re.findall(r"(\w+)x(\d+)", full["plan"])}
-    fig, ax, N, wl = zone_map(zones, summary, label=lambda z: f"{z}\n{score[z]:+.2f}")
-    ax.legend(handles=wl + plan_sites(ax, N, sites, plan),
+    fig, ax, N, wl, zl = zone_map(zones, summary, label=lambda z: f"{z}\n{score[z]:+.2f}")
+    handles, obstacles, dl = plan_sites(ax, N, sites, plan)
+    ax.legend(handles=wl + handles,
               loc="lower left", fontsize=6.5, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
+    place_labels(ax, dl + zl, obstacles)
     fig.savefig(OUT / "fig_zones_onmarg.pdf")
     plt.close(fig)
 
@@ -267,17 +328,17 @@ def fig_candidates():
     rel = pd.read_csv(E / "alternatives_relaxed.csv")
     r = rel[(rel["case"] == "pool") & (rel["site_days"] == 100)].iloc[0]["plan"]
     used = dict(re.findall(r"(\w+) ([\d.]+)", r))
-    fig, ax, N, wl = zone_map(zones, summary)
+    fig, ax, N, wl, zl = zone_map(zones, summary)
     # Trunk maintenance holes come from the targeted search of equity_trunk_sites.py; each is labelled
     # with the zone it was found for (trunk_sites.csv), whatever the zoning.
     ts = E / "trunk_sites.csv"
     target = (pd.read_csv(ts).sort_values("worst_sd").drop_duplicates("node").set_index("node")["target"]
               if ts.exists() else pd.Series(dtype=str))
     trunk = [f"for {target[n]} ({n})" if n in target.index else f"({n})" for n in c.index[c == "trunk maintenance hole"]]
-    marks = {"current": ("o", 34, "current site"), "pump station": ("s", 34, "pumping station"),
-             "flow monitor": ("D", 26, "flow-monitoring maintenance hole"), "off-road maintenance hole": ("^", 22, "off-road public maintenance hole"),
-             "trunk maintenance hole": ("P", 40, " ".join(["trunk maintenance hole"] + trunk))}
-    handles = []
+    marks = {"current": ("o", 20, "current site"), "pump station": ("s", 20, "pumping station"),
+             "flow monitor": ("D", 15, "flow-monitoring maintenance hole"), "off-road maintenance hole": ("^", 14, "off-road public maintenance hole"),
+             "trunk maintenance hole": ("P", 24, " ".join(["trunk maintenance hole"] + trunk))}
+    handles, obstacles = [], []
     for kind, (m, size, lab) in marks.items():
         nodes = [n for n in c.index[c == kind] if n in N.index]
         for filled in (False, True):
@@ -285,13 +346,16 @@ def fig_candidates():
             if sel:
                 g = N.geometry[sel]
                 ax.scatter(g.x, g.y, s=size, marker=m, facecolor=INK if filled else "white", edgecolor=INK,
-                           linewidths=0.8, zorder=10 + filled)
+                           linewidths=0.7, zorder=10 + filled)
+                obstacles += [(x, y, np.sqrt(size) / 2 + 0.5) for x, y in zip(g.x, g.y)]
         if nodes:  # a kind with no site in the pool (e.g. a trunk site below the floor) gets no legend entry
             handles.append(Line2D([], [], marker=m, color="w", markeredgecolor=INK, markersize=5, label=lab))
     handles.append(Line2D([], [], marker="o", color="w", markerfacecolor=INK, markeredgecolor=INK, markersize=5,
                           label="used by the best minimax plan, 100 site-days"))
-    ax.legend(handles=wl + handles, loc="lower left", fontsize=6.0, frameon=True, facecolor="white",
+    # Upper right, where the map is empty: the sites along the south trunk reach down to the lower left.
+    ax.legend(handles=wl + handles, loc="upper right", fontsize=6.0, frameon=True, facecolor="white",
               edgecolor="none", framealpha=0.9)
+    place_labels(ax, zl, obstacles)
     fig.savefig(OUT / "fig_candidates.pdf")
     plt.close(fig)
 
@@ -317,7 +381,7 @@ def fig_representation():
     ax.scatter(W.loc["WT1420", z] * 100, y, s=16, marker="s", color=AQUA, zorder=4, label="Inlet WT1420")
     ax.set_yticks(y, z)
     ax.set_xlabel("Share of the 24 h composite or of the population (%)")
-    ax.set_xlim(0, None)
+    ax.set_xlim(-0.8, None)  # the 0 % markers clear the axis
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.17), ncol=2, fontsize=6.5, handletextpad=0.3)
     fig.savefig(OUT / "fig_representation.pdf")
     plt.close(fig)
@@ -449,22 +513,28 @@ class ZoneMap:
         o = self.order
         ax.add_collection(LineCollection([self.segs[i] for i in o], colors=[cols[i] for i in o],
                                          linewidths=[self.width[i] for i in o], capstyle="round", zorder=5))
+        items, obstacles = [], []
         for z in self.summary["zone"]:
             if z == "rest":
                 continue
             pts = self.N.loc[[m for m in self.zones.index[self.zones == z] if m in self.N.index]].geometry
-            ax.annotate(z[1:], (pts.x.median(), pts.y.median()), fontsize=5.5, color=INK, zorder=9, ha="center",
-                        va="center", bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none", alpha=0.75))
+            items.append(dict(xy=(pts.x.median(), pts.y.median()), text=z[1:], leader=True,
+                              offsets=ring((7, 11, 16, 22, 30)),
+                              kw=dict(fontsize=5.5, color=INK, zorder=9, ha="center", va="center",
+                                      bbox=dict(boxstyle="round,pad=0.1", facecolor="white", edgecolor="none",
+                                                alpha=0.75))))
         for sname, n in sites.items():
             if sname in self.N.index:
-                ax.scatter([self.N.geometry[sname].x], [self.N.geometry[sname].y], s=8 + 1.5 * n, facecolor=ORANGE,
-                           edgecolor="white", linewidths=0.6, zorder=10)
+                x, y = self.N.geometry[sname].x, self.N.geometry[sname].y
+                ax.scatter([x], [y], s=8 + 1.5 * n, facecolor=ORANGE, edgecolor="white", linewidths=0.6, zorder=10)
+                obstacles.append((x, y, np.sqrt(8 + 1.5 * n) / 2 + 0.3))
         xmin, ymin, xmax, ymax = self.bounds
         ax.set_xlim(xmin - 300, xmax + 300)
         ax.set_ylim(ymin - 300, ymax + 300)
         ax.set_title(title, fontsize=7.5, color=INK, loc="left")
         for sp in ax.spines.values():
             sp.set_visible(False)
+        return items, obstacles
 
 
 def fig_noise_tails():
@@ -488,8 +558,8 @@ def fig_noise_tails():
         ax.hist(r, bins=bins, density=True, color="#d9d8d3", edgecolor="white", linewidth=0.4, zorder=2)
         ax.plot(d.x, d.t, color=BLUE, zorder=3)
         ax.plot(d.x, d.normal, color=ORANGE, ls=(0, (4, 2)), zorder=3)
-        ax.text(0.98, 0.95, f"{len(r)} days\n{lab_t}\n90 % range {h.nu_lo90:.1f}–{h.nu_hi90:.1f}",
-                transform=ax.transAxes, ha="right", va="top", fontsize=6.5, color=MUTED)
+        ax.text(0.02, 0.97, f"{len(r)} days\n{lab_t}\n90 % range {h.nu_lo90:.1f}–{h.nu_hi90:.1f}",
+                transform=ax.transAxes, ha="left", va="top", fontsize=6.5, color=MUTED)
         ax.set_yscale("log"); ax.set_ylim(2e-3, 2); ax.set_xlim(-4, 4)
         ax.set_xlabel("Residual (ln concentration)"); ax.set_ylabel("Density" if j == 0 else "")
         ax.set_title(title, loc="left", color=INK)
@@ -532,15 +602,18 @@ def fig_zone_maps():
     cmap = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
     norm = BoundaryNorm(np.arange(-0.5, nz), cmap.N)
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 3.6))
+    labels = []
     for ax, (fname, title, plan) in zip(axes, panels):
         D = pd.read_csv(ROOT / "scenarios" / "greenway" / f"discrimination_{fname}.csv", index_col=0)
         D = D.loc[[z for z in D.index if z != "rest"], [z for z in D.columns if z != "rest"]]
         count = ((D >= sep).sum(axis=1)).astype(float).to_dict()
-        zm.draw(ax, count, cmap, norm, plan, title)
+        labels.append((ax, *zm.draw(ax, count, cmap, norm, plan, title)))
     cb = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), ax=axes, orientation="horizontal", fraction=0.05,
                       pad=0.02, aspect=50, ticks=range(0, nz, 2))
     cb.set_label(f"Other zones from which a hot spot in this zone is separable (of {nz - 1})", fontsize=7)
     cb.outline.set_visible(False)
+    for ax, items, obstacles in labels:
+        place_labels(ax, items, obstacles, pad=0.8)
     fig.savefig(OUT / "fig_map_separability.pdf")
     plt.close(fig)
 
@@ -558,13 +631,14 @@ def fig_zone_maps():
     cmap2 = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
     norm2 = Normalize(0, vmax)
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 3.6))
-    for ax, (col, title, plan) in zip(axes, panels):
-        zm.draw(ax, sd[col].to_dict(), cmap2, norm2, plan, title)
+    labels = [(ax, *zm.draw(ax, sd[col].to_dict(), cmap2, norm2, plan, title)) for ax, (col, title, plan) in zip(axes, panels)]
     cb = fig.colorbar(ScalarMappable(norm=norm2, cmap=cmap2), ax=axes, orientation="horizontal", fraction=0.05,
                       pad=0.02, aspect=50)
     cb.set_label("Standard deviation of the zone's log shedding (natural-log units); grey: not identifiable",
                  fontsize=7)
     cb.outline.set_visible(False)
+    for ax, items, obstacles in labels:
+        place_labels(ax, items, obstacles, pad=0.8)
     fig.savefig(OUT / "fig_map_uncertainty.pdf")
     plt.close(fig)
 
@@ -585,7 +659,7 @@ def fig_localisation():
     a.scatter(pl.site_days, 100 * pl.correct_mean, s=28, marker="D", color=ORANGE, zorder=5, label="Plant or inlets, 7 d")
     fr = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_fixed_robust.csv")
     fr = fr[fr.analysis == "robust"]
-    a.scatter(fr.site_days, 100 * fr.correct, s=26, marker="o", facecolor="white", edgecolor=BLUE, lw=1, zorder=5,
+    a.scatter(fr.site_days, 100 * fr.correct, s=26, marker="o", facecolor="none", edgecolor=BLUE, lw=1, zorder=7,
               label="Fixed, realistic + robust")
     a.errorbar(ad.site_days_median, 100 * ad.correct, xerr=[ad.site_days_median * 0, ad.site_days_p90 - ad.site_days_median],
                fmt="*", ms=9, color=INK, ecolor=MUTED, elinewidth=0.8, capsize=2, zorder=6,
@@ -593,7 +667,7 @@ def fig_localisation():
     lg = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_lag.csv")
     lg = lg[(lg["mode"] == "held") & (lg.case == "realistic")]
     a.errorbar(lg.site_days_median, 100 * lg.correct, xerr=[lg.site_days_median * 0, lg.site_days_p90 - lg.site_days_median],
-               fmt="*", ms=9, mfc="white", mec=ORANGE, color=ORANGE, ecolor=MUTED, elinewidth=0.8, capsize=2, zorder=6,
+               fmt="*", ms=9, mfc="none", mec=ORANGE, color=ORANGE, ecolor=ORANGE, elinewidth=0.6, capsize=2, zorder=8,
                label="Adaptive, held samples,\n2-day turnaround")
     chance = 100 / n_hypothesis_zones()  # one hypothesis per zone
     a.axhline(chance, color=MUTED, lw=0.5, ls=":")
@@ -639,15 +713,16 @@ def fig_equity():
     for m, col, lab in ((own, AQUA, "Zone with its own site"), (~own, BLUE, "Zone resolved by differencing")):
         z = zs.index[m.to_numpy()]
         a.scatter(zi.loc[z, "onm_material"], zs[z], s=22, color=col, label=lab, zorder=3)
-    for i, z in enumerate(zi.loc[zs.index, "onm_material"].sort_values().index):
-        dy = (-9 if i % 2 else 4) if own[z] else 2  # stagger the crowded own-site row
-        a.annotate(z, (zi.loc[z, "onm_material"], zs[z]), xytext=(2, dy), textcoords="offset points", fontsize=6, color=MUTED)
+    zone_labels = [dict(xy=(zi.loc[z, "onm_material"], zs[z]), text=z, leader=True,
+                        offsets=[(9, 5), (-9, 5), (0, 8), (11, -6), (-11, -6)] + ring((12, 16), centre=False),
+                        kw=dict(fontsize=6, color=MUTED, ha="center", va="center")) for z in zs.index]
+    zone_points = [(zi.loc[z, "onm_material"], zs[z], 3.4) for z in zs.index]
     a.set_yscale("log")
     a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     a.set_yticks([1, 2, 4, 8], ["1", "2", "4", "8"])
+    a.set_ylim(0.8, None)  # room for the labels of the zones near 1
     a.set_xlabel("Zone ON-Marg material resources score")
     a.set_ylabel("Zone SD, first full-rank plan")
-    a.legend(loc="upper left", fontsize=6)
     panel(a, "a")
     for plan, col, lab in (("Ds", BLUE, "$D_s$"), ("minimax", AQUA, "Minimax")):
         q = st[st.plan == plan]
@@ -669,7 +744,9 @@ def fig_equity():
     b.set_ylabel("Zone SD")
     panel(b, "b")
     fig.tight_layout(w_pad=2)
+    fig.legend(*a.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.27, 0.0), ncol=1, fontsize=6)
     fig.legend(*b.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.73, 0.0), ncol=2, fontsize=6)
+    place_labels(a, zone_labels, zone_points, pad=0.5)
     fig.savefig(OUT / "fig_equity.pdf")
     plt.close(fig)
 
@@ -709,7 +786,8 @@ def fig_limits():
     gr = lv.loc["GRWY"]
     xmax, xnl = 16000, 32000  # last finite level; position of the no-limit points
     b.axvspan(gr.q05, xmax * 1.25, color=GREY, alpha=0.15, lw=0)
-    b.text(gr.q05 * 1.1, 52, "Greenway plant:\n95 % of dates\nabove this", fontsize=5.5, color=MUTED, ha="left")
+    b.text(gr.q05 * 1.1, 97, "Greenway plant:\n95 % of dates\nabove this", fontsize=5.5, color=MUTED, ha="left",
+           va="top")
     b.axvline(xmax * 1.25, color=MUTED, lw=0.6)
     for v, t in ((det["slod_gc_L"], "sLOD"), (det["sloq_gc_L"], "sLOQ")):
         b.axvline(v, color=MUTED, lw=0.5, ls=":")
@@ -725,7 +803,7 @@ def fig_limits():
             b.plot(q.plant_conc.astype(float), 100 * q.confident, color=col, lw=0.8, ls="--")
     if lq.exists():
         b.plot([], [], color=MUTED, ls="--", lw=0.8, label="sLOQ only")
-        b.legend(loc="center right", fontsize=5.5)
+        b.legend(loc="upper right", fontsize=5.5)
     b.set_xscale("log")
     b.set_xlim(240, xnl * 1.3)
     b.set_xticks([300, 1000, 3000, 10000, xnl], ["300", "1,000", "3,000", "10,000", "no\nlimits"])
