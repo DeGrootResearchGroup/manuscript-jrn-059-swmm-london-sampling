@@ -82,6 +82,16 @@ network:
   manning_n: 0.013                   # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3; all gravity pipes
   pumps: ideal                       # ideal pump per station, no wet-well storage; force mains as conduits
   force_main_roughness: london_design     # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: Hazen-Williams C by diameter
+  rims:                              # rims checked and filled from the lidar ground (swmmbuilder's estimate_rims); every fill
+                                     #   and replacement flagged in data_gaps.csv
+    dem: data/elevation/greenway_dtm.tif  # NRCan HRDEM 1 m bare-earth mosaic 8_1 (CGVD2013) over the catchment, written by
+                                     #   hydraulics/elevation_fetch.py
+    offset: median                   # added to the ground: the median recorded rim - ground (a vertical datum difference
+                                     #   and lid height)
+    flag_m: 1.0                      # recorded rims farther than this from the ground (after the offset) are flagged
+    replace_above_m: 3.0             # flagged rims recorded this far above the ground are replaced by it (raised lids in
+                                     #   fields, ravines, and easements are kept below this)
+    replace_below_m: 1.0             # flagged rims recorded this far below the ground are replaced by it
 
 kinetics:
   sewer_temperature_C: 15.0          # LIT – southern Ontario observed ~13–23 °C [hart2020]; Alberta 10.8–18.9 °C [maalbared2023].

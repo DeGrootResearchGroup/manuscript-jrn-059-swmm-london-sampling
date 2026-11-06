@@ -180,6 +180,21 @@ def network() -> None:
     put("NetPumps", m[1])
     m = re.search(r"junctions with no usable rim: (\d+), given the median recorded depth ([\d.]+) m", log)
     put("NetNoRim", m[1]); put("NetMedianDepth", m[2])
+    m = re.search(r"rims from the lidar ground: (\d+) recorded compared, median recorded - ground ([+-][\d.]+) m, "
+                  r"IQR ([\d.]+) m, 5-95% ([+-][\d.]+) to ([+-][\d.]+) m; (\d+) missing filled; (\d+) more than "
+                  r"[\d.]+ m off flagged, (\d+) replaced \((\d+) above the ground, (\d+) below\)", log)
+    rim_names = ("RimCompared", "RimOffset", "RimIQR", "RimPfive", "RimPninetyfive", "RimFilled", "RimFlagged",
+                 "RimReplaced", "RimReplacedAbove", "RimReplacedBelow")
+    if m is None:  # a build log from before the lidar rims: mark the values as missing (prints red)
+        for name in rim_names:
+            put(name, r"\provisional{?}")
+    else:
+        put("RimCompared", thou(m[1])); put("RimOffset", f(m[2], 2)); put("RimIQR", f(m[3], 2))
+        put("RimPfive", f(m[4], 2)); put("RimPninetyfive", f(m[5], 2)); put("RimFilled", m[6])
+        put("RimFlagged", m[7]); put("RimReplaced", m[8]); put("RimReplacedAbove", m[9]); put("RimReplacedBelow", m[10])
+    rp = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["network"]["rims"]
+    put("RimFlag", f(rp["flag_m"], 0)); put("RimReplaceAbove", f(rp["replace_above_m"], 0))
+    put("RimReplaceBelow", f(rp["replace_below_m"], 0))
     m = re.search(r"data gaps: (\d+) \((\d+) filled\)", log)
     put("NetGaps", m[1]); put("NetGapsFilled", m[2])
     put("NetDroppedPipes", len(re.findall(r"^dropped pipe", log, re.M)))

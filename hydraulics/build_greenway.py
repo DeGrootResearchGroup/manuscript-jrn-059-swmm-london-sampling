@@ -6,6 +6,10 @@ Method (parameters in config/params.yaml):
   `network.split_tolerance_m` apart are split into one node per structure (FH207a, FH207b, ...), each listed in
   `reused_ids.csv`. Pipe 144019's node IDs are swapped to match its drawing and inverts. GIS gaps filled by swmmbuilder's rules
   (every fill flagged in `data_gaps.csv`).
+- Rims: the catchment's recorded rims are compared with the lidar ground (NRCan HRDEM 1 m, read by
+  `hydraulics/elevation_fetch.py`) by swmmbuilder's `estimate_rims`, offset by the median recorded rim - ground. Missing
+  rims, and rims recorded farther than `network.rims` allows above or below the ground, take the ground plus the
+  offset; every one is flagged in `data_gaps.csv`.
 - Loop fixes, provisional pending confirmation from the City: Dingman Creek P.S.
   passes flow by gravity (force main 112216 dropped); the 2020 Dingman Dr force main 299074
   dropped; the two self-loop pipes dropped. Pond Mills keeps its force main to PM171.
@@ -201,6 +205,23 @@ def pipe_population(net: Network) -> gpd.GeoDataFrame:
 NONRES_USES = ("COMMERCIAL", "INSTITUTIONAL", "INDUSTRIAL")
 
 
+def lidar_rims(net: Network, sub, log):
+    """The catchment's rims from the lidar ground (`network.rims` of params.yaml), for the `rims`
+    option of to_inp: missing rims, and recorded ones too far from the ground, replaced."""
+    p = PARAMS["network"]["rims"]
+    dem = ROOT / p["dem"]
+    if not dem.exists():
+        raise FileNotFoundError(f"{dem} is missing: run python hydraulics/elevation_fetch.py")
+    est = net.estimate_rims(dem, offset=p["offset"], nodes=list(sub.nodes), flag=p["flag_m"],
+                            replace_above=p["replace_above_m"], replace_below=p["replace_below_m"])
+    v, r = est.validation, est.replaced
+    log(f"rims from the lidar ground: {int(v['count'])} recorded compared, median recorded - ground "
+        f"{v['median']:+.3f} m, IQR {v['iqr']:.3f} m, 5-95% {v['p05']:+.3f} to {v['p95']:+.3f} m; "
+        f"{len(est.estimated)} missing filled; {len(est.implausible)} more than {p['flag_m']:g} m off flagged, "
+        f"{len(r)} replaced ({(r['deviation'] > 0).sum()} above the ground, {(r['deviation'] < 0).sum()} below)")
+    return est.rims
+
+
 def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_L_s: float | None = None) -> None:
     """Build into ``out``; the two totals default to config/params.yaml (calibrate_loading.py overrides them)."""
     out = Path(out)
@@ -235,6 +256,8 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         log(f"  {row.node_id} -> {row.new_id}: pipes {', '.join(map(str, row.pipes))}; {row.separation:,.0f} m from "
             f"the other structures; attributes from {'its pipes' if row.attributes == 'pipes' else row.layer}{merged}"
             f"{'' if row.in_catchment else '; not in the catchment'}")
+
+    rims = lidar_rims(net, sub, log)
 
     P = net.full_data.set_index("pipe_id")
     edges = pd.DataFrame([(u, v, k) for u, v, k in G.edges(keys=True)], columns=["up", "down", "pipe"])
@@ -339,6 +362,7 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         inflows=inflows,
         timeseries=series,
         outfall_link=True,
+        rims=rims,
         **fills,
     )
     model.data_gaps.to_csv(out / "data_gaps.csv", index=False)
@@ -352,7 +376,8 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
     for row in derived[derived["element"] == "station"].itertuples():
         log(f"station {row.id}: invert -> {row.value:.3f} (lowest arriving pipe; {row.basis})")
     no_rim = derived.query("element == 'junction' and attribute == 'max_depth'")
-    log(f"junctions with no usable rim: {len(no_rim)}, given the median recorded depth {no_rim['value'].iloc[0]:.2f} m")
+    depth = f"{no_rim['value'].iloc[0]:.2f}" if len(no_rim) else "nan"
+    log(f"junctions with no usable rim: {len(no_rim)}, given the median recorded depth {depth} m")
     filled = model.data_gaps["filled_from"].notna().sum()
     log(f"data gaps: {len(model.data_gaps)} ({filled} filled); see data_gaps.csv")
 

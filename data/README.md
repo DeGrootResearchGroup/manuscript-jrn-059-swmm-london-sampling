@@ -20,6 +20,12 @@ City of London Open Data, used under the City of London Open Data Terms of Use. 
 | `Zoning_Areas.geojson` | City of London Open Data, zoning areas | *Not included.* `GeneralizedLandUse` identifies residential, commercial, institutional, and industrial areas for the population allocation and the non-residential flow. |
 | `london_data_issues.csv` | This study | Gaps and inconsistencies found in the open sewer data, with how each was resolved in the model (tabulated in the paper's Supplementary Information). |
 
+## Ground elevation
+
+| Path | Content | Notes |
+|---|---|---|
+| `elevation/greenway_dtm.tif` | Natural Resources Canada, High Resolution Digital Elevation Model (HRDEM), 1 m bare-earth (DTM) mosaic 8_1, vertical datum CGVD2013, EPSG:3979, read by `hydraulics/elevation_fetch.py` from the cloud-optimized GeoTIFF on NRCan's public storage. Open Government Licence – Canada. | *Not included* (about 560 MB). The rectangle around the Greenway catchment's nodes plus 100 m (17.1 x 18.0 km). The build compares the recorded rims with it and fills or replaces rims from it (`network.rims` in `config/params.yaml`). |
+
 ## Population and marginalization
 
 | Path | Content | Notes |

@@ -40,6 +40,7 @@ data/Pumping_Stations.geojson
 data/Zoning_Areas.geojson
 data/basemap/*.geojson
 data/census/cache/
+data/elevation/
 scenarios/equity/indices/
 scenarios/equity/cache/
 

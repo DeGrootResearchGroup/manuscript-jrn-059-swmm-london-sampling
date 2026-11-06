@@ -1,6 +1,6 @@
 # Python 3.13. aquakin and swmmbuilder are the group's libraries (DeGrootResearchGroup on GitHub).
 aquakin==0.1.0
-swmmbuilder[census] @ git+https://github.com/DeGrootResearchGroup/swmmbuilder@f1256e5e14328fd6d95a7938a067a8dda4cda8a3  # main after PR 130 (census_polygons); a release when one is cut
+swmmbuilder[census] @ git+https://github.com/DeGrootResearchGroup/swmmbuilder@dc3868f146b98d7f3f5d6d91a633df7109f71bf8  # main after PR 129 (#123 small fixes); a release when one is cut
 pyswmm==2.2.0
 swmm-toolkit==0.17.0
 jax==0.12.0.1
