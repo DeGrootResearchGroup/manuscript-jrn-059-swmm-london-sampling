@@ -11,7 +11,7 @@ with c_{s,z} the absolute contribution of zone z to the flow-proportional compos
 f = 1 (sensitivities.npz, c_flow; all zones including the small residual one). rho_s = C_s(1)/C_p is
 reported; it differs from 1 because flow per person (infiltration) and decay differ between sites.
 Prevalence enters only as an illustration: C_p = c_plant * s / 86 400 * prevalence for a shedding
-rate s per infected person per day (params.yaml shedding; literature range 2e8-2e10).
+rate s per infected person per day (params.yaml sensitivity.s_rna_gc_per_infected_day, 2e8 and 2e10).
 
 Detection rule (params.yaml detection, from the ODM AssayMethod sheet). A composite's reported log
 value y is classified as
@@ -37,7 +37,10 @@ hypothesis whose final Hessian is not positive definite is counted as not finite
 (Before 2026-11-04 the search started at the median of the quantified values and used the plain Newton
 step; when most composites were censored it often stayed at that start, far above the level, and the
 evidence was taken at a point that was not a maximum. scenarios/greenway_detection_laplace_check.py found
-this, and checks the Laplace evidence against importance sampling.) With no censoring this differs from greenway_adaptive.py only in using the observed rather
+this, and checks the Laplace evidence against importance sampling.) The t distribution function is
+computed in closed form, which is exact for the 3 and 5 degrees of freedom used, and the gradient and
+Hessian use the linearity of the mean in (level, background), so only each composite's first two
+derivatives in its mean are needed. With no censoring this differs from greenway_adaptive.py only in using the observed rather
 than the expected Hessian of the t errors and in the level prior, so the reference without limits is
 rerun here with the same code.
 
@@ -57,7 +60,8 @@ Run: python scenarios/greenway_detection.py [--loq-only]
 
 import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -101,13 +105,15 @@ class CensoredModel:
     def __init__(self, W, sigma, plant_mask, ln_rho):
         import jax
         import jax.numpy as jnp
-        from jax.scipy.special import betainc, gammaln
+        from jax.scipy.special import gammaln
         jax.config.update("jax_enable_x64", True)
         base = ga.Model(W, sigma, plant_mask, "robust")
         self.base = base
         self.W, self.sigma, self.nu_true = W, sigma, base.nu_true
         self.Dsite, self.var_sel, self.var_bg, self.mask = base.Dsite, base.var_sel, base.var_bg, base.mask
         self.kappa, self.label, self.nz = base.kappa, base.label, base.nz
+        if not np.isin(base.nu, (3.0, 5.0)).all():
+            raise ValueError("t_logcdf is exact only for 3 and 5 degrees of freedom; extend it for others")
         self.log_prior = base.log_prior
         Y = jnp.asarray(base.Y + ln_rho[:, None])            # (sites, H), known offsets included
         What = jnp.asarray(base.What)                         # (sites, H, zones)
@@ -116,33 +122,72 @@ class CensoredModel:
         p = 1 + self.nz
         STEPS = jnp.asarray(0.5 ** np.arange(8))
 
+        @jax.custom_jvp
         def t_logcdf(x, v):
-            ib = betainc(v / 2, 0.5, v / (v + x**2))
-            return jnp.log(jnp.maximum(jnp.where(x < 0, 0.5 * ib, 1 - 0.5 * ib), 1e-300))
+            # Exact t CDF for 3 and 5 degrees of freedom (odd nu: arctangent and a polynomial).
+            # Tail Q(a) = P(T > a), a = |x|, phi = atan(sqrt(nu)/a): Q = (phi - cos(phi) S(sin(phi)))/pi,
+            # S(c) = c (nu = 3), c + 2c^3/3 (nu = 5). Small phi uses the series, which avoids cancellation.
+            a = jnp.abs(x)
+            phi = jnp.arctan2(jnp.sqrt(v), a)
+            sn, cs = jnp.sin(phi), jnp.cos(phi)
+            S = jnp.where(v == 3, sn, sn + 2.0 / 3.0 * sn**3)
+            q_direct = (phi - cs * S) / jnp.pi
+            # series in phi: nu = 3, (2phi - sin 2phi)/2 = 2phi^3/3 - 2phi^5/15 + 4phi^7/315;
+            #                nu = 5, 8phi^5/15 - 16phi^7/63 + ...
+            p2 = phi**2
+            q3 = phi**3 * (2.0 / 3.0 - p2 * (2.0 / 15.0 - p2 * (4.0 / 315.0 - p2 * 2.0 / 2835.0)))
+            q5 = phi**5 * (8.0 / 15.0 - p2 * (16.0 / 63.0 - p2 * (8.0 / 135.0 - p2 * 16.0 / 1925.0)))
+            q_series = jnp.where(v == 3, q3, q5) / jnp.pi
+            Q = jnp.where(phi < 0.05, q_series, q_direct)
+            return jnp.where(x < 0, jnp.log(jnp.maximum(Q, 1e-300)), jnp.log1p(-Q))
+
+        @t_logcdf.defjvp
+        def _t_logcdf_jvp(primals, tangents):
+            x, v = primals
+            dx, _ = tangents
+            out = t_logcdf(x, v)
+            return out, jnp.exp(t_logpdf(x, v) - out) * dx   # d log F / dx = f / F
 
         def t_logpdf(x, v):
             return (gammaln((v + 1) / 2) - gammaln(v / 2) - 0.5 * jnp.log(v * jnp.pi)
                     - (v + 1) / 2 * jnp.log1p(x**2 / v))
 
-        def nll(theta, h, idx, y, lo, hi, kind, w):
-            mu = theta[0] + Y[idx, h] + What[idx, h, :] @ theta[1:]
-            v, sc = nu[idx], s[idx]
+        def ll_vec(mu, y, lo, hi, kind, v, sc):
+            """Log likelihood of each composite: quantified (0), detected not quantified (1), non-detect (2)."""
             zl, zh = (lo - mu) / sc, (hi - mu) / sc
             exact = t_logpdf((y - mu) / sc, v) - jnp.log(sc)
             left = t_logcdf(zl, v)
-            Fh, Fl = jnp.exp(t_logcdf(zh, v)), jnp.exp(t_logcdf(zl, v))
+            Fh, Fl = jnp.exp(t_logcdf(zh, v)), jnp.exp(left)
             inter = jnp.log(jnp.maximum(Fh - Fl, 1e-300))
-            ll = jnp.where(kind == 0, exact, jnp.where(kind == 1, inter, left))
+            return jnp.where(kind == 0, exact, jnp.where(kind == 1, inter, left))
+
+        def nll(theta, h, idx, y, lo, hi, kind, w):
+            mu = theta[0] + Y[idx, h] + What[idx, h, :] @ theta[1:]
+            ll = ll_vec(mu, y, lo, hi, kind, nu[idx], s[idx])
             prior = 0.5 * (theta[0] - LN_LOQ) ** 2 / LEVEL_PRIOR_SD**2 + 0.5 * (theta[1:] ** 2).sum() / tau**2
             return -(w * ll).sum() + prior
 
-        grad = jax.grad(nll)
-        hess = jax.hessian(nll)
+        # The mean is linear in theta (mu = a + X theta, X = [1, What[idx, h]]), so the gradient and
+        # Hessian of nll need only the first two derivatives of each composite's log likelihood in mu.
+        def derivs(theta, h, idx, y, lo, hi, kind, w):
+            X = jnp.concatenate([jnp.ones((idx.shape[0], 1)), What[idx, h, :]], axis=1)
+            mu = Y[idx, h] + X @ theta
+            v, sc = nu[idx], s[idx]
+            f = lambda m: ll_vec(m, y, lo, hi, kind, v, sc)
+            d1f = lambda m: jax.jvp(f, (m,), (jnp.ones_like(m),))[1]
+            d1, d2 = jax.jvp(d1f, (mu,), (jnp.ones_like(mu),))
+            pg = jnp.concatenate([jnp.array([(theta[0] - LN_LOQ) / LEVEL_PRIOR_SD**2]), theta[1:] / tau**2])
+            ph = jnp.diag(jnp.concatenate([jnp.array([1 / LEVEL_PRIOR_SD**2]), jnp.full(p - 1, 1 / tau**2)]))
+            g = -X.T @ (w * d1) + pg
+            H = -(X * (w * d2)[:, None]).T @ X + ph
+            return g, H
+
+        hess = lambda *a: derivs(*a)[1]
 
         def fit(h, idx, y, lo, hi, kind, w, start):
             """Posterior mode of (level, background) under hypothesis h and the Hessian of nll there."""
             def step(theta, _):
-                g, H = grad(theta, h, idx, y, lo, hi, kind, w), hess(theta, h, idx, y, lo, hi, kind, w)
+                g, H = derivs(theta, h, idx, y, lo, hi, kind, w)
                 # Newton step on the absolute eigenvalues of the Hessian, so that the direction is downhill
                 # where the objective is not convex (censored t terms are not log-concave), 2026-11-04.
                 ev, V = jnp.linalg.eigh(0.5 * (H + H.T))
@@ -324,7 +369,7 @@ def main() -> None:
     plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
 
     # Site concentrations relative to the plant, and the prevalence illustration.
-    s_lo, s_hi = 2.0e8, 2.0e10
+    s_lo, s_hi = (float(v) for v in gd.PARAMS["sensitivity"]["s_rna_gc_per_infected_day"])  # YAML reads 2.0e8 as text
     srows = [dict(site=s, rho=float(np.exp(ln_rho[k]))) for k, s in enumerate(sites)]
     pd.DataFrame(srows).to_csv(gd.OUT / "detection_sites.csv", index=False, float_format="%.4f")
     # c_plant: person-equivalents per m3 at the plant (each person shedding one unit per second on average).
@@ -345,8 +390,18 @@ def main() -> None:
 
     jobs = [(W, sigma, plant_mask, ln_rho, plant, upstream, plans, z, cp, 1000 * PLANT_CONC.index(cp) + z, loq_only)
             for cp in levels for z in range(W.shape[1])]
+    # Progress: one line per finished job (level, zone), with the elapsed time and a projected finish.
+    t0, parts = time.time(), [None] * len(jobs)
+    print(f"{len(jobs)} jobs ({len(levels)} plant levels x {W.shape[1]} zones, {N_REP} replicates each)", flush=True)
     with ProcessPoolExecutor(max_workers=10) as ex:
-        rows = [r for part in ex.map(_job, jobs) for r in part]
+        futs = {ex.submit(_job, j): k for k, j in enumerate(jobs)}
+        for done, fu in enumerate(as_completed(futs), 1):
+            k = futs[fu]
+            parts[k] = fu.result()
+            el = time.time() - t0
+            print(f"[{time.strftime('%H:%M:%S')}] job {done}/{len(jobs)} done (C_p={jobs[k][8]:g}, zone {jobs[k][7]}), "
+                  f"elapsed {el / 60:.1f} min, about {el / done * (len(jobs) - done) / 60:.0f} min left", flush=True)
+    rows = [r for part in parts for r in part]
     d = pd.DataFrame(rows)
     diag = d[d.plan == "_diagnostics"]
     print(f"posterior evaluations {int(diag.n_eval.sum())}, non-finite hypothesis evidences {int(diag.n_bad.sum())}")

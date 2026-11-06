@@ -50,8 +50,11 @@ N_REP = gl.N_REP_ADAPT
 TAU = gl.TAU
 
 
-def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd=0.0):
-    """One campaign. Returns (outcome, zone named, site-days, days to answer)."""
+def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd=0.0, bias=None, record=None):
+    """One campaign. Returns (outcome, zone named, site-days, days to answer). bias: a log offset per
+    site that the truth carries on every day and the analysis does not know (None for none). record: a
+    dict that, if given, receives each morning's zone probabilities ("probs") and the analyses started
+    ("started", as (lab day, site, value))."""
     W, sig, nu_true = model.W, model.sigma, model.nu_true
     level = rng.normal(0, 1.0)
     n_days = ga.MAX_DAYS + 2
@@ -60,6 +63,8 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
     n = np.zeros(len(W))
     acc = [0.0, np.zeros_like(model.Dsite[0]), np.zeros_like(model.Dsite[0])]
     started = []  # (lab day, site, value)
+    if record is not None:
+        record["probs"], record["started"] = [], started
 
     def w_eff(c, k):
         return k / (model.var_sel[c] + k * model.var_bg[c])
@@ -80,7 +85,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
         mu = np.log(W[c] @ np.exp(truth_lf))
         e = (ga.t_scale(sig[c], nu_true[c]) * rng.standard_t(nu_true[c]) if noise == "t"
              else sig[c] * rng.normal())
-        return level + shift[d] + mu + e
+        return level + shift[d] + mu + e + (bias[c] if bias is not None else 0.0)
 
     def posterior(t):
         known = [(c, y) for a, c, y in started if a + TURNAROUND <= t]
@@ -94,6 +99,8 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
     lp, n_known = lp0, 0
     for t in range(1, last_lab + TURNAROUND + 1):
         lp, n_known_t = posterior(t)
+        if record is not None:
+            record["probs"].append(model.zone_probs(lp)[0])
         if n_known_t > n_known:
             n_known = n_known_t
             pz, _ = model.zone_probs(lp)
@@ -136,8 +143,11 @@ def _campaigns(args):
     out = []
     for _ in range(n_rep):
         lf = ga.truth(rng, W.shape[1], hot=zone, kappa=kw.get("kappa", ga.HOT), tau=kw.get("tau", 0.0))
+        # Upstream site bias (unmeasured flow): one log offset per site for the campaign; the plant and
+        # its inlets, whose flows the plant measures, carry none.
+        bias = rng.normal(0, kw["bias"], len(W)) * ~plant_mask if kw.get("bias") else None
         oc, named, sd, days = simulate(model, lf, rng, plant, upstream, K, mode,
-                                       noise=kw.get("noise", "t"), level_sd=kw.get("level_sd", 0.0))
+                                       noise=kw.get("noise", "t"), level_sd=kw.get("level_sd", 0.0), bias=bias)
         ok = (named == zone) if zone is not None else False
         out.append((-1 if zone is None else int(zone), oc, named, int(oc == "localised" and ok), sd, days))
     return out
@@ -178,6 +188,7 @@ def main() -> None:
 
 KAPPA_SWEEP = (2.0, 3.0, 5.0, 7.0, 10.0)
 TAU_SWEEP = (0.3, 0.5)
+KAPPA_SEED = 9000  # setting i (tau, kappa in order) uses seed KAPPA_SEED + 10 i; run() and fixed_accuracy() take seed * 1000 + zone
 
 
 def kappa_sweep() -> None:
@@ -188,8 +199,11 @@ def kappa_sweep() -> None:
     truth's background is run at 0.3 and 0.5 (the analysis model keeps TAU_A = 0.3 and kappa in KAPPAS).
     Plans: the held-composite adaptive campaign with K = 2 and the two fixed plans of
     greenway_localisation.py (greedy hot-spot plan, all sites x 7 days), analysed with the same posterior.
-    Output: scenarios/greenway/localisation_kappa.csv."""
+    Each (tau, kappa) setting has its own seed, KAPPA_SEED + 10 i, shared by its three plans.
+    Output: scenarios/greenway/localisation_kappa.csv.
+    Run: python -u scenarios/greenway_adaptive_lag.py --kappa"""
     import re
+    import time
     sites, zones, W, _ = gd.load("flow")
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
@@ -202,20 +216,145 @@ def kappa_sweep() -> None:
     plans = {f"greedy hot-spot, {sum(greedy.values())} site-days": greedy,
              f"all {len(sites)} sites, 7 days": {k: 7 for k in range(len(sites))}}
     rows = []
-    for tau in TAU_SWEEP:
-        for kappa in KAPPA_SWEEP:
-            r = ga.summarise(run(W, sigma, plant_mask, plant, upstream, 2, "held", N_REP, seed=int(10 * kappa + 100 * tau),
+    settings = [(tau, kappa) for tau in TAU_SWEEP for kappa in KAPPA_SWEEP]
+    t0 = time.time()
+    for i, (tau, kappa) in enumerate(settings):
+            seed = KAPPA_SEED + 10 * i
+            r = ga.summarise(run(W, sigma, plant_mask, plant, upstream, 2, "held", N_REP, seed=seed,
                                  kappa=kappa, tau=tau))
             rows.append(dict(plan="adaptive, held, K=2", kappa=kappa, tau=tau, **r))
             print(rows[-1], flush=True)
             for name, counts in plans.items():
                 res = np.array(ga.fixed_accuracy(W, sigma, plant_mask, counts, N_REP, analysis="robust",
-                                                 seed=int(10 * kappa + 100 * tau), kappa=kappa, tau=tau))
+                                                 seed=seed, kappa=kappa, tau=tau))
                 rows.append(dict(plan=name, kappa=kappa, tau=tau, site_days_median=sum(counts.values()),
                                  correct=res[:, 1].mean(), best_guess=res[:, 0].mean(), correct_min_zone=res[:, 1].min()))
                 print(rows[-1], flush=True)
+            el = time.time() - t0
+            print(f"[{time.strftime('%H:%M:%S')}] setting {i + 1}/{len(settings)}, elapsed {el / 60:.1f} min, "
+                  f"about {el / (i + 1) * (len(settings) - i - 1) / 60:.0f} min left", flush=True)
     pd.DataFrame(rows).to_csv(gd.OUT / "localisation_kappa.csv", index=False, float_format="%.3f")
 
 
+MIS_TAU = (0.2, 0.3, 0.5, 0.8)
+MIS_KAPPA = (2.0, 3.0, 5.0, 10.0)
+MIS_BIAS = (0.0, 0.1, 0.2, 0.3)
+MIS_REP, MIS_CHUNK = 100, 25
+
+
+def mismatch_sweep(analysis: str = "robust", tag: str = "") -> None:
+    """Reliability when the truth departs from the analysis model. The analysis model (a key of
+    ga.ANALYSES) is fixed: by default "robust" (background TAU_A = 0.3, t errors at the fitted nu, kappa in KAPPAS, W and the site flows as modelled).
+    The simulated truth varies in its background between zones (MIS_TAU), its hot-spot factor
+    (MIS_KAPPA), and a bias at each upstream site that the analysis does not know (MIS_BIAS, the log sd of
+    one offset per site per campaign, standing for unmeasured flow). Plan: the held-composite adaptive
+    campaign with K = 2. MIS_REP campaigns per zone and setting.
+    Outputs: scenarios/greenway/localisation_mismatch.csv (one row per setting, with the Monte Carlo
+    standard error of the share correct) and localisation_mismatch_zones.csv (share correct per zone),
+    each with tag appended to the name. The same seeds are used for every analysis, so each truth is the same.
+    Run: python -u scenarios/greenway_adaptive_lag.py --mismatch
+    or, with the cautious analysis (background TAU_CAUTIOUS = 0.5):
+    python -u scenarios/greenway_adaptive_lag.py --mismatch-cautious"""
+    import time
+    from concurrent.futures import as_completed
+    sites, zones, W, _ = gd.load("flow")
+    ix = {s: k for k, s in enumerate(sites)}
+    sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
+    plant = ix["WT6011"]
+    upstream = [k for k in range(len(sites)) if k != plant]
+    plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
+    settings = [(t, k, b) for t in MIS_TAU for k in MIS_KAPPA for b in MIS_BIAS]
+    jobs, owner = [], []
+    for i, (tau, kappa, bias) in enumerate(settings):
+        for z in range(W.shape[1]):
+            for c in range(MIS_REP // MIS_CHUNK):
+                seed = 7_000_000 + i * 10_000 + z * 100 + c
+                jobs.append((W, sigma, plant_mask, plant, upstream, 2, "held", z, MIS_CHUNK, seed,
+                             dict(tau=tau, kappa=kappa, bias=bias, analysis=analysis)))
+                owner.append(i)
+    parts = [[] for _ in settings]
+    t0 = time.time()
+    print(f"analysis {analysis!r}: {len(settings)} settings, {len(jobs)} jobs of {MIS_CHUNK} campaigns", flush=True)
+    with ProcessPoolExecutor(max_workers=10) as ex:
+        futs = {ex.submit(_campaigns, j): n for n, j in enumerate(jobs)}
+        for done, fu in enumerate(as_completed(futs), 1):
+            parts[owner[futs[fu]]].extend(fu.result())
+            if done % 20 == 0 or done == len(jobs):
+                el = time.time() - t0
+                print(f"[{time.strftime('%H:%M:%S')}] job {done}/{len(jobs)}, elapsed {el / 60:.1f} min, "
+                      f"about {el / done * (len(jobs) - done) / 60:.0f} min left", flush=True)
+    rows, zrows = [], []
+    for (tau, kappa, bias), part in zip(settings, parts):
+        r = ga.summarise(part)
+        n = len(part)
+        r["correct_se"] = np.sqrt(r["correct"] * (1 - r["correct"]) / n)
+        n_loc = r["localised"] * n
+        p = r["correct_given_localised"]
+        r["correct_given_localised_se"] = np.sqrt(p * (1 - p) / n_loc) if n_loc else np.nan
+        rows.append(dict(tau=tau, kappa=kappa, bias=bias, n=n, **r))
+        a = np.array([(q[0], q[3]) for q in part])
+        for z in range(W.shape[1]):
+            zrows.append(dict(tau=tau, kappa=kappa, bias=bias, zone=zones[z], correct=a[a[:, 0] == z, 1].mean()))
+    pd.DataFrame(rows).to_csv(gd.OUT / f"localisation_mismatch{tag}.csv", index=False, float_format="%.4f")
+    pd.DataFrame(zrows).to_csv(gd.OUT / f"localisation_mismatch{tag}_zones.csv", index=False, float_format="%.4f")
+    print(pd.DataFrame(rows)[["tau", "kappa", "bias", "correct", "correct_given_localised", "inconclusive",
+                              "site_days_median"]].round(3).to_string(index=False), flush=True)
+
+
+EX_ZONE, EX_SEEDS = "Z09", 40
+
+
+def example_campaign() -> None:
+    """One campaign recorded day by day, for the worked example in the paper: the held-composite
+    campaign with K = 2, a HOT-fold hot spot in EX_ZONE, and the realistic truth (background TAU). Of the
+    first EX_SEEDS seeds, the one whose campaign names the right zone with the site-days closest to the
+    median of the main held K = 2 result (localisation_adaptive_lag.csv) is kept.
+    Outputs: scenarios/greenway/example_campaign_probs.csv (each morning's probability of each zone),
+    example_campaign_analyses.csv (each analysis: lab day, site, and the site's share from EX_ZONE), and
+    example_campaign.csv (the seed kept and how it was chosen).
+    Run: python -u scenarios/greenway_adaptive_lag.py --example"""
+    sites, zones, W, _ = gd.load("flow")
+    ix = {s: k for k, s in enumerate(sites)}
+    sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
+    plant = ix["WT6011"]
+    upstream = [k for k in range(len(sites)) if k != plant]
+    plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
+    model = ga.Model(W, sigma, plant_mask, "robust")
+    zone = list(zones).index(EX_ZONE)
+    main_res = pd.read_csv(gd.OUT / "localisation_adaptive_lag.csv")
+    target = main_res[(main_res.case == "realistic") & (main_res.K == 2) & (main_res["mode"] == "held")]
+    target = float(target.site_days_median.iloc[0])
+    runs = []
+    for seed in range(EX_SEEDS):
+        rng = np.random.default_rng(seed)
+        lf = ga.truth(rng, W.shape[1], hot=zone, kappa=ga.HOT, tau=TAU)
+        rec = {}
+        oc, named, sd, days = simulate(model, lf, rng, plant, upstream, 2, "held", record=rec)
+        runs.append((seed, oc == "localised" and named == zone, sd, days, rec))
+        print(f"seed {seed + 1}/{EX_SEEDS}: {oc}, named {zones[named]}, {sd} site-days", flush=True)
+    seed, _, sd, days, rec = min((r for r in runs if r[1]), key=lambda r: (abs(r[2] - target), r[0]))
+    probs = pd.DataFrame(np.array(rec["probs"]), columns=list(zones))
+    probs.insert(0, "morning", np.arange(1, len(probs) + 1))
+    probs.to_csv(gd.OUT / "example_campaign_probs.csv", index=False, float_format="%.5f")
+    an = pd.DataFrame([(a, sites[c], W[c, zone]) for a, c, _ in rec["started"]],
+                      columns=["lab_day", "site", f"share_from_{EX_ZONE}"])
+    an.to_csv(gd.OUT / "example_campaign_analyses.csv", index=False, float_format="%.4f")
+    named_ok = sum(r[1] for r in runs)
+    pd.Series(dict(zone=EX_ZONE, seed=seed, seeds=EX_SEEDS, seeds_named_right=named_ok, site_days=sd,
+                   target_site_days=target)).to_csv(gd.OUT / "example_campaign.csv", header=["value"],
+                                                    index_label="item")
+    print(f"kept seed {seed}: {sd} site-days (target {target:g}), named on morning {len(probs)}; "
+          f"{named_ok} of {EX_SEEDS} seeds named {EX_ZONE}", flush=True)
+
+
 if __name__ == "__main__":
-    kappa_sweep() if "--kappa" in sys.argv else main()
+    if "--example" in sys.argv:
+        example_campaign()
+    elif "--mismatch-cautious" in sys.argv:
+        mismatch_sweep("robust, cautious background", "_cautious")
+    elif "--mismatch" in sys.argv:
+        mismatch_sweep()
+    elif "--kappa" in sys.argv:
+        kappa_sweep()
+    else:
+        main()

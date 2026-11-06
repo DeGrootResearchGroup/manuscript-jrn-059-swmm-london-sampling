@@ -1,0 +1,99 @@
+% Graphical abstract for the paper.
+%
+% Elsevier constraints honoured here (as in JRN-057):
+%   * canvas ~166 x 66 mm (2.5:1); >= 1328 x 531 px at 300 dpi
+%   * fonts restricted to Times (math), Helvetica/Arial (text)
+%   * no title, no synopsis block, no "Graphical Abstract" label
+%   * one left-to-right forward path (plant -> upstream plan -> named zone) and one
+%     return path (the adaptive loop: results choose the next held composites)
+%   * the map colour is the sequential blue of fig_map_separability.pdf; orange marks
+%     sampled sites and the hot zone, as in the paper's figures
+%
+% Every number is a macro. The paper's results come from ../generated_values.tex
+% (make_paper_values.py); the counts behind the pictures come from ga_values.tex,
+% written by make_ga_graphics.py together with the three graphics it places.
+%
+% Build:  ../../.venv/bin/python make_ga_graphics.py   (from paper/graphical_abstract)
+%         latexmk -pdf graphical_abstract.tex
+%
+\documentclass[border=1pt]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                       % Times, for math
+\usepackage{helvet}                         % Helvetica (Arial), for text
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\input{../generated_values}
+\input{ga_values}
+% As in main.tex, results that rest on placeholder parameters print in red until
+% the parameters are settled. Make this {#1} once they are final.
+\newcommand{\provisional}[1]{\textcolor{red!70!black}{#1}}
+
+\begin{document}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    fwd/.style={->, >={Latex[length=1.9mm]}, draw=black!55, semithick},
+    lbl/.style={font=\footnotesize, text=black!72, align=center},
+    ttl/.style={font=\footnotesize\bfseries, text=black, align=center},
+  ]
+  \useasboundingbox (0,0) rectangle (16.6,6.60);
+
+  % ---------------------------------------------------------------------------
+  % The two maps: a week at the plant, and the upstream plan
+  % ---------------------------------------------------------------------------
+  \def\mh{4.30}
+  \node[anchor=south west, inner sep=0] (mapA) at (0.30,1.70)
+       {\includegraphics[height=\mh cm]{ga_map_plant}};
+  \node[anchor=south west, inner sep=0] (mapB) at (5.55,1.70)
+       {\includegraphics[height=\mh cm]{ga_map_plan}};
+
+  \node[ttl, anchor=south] at ($(mapA.north)+(0,0.08)$) {The plant, \GaPlantDays\ days};
+  \node[ttl, anchor=south] at ($(mapB.north)+(0,0.08)$) {Upstream sites, \DesignFullSiteDays\ site-days};
+
+  \node[lbl, anchor=north] at ($(mapA.south)+(0,-0.05)$)
+       {\textcolor{gaLow}{\rule{2.2mm}{2.2mm}}\ no neighbourhood\\[-1pt] told apart};
+  \node[lbl, anchor=north] at ($(mapB.south)+(0,-0.05)$)
+       {\textcolor{gaHigh}{\rule{2.2mm}{2.2mm}}\ every neighbourhood\\[-1pt] told apart};
+
+  \draw[fwd] ($(mapA.east)+(0.15,0)$) -- ($(mapB.west)+(-0.15,0)$)
+       node[midway, above, lbl] {sample\\[-1pt] upstream};
+
+  % ---------------------------------------------------------------------------
+  % The adaptive campaign: each zone's probability of being hot, day by day
+  % ---------------------------------------------------------------------------
+  \draw[fwd] ($(mapB.east)+(0.15,0)$) -- (10.50,0 |- mapB.east);
+
+  \node[anchor=south west, inner sep=0] (tr) at (10.60,2.55)
+       {\includegraphics[width=5.20cm, height=3.10cm]{ga_trace}};
+  % The trace's y range runs from -0.01 to 1.02; this places a fraction p of it.
+  \def\ty#1{($(tr.south)!{(#1+0.01)/1.03}!(tr.north)$)}
+  \path let \p1 = \ty{0.95} in
+    node[font=\scriptsize, text=black!80, anchor=south east] at (tr.east |- 0,\y1) {95\,\%};
+  \path let \p1 = \ty{0.70} in
+    node[font=\footnotesize\bfseries, text=gaOrange, anchor=east]
+      at ($(tr.west |- 0,\y1)!0.41!(tr.east |- 0,\y1)$) {hot zone};
+  \path let \p1 = \ty{0.09} in
+    node[font=\scriptsize, text=gaGrey, anchor=south east] at (tr.east |- 0,\y1) {the other zones};
+  \node[lbl, anchor=north] at ($(tr.south)+(0,-0.05)$)
+       {probability each zone is hot, over \GaTraceLastDay\ days};
+  \node[ttl, anchor=south] at ($(tr.north |- mapA.north)+(0,0.08)$) {Name the hot neighbourhood};
+
+  % ---------------------------------------------------------------------------
+  % THE RETURN PATH -- the adaptive loop, the heaviest ink on the canvas
+  % ---------------------------------------------------------------------------
+  \draw[line width=1.2pt, draw=black, >={Latex[length=2.8mm, width=2.3mm]}, ->,
+        rounded corners=3pt]
+    (13.20,1.98) -- (13.20,1.58) -- (9.80,1.58) -- (9.80,3.62);
+  \node[font=\footnotesize, text=black, anchor=north, align=center] at (11.50,1.50)
+       {results in \LagTurnaround\ days choose\\[-1pt] which held composites to analyse};
+
+  \node[font=\small\bfseries, text=black] at (8.30,0.25)
+       {\provisional{\HotSpotFactor-fold} hot spot\ \ $\cdot$\ \
+        named with 95\,\% confidence in \provisional{\HeldKTwoCorrect\,\%} of campaigns\ \ $\cdot$\ \
+        \provisional{\HeldKTwoGivenLoc\,\%} of names right};
+\end{tikzpicture}
+\end{document}

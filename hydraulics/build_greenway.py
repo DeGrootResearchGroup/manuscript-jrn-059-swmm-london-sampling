@@ -26,15 +26,19 @@ Method (parameters in config/params.yaml):
   own pipes.
 - Residential sanitary flow: 230 L/cap/d with the household diurnal pattern of params.yaml,
   written to [DWF]/[PATTERNS].
-- Non-residential flow: every gravity pipe goes to the City zoning polygon containing its midpoint.
+- Non-residential flow (swmmbuilder's `allocate_land_use` and `pattern_inflows`): every gravity pipe goes to
+  the City zoning polygon containing its midpoint.
   Each commercial, institutional, or industrial polygon gets its area within the network footprint
   times the City's design allowance for its land use (relative weights only), shared over its
-  pipes by length and lumped at their upstream nodes; the total is scaled to
+  pipes by length and lumped at their upstream nodes. A polygon with no pipe midpoint in it, most
+  likely a site on private sewers that the data do not show, sends its flow to its nearest gravity
+  pipe. The total is scaled to
   `loading.nonresidential.total_L_s`. Each land use has an hourly pattern, written as a repeating
   [TIMESERIES] (one per land use, or one per node where land uses mix) and applied as the
   time-series part of the node's [INFLOWS] row. No biomarker.
-- Infiltration: `loading.infiltration_L_s`, steady, shared over the gravity pipes by length and
-  lumped at their upstream nodes, written as the baseline of the node's [INFLOWS] row (a node can
+- Infiltration (swmmbuilder's `distribute_flow`): `loading.infiltration_L_s`, steady, shared over the
+  gravity pipes by length and lumped at their upstream nodes, written as the baseline of the node's
+  [INFLOWS] row (a node can
   carry only one hourly [DWF] pattern, so neither can share the sanitary row). The two totals are
   set by hydraulics/calibrate_loading.py.
 
@@ -51,7 +55,6 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import shapely
 import yaml
 
 from swmmbuilder import (
@@ -59,18 +62,24 @@ from swmmbuilder import (
     Network,
     PopulationAllocation,
     PumpStation,
+    allocate_land_use,
     allocate_population,
+    distribute_flow,
     dwf_from_population,
+    pattern_inflows,
     strip_leading_zeros,
 )
+from swmmbuilder.maps import footprint_distance, network_footprint
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 OUT = ROOT / "hydraulics" / "greenway"
 PARAMS = yaml.safe_load(open(ROOT / "config" / "params.yaml"))
 OUTLET = PARAMS["hydraulics"]["outlet"]
-# PR 36 sets this in london_on.toml; swmmbuilder at PR 41 doesn't have it yet.
-SCHEMA = dataclasses.replace(LONDON_ON, crs="EPSG:2958")
+# London's schema (NAD83(CSRS) / MTM zone 10, EPSG:2958), with pipe and drop-structure inverts outside the
+# plausible elevation range treated as missing: data errors such as 25089.0 for 250.89, or drop heights in the
+# invert column.
+SCHEMA = dataclasses.replace(LONDON_ON, invert_range=LONDON_ON.rim_range)
 MAX_PLAUSIBLE_PDC = 100
 
 # Provisional loop fixes, pending confirmation from the City, by OBJECTID.
@@ -96,7 +105,11 @@ SWAPPED_IDS = {
 NOT_PUMPED = {"WO6001": "gravity pass-through (see DROPPED_PIPES)", OUTLET: "outlet"}
 # Lift stations missing from the City's station layer: a force main
 # leaves the node and climbs, so the flow must be pumped.
-EXTRA_STATIONS = {"SH93": "force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer"}
+EXTRA_STATIONS = {
+    "SH93": "force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer",
+    "OS6007": "force main 126757 climbs 2.6 m (234.2 -> 236.8 m) from OS6007 to OS950; no station in the "
+              "layer, taken as a lift station (data issue D27)",
+}
 
 
 def load_network(log) -> Network:
@@ -112,16 +125,7 @@ def load_network(log) -> Network:
     pipes.loc[swapped, ["UpstreamID", "DownstreamID"]] = pipes.loc[swapped, ["DownstreamID", "UpstreamID"]].to_numpy()
     for oid, why in SWAPPED_IDS.items():
         log(f"pipe {oid}: node IDs swapped ({why})")
-    # Pipe and drop-structure inverts outside the schema's plausible elevation range are data
-    # errors (e.g. 25089.0 for 250.89, or drop heights in the invert column): treat as missing.
-    lo, hi = SCHEMA.rim_range
-    for col in ("UpstreamInvert", "DownstreamInvert", "DropStructureInvert"):
-        x = pd.to_numeric(pipes[col], errors="coerce")
-        bad = x.notna() & (x != 0) & ((x < lo) | (x > hi))
-        for oid, val in zip(pipes.loc[bad, "OBJECTID"], x[bad]):
-            log(f"pipe {oid}: {col} {val} outside {lo:g}-{hi:g} m, treated as missing")
-        pipes.loc[bad, col] = np.nan
-    return Network(
+    net = Network(
         pipes[~dropped],
         schema=SCHEMA,
         maintenance_holes=DATA / "Sewer_Manholes_SAN.geojson",
@@ -134,6 +138,10 @@ def load_network(log) -> Network:
         max_invert_difference=1.0,
         split_tolerance=PARAMS["network"]["split_tolerance_m"],
     )
+    lo, hi = SCHEMA.invert_range
+    for row in net.invert_report.itertuples():
+        log(f"pipe {row.pipe_id}: {row.source_column} {row.value} outside {lo:g}-{hi:g} m, treated as missing")
+    return net
 
 
 def blocks() -> gpd.GeoDataFrame:
@@ -171,95 +179,7 @@ def pipe_population(net: Network) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(pipes[cols], geometry=mid.reindex(pipes.index).to_numpy(), crs=mid.crs)
 
 
-def footprint(pipes: gpd.GeoDataFrame):
-    """Network footprint of ``pipes``: within d of a pipe, gaps narrower than ~d filled in, with d
-    twice the median pipe length capped at 5 % of the extent (the rule of swmmbuilder PR 36).
-    Returns the footprint polygon and d."""
-    xmin, ymin, xmax, ymax = pipes.total_bounds
-    d = min(2.0 * float(np.median(pipes.geometry.length)), 0.05 * max(xmax - xmin, ymax - ymin))
-    geom = shapely.union_all(shapely.buffer(pipes.geometry.to_numpy(), d + d / 3)).buffer(-d / 3)
-    return geom, d
-
-
-def footprint_area_ha(pipes: gpd.GeoDataFrame) -> tuple[float, float]:
-    """Area (ha) of the network footprint of ``pipes``, and d (see ``footprint``)."""
-    geom, d = footprint(pipes)
-    return geom.area / 1e4, d
-
-
 NONRES_USES = ("COMMERCIAL", "INSTITUTIONAL", "INDUSTRIAL")
-
-
-def nonresidential_loading(grav: pd.DataFrame, pipes: gpd.GeoDataFrame, fp, total_L_s: float) -> pd.DataFrame:
-    """Non-residential flow (L/s) at each upstream node, by land use (see module docstring).
-
-    ``grav``: gravity pipes of the catchment (columns up, pipe, length); ``pipes``: their geometry,
-    indexed by pipe id; ``fp``: the network footprint polygon. Returns a nodes x land-use frame
-    whose values sum to ``total_L_s``, and the per-polygon table for the log."""
-    cfg = PARAMS["loading"]["nonresidential"]
-    zones = gpd.read_file(ROOT / cfg["zoning"]).to_crs(pipes.crs).reset_index(drop=True)
-    mid = gpd.GeoDataFrame({"pipe": grav["pipe"].to_numpy(), "up": grav["up"].to_numpy(),
-                            "length": grav["length"].to_numpy()},
-                           geometry=pipes.loc[grav["pipe"]].geometry.interpolate(0.5, normalized=True).to_numpy(),
-                           crs=pipes.crs)
-    j = gpd.sjoin(mid, zones[["GeneralizedLandUse", "geometry"]], how="inner", predicate="within")
-    j = j[~j.index.duplicated()]  # a midpoint on a shared edge goes to the first polygon
-    j = j[j["GeneralizedLandUse"].isin(NONRES_USES)]
-    polys = zones.loc[j["index_right"].unique()].copy()
-    polys["area_ha"] = polys.geometry.intersection(fp).area / 1e4
-    polys["weight_L_d"] = polys["area_ha"] * polys["GeneralizedLandUse"].map(cfg["weights_L_ha_day"])
-    j["q"] = (j["length"] / j.groupby("index_right")["length"].transform("sum")
-              * j["index_right"].map(polys["weight_L_d"]))
-    j["q"] *= total_L_s / j["q"].sum()
-    by_node = j.pivot_table(index="up", columns="GeneralizedLandUse", values="q", aggfunc="sum", fill_value=0.0)
-    return by_node.reindex(columns=list(NONRES_USES), fill_value=0.0), polys
-
-
-def _hourly_timeseries(name: str, pattern, n_days: int) -> str:
-    """A [TIMESERIES] block (hours from the start) that holds each hourly multiplier for the whole
-    hour, repeated for ``n_days``: SWMM interpolates time series linearly, so each hour has a point
-    at its start and one a minute before its end. A closing point at the end of the run keeps the
-    last report time inside the series (SWMM takes zero beyond its end)."""
-    rows = []
-    for day in range(n_days):
-        for h, v in enumerate(pattern):
-            t0 = 24 * day + h
-            rows.append(f"{name:<16} {t0:.4f}     {v:.4f}\n")
-            rows.append(f"{name:<16} {t0 + 59 / 60:.4f}     {v:.4f}\n")
-    rows.append(f"{name:<16} {24 * n_days:.4f}     {pattern[0]:.4f}\n")
-    return "".join(rows)
-
-
-OUTFALL_SUFFIX = "_OUT"
-DUMMY_LENGTH = 30.0  # m; a 1 m conduit set the DYNWAVE time step 97 % of the time
-
-
-def _insert_rows(text: str, section: str, rows: str) -> str:
-    """Insert ``rows`` after the comment header of ``[section]``."""
-    i = text.index(f"[{section}]\n")
-    j = i + len(section) + 3
-    while text[j:].startswith(";;"):
-        j = text.index("\n", j) + 1
-    return text[:j] + rows + text[j:]
-
-
-def _single_inlet_outfall(text: str, outlet: str) -> str:
-    """Make ``outlet`` a junction and add a free outfall just below it, joined by a short, wide
-    dummy conduit: under DYNWAVE an outfall may have only one inlet link (SWMM ERROR 141), and the
-    Greenway inlet node has three. Transport ignores the dummy conduit (the sampler is ``outlet``)."""
-    out = outlet + OUTFALL_SUFFIX
-    i = text.index("[OUTFALLS]")
-    end = text.index("\n[", i)
-    row = next(r for r in text[i:end].splitlines() if r.split() and r.split()[0] == outlet)
-    invert = float(row.split()[1])
-    text = text[:i] + text[i:end].replace(row + "\n", f"{out:<16} {invert - 0.01 * DUMMY_LENGTH:<10.3f} FREE                         NO\n") + text[end:]
-    text = _insert_rows(text, "JUNCTIONS", f"{outlet:<16} {invert:<10.3f} 0.0        0.0        0.0        0.0\n")
-    link = f"{outlet}_DUMMY"
-    text = _insert_rows(text, "CONDUITS", f"{link:<16} {outlet:<16} {out:<16} {DUMMY_LENGTH:<10} 0.01       0.0        0.0        0.0        0.0\n")
-    text = _insert_rows(text, "XSECTIONS", f"{link:<16} CIRCULAR     3.0              0.0        0.0        0.0        1.0\n")
-    c = text.index("[COORDINATES]")
-    xy = next(r for r in text[c:].splitlines() if r.split() and r.split()[0] == outlet).split()[1:3]
-    return _insert_rows(text, "COORDINATES", f"{out:<16} {float(xy[0]) + 1.0} {xy[1]}\n")
 
 
 def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_L_s: float | None = None) -> None:
@@ -318,18 +238,27 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         f"{len(alloc.fallback)} given the one-connection fallback")
 
     # Infiltration by gravity-pipe length; the City design allowance over the footprint for comparison.
-    grav = edges[~edges["force_main"]]
-    fp, d = footprint(P.loc[grav["pipe"]])
+    # Network footprint of the gravity pipes (swmmbuilder): within d of a pipe, gaps narrower than ~d
+    # filled in, d twice the median pipe length capped at 5 % of the extent.
+    d = footprint_distance(sub, pipes="gravity")
+    fp = network_footprint(sub, d, pipes="gravity")
     area_ha = fp.area / 1e4
-    infiltration = (grav.groupby("up")["length"].sum() / grav["length"].sum()) * q_inf
+    infiltration = pd.Series(distribute_flow(sub, total=q_inf), dtype=float)
     log(f"footprint {area_ha:,.0f} ha (d = {d:.0f} m); infiltration {q_inf:,.1f} L/s "
         f"({q_inf * 0.0864:,.1f} x 10^3 m3/d), {q_inf / area_ha:.4f} L/s/ha; City design allowance "
         f"{PARAMS['loading']['infiltration_L_s_ha'] * area_ha:,.1f} L/s")
 
     # Non-residential flow by zoning polygon, by gravity-pipe length within each polygon.
-    nonres, polys = nonresidential_loading(grav, gpd.GeoDataFrame(P.loc[grav["pipe"].unique()], crs=P.crs), fp, q_nonres)
+    cfg = PARAMS["loading"]["nonresidential"]
+    zones = gpd.read_file(ROOT / cfg["zoning"]).reset_index(drop=True)
+    land = allocate_land_use(sub, zones, land_use="GeneralizedLandUse", rates=cfg["weights_L_ha_day"],
+                             total=q_nonres, area_within=fp, to_nearest=True)
+    nonres = land.nodes.reindex(columns=list(NONRES_USES), fill_value=0.0)
+    polys = land.polygons[land.polygons["pipes"] > 0]
+    log(f"non-residential zones with no pipe of their own given their nearest pipe: {len(land.nearest)} "
+        f"(median {land.nearest.median():.0f} m, max {land.nearest.max():.0f} m away)")
     for use in NONRES_USES:
-        sel = polys["GeneralizedLandUse"] == use
+        sel = polys["land_use"] == use
         log(f"non-residential {use.lower()}: {sel.sum()} zoning polygons, {polys.loc[sel, 'area_ha'].sum():,.0f} ha "
             f"in the footprint, {nonres[use].sum():,.1f} L/s at {(nonres[use] > 0).sum()} nodes")
     log(f"non-residential total {nonres.to_numpy().sum():,.1f} L/s ({nonres.to_numpy().sum() * 0.0864:,.1f} x 10^3 m3/d)")
@@ -338,42 +267,22 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
     dwf = dwf_from_population(population[population > 0].to_dict(), per_capita=per_capita, unit="L/d")
     log(f"sanitary {sum(dwf.values()):,.1f} L/s ({sum(dwf.values()) * 0.0864:,.1f} x 10^3 m3/d) at {per_capita} L/cap/d")
 
-    stations = {}
-    for n in G:
-        if net.nodes.loc[n, "node_type"] != "pump_station" or n in NOT_PUMPED:
-            continue
-        if not any(P.loc[k, "structure_type"] == "force_main" for _, _, k in G.out_edges(n, keys=True)):
+    # Stations with a force main get an ideal pump; swmmbuilder finds them, and the force mains that
+    # climb from a node missing from the station layer.
+    found = sub.find_pump_stations()
+    for n in found.no_force_main:
+        if n not in NOT_PUMPED:
             log(f"pump station {n} ({net.nodes.loc[n, 'name']}) has no force main: junction")
-            continue
-        stations[n] = PumpStation(pump=dict(curve="*"))
+    stations = {n: PumpStation(pump=dict(curve="*")) for n in found.stations if n not in NOT_PUMPED}
+    for row in found.unlisted.itertuples():
+        handled = "ideal pump added (EXTRA_STATIONS)" if row.node in EXTRA_STATIONS else "NOT HANDLED"
+        log(f"force main {', '.join(map(str, row.pipes))} climbs {row.rise:.1f} m from {row.node}, "
+            f"not in the station layer: {handled}")
     for n, why in EXTRA_STATIONS.items():
         stations[n] = PumpStation(pump=dict(curve="*"))
         log(f"ideal pump at {n}: {why}")
     log(f"ideal pumps at {len(stations)} stations: "
         + ", ".join(f"{n} ({net.nodes.loc[n, 'name']})" for n in sorted(stations)))
-
-    # A station's wet well can't sit above the pipes arriving at it. Where an arriving pipe has no
-    # downstream invert, the writer uses the station's invert, which then comes from the force
-    # main alone (Medway: 3.66 m above the trunk). Extrapolate such pipes at the headwater slope.
-    slope = PARAMS["network"]["gap_fills"]["headwater_slope"]
-    height_correction = {}
-    for n in stations:
-        ends = [P.loc[k, "ds_invert"] if pd.notna(P.loc[k, "ds_invert"]) else P.loc[k, "us_invert"] - slope * P.loc[k, "length"]
-                for _, _, k in G.in_edges(n, keys=True)]
-        ends = [e for e in ends if pd.notna(e)]
-        own = [P.loc[k, "us_invert"] for _, _, k in G.out_edges(n, keys=True)] + [net.nodes.loc[n, "invert"]]
-        current = np.nanmin([x for x in own if pd.notna(x)]) if any(pd.notna(x) for x in own) else np.nan
-        if ends and (np.isnan(current) or min(ends) < current):
-            height_correction[n] = float(min(ends))
-            log(f"station {n}: invert {current:.3f} -> {min(ends):.3f} (lowest arriving pipe)")
-
-    # Junctions with no usable rim (none recorded, or rim <= invert) would get SWMM's default
-    # depth, the crown of their highest pipe, and overflow as soon as a neighbouring trunk runs
-    # above it. Give them the median recorded maintenance hole depth instead.
-    nodes = net.nodes.loc[list(G)]
-    depth = nodes["rim_elevation"] - nodes["invert"]
-    default_depth = float(depth[depth > 0].median())
-    log(f"junctions with no usable rim: {int((~(depth > 0)).sum())}, given the median recorded depth {default_depth:.2f} m")
 
     fills = dict(
         shape_codes={"": "CIRCULAR", "S": "CIRCULAR"},
@@ -382,26 +291,6 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         headwater_slope=PARAMS["network"]["gap_fills"]["headwater_slope"],
         force_main_discharge=SCHEMA.design["force_main_discharge"],
     )
-    path = out / "greenway.inp"
-    model = sub.to_inp(
-        path,
-        outfalls={OUTLET: "FREE"},
-        template_path=ROOT / "config" / "greenway_template.inp",
-        pump_stations=stations,
-        force_main_roughness=SCHEMA.design["force_main_roughness"],
-        manning_n=PARAMS["network"]["manning_n"],
-        height_correction=height_correction,
-        max_depth=default_depth,
-        dwf=dwf,
-        patterns={"diurnal": PARAMS["loading"]["diurnal_pattern"]},
-        dwf_patterns="diurnal",
-        **fills,
-    )
-    model.data_gaps.to_csv(out / "data_gaps.csv", index=False)
-    filled = model.data_gaps["filled_from"].notna().sum()
-    log(f"data gaps: {len(model.data_gaps)} ({filled} filled); see data_gaps.csv")
-
-    text = path.read_text()
     # [INFLOWS]: infiltration as the constant baseline, non-residential flow as a time series of unit-mean
     # hourly multipliers scaled by the node's mean flow. One series per land use; a node where land uses
     # mix gets its own flow-weighted series.
@@ -410,30 +299,46 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
     for u, x in patterns.items():
         if len(x) != 24 or abs(x.mean() - 1.0) > 1e-3:
             raise ValueError(f"non-residential pattern {u}: 24 values with unit mean required")
-    series = {f"NR_{u}": patterns[u] for u in NONRES_USES}
-    rows, mixed = [], 0
-    for n in sorted(set(infiltration.index[infiltration > 0]) | set(nonres.index[nonres.sum(axis=1) > 0])):
-        base = float(infiltration.get(n, 0.0))
-        q = nonres.loc[n] if n in nonres.index else pd.Series(0.0, index=list(NONRES_USES))
-        total = float(q.sum())
-        if total > 0:
-            uses = q[q > 0]
-            if len(uses) == 1:
-                ts = f"NR_{uses.index[0]}"
-            else:
-                ts = f"NR_{n}"
-                series[ts] = sum(uses[u] * patterns[u] for u in uses.index) / total
-                mixed += 1
-            rows.append(f'{n:<16} FLOW             {ts:<16} FLOW     1.0      {total:.6f} {base:.6f}\n')
-        else:
-            rows.append(f'{n:<16} FLOW             ""               FLOW     1.0      1.0      {base:.6f}\n')
-    text = _insert_rows(text, "INFLOWS", "".join(rows))
-    text = _insert_rows(text, "TIMESERIES", "".join(_hourly_timeseries(k, v, n_days) for k, v in series.items()))
-    log(f"[INFLOWS] rows {len(rows)}; non-residential time series {len(series)} ({mixed} nodes with mixed land use)")
-    text = _single_inlet_outfall(text, OUTLET)
-    path.write_text(text)
-    log(f"{OUTLET} written as a junction draining to the free outfall {OUTLET}{OUTFALL_SUFFIX} "
-        f"through a {DUMMY_LENGTH} m dummy conduit (DYNWAVE allows one inlet link per outfall)")
+    inflows, series = pattern_inflows(nonres, patterns, n_days, prefix="NR_",
+                                      baseline=infiltration[infiltration > 0].to_dict())
+    mixed = len(series) - len(NONRES_USES)
+    log(f"[INFLOWS] rows {len(inflows)}; non-residential time series {len(series)} ({mixed} nodes with mixed land use)")
+
+    path = out / "greenway.inp"
+    model = sub.to_inp(
+        path,
+        outfalls={OUTLET: "FREE"},
+        template_path=ROOT / "config" / "greenway_template.inp",
+        pump_stations=stations,
+        force_main_roughness=SCHEMA.design["force_main_roughness"],
+        manning_n=PARAMS["network"]["manning_n"],
+        station_invert="lowest_inlet",
+        max_depth="median",
+        dwf=dwf,
+        patterns={"diurnal": PARAMS["loading"]["diurnal_pattern"]},
+        dwf_patterns="diurnal",
+        inflows=inflows,
+        timeseries=series,
+        outfall_link=True,
+        **fills,
+    )
+    model.data_gaps.to_csv(out / "data_gaps.csv", index=False)
+    # Junctions with no usable rim (none recorded, or rim <= invert) would get SWMM's default
+    # depth, the crown of their highest pipe, and overflow as soon as a neighbouring trunk runs
+    # above it. They take the median depth (rim - invert) of the junctions that have one.
+    # A station's wet well can't sit above the pipes arriving at it. Where an arriving pipe has no
+    # downstream invert, the station's invert would come from the force main alone (Medway: 3.66 m
+    # above the trunk); swmmbuilder's station_invert rule extrapolates such pipes at the headwater slope.
+    derived = model.derived_report()
+    for row in derived[derived["element"] == "station"].itertuples():
+        log(f"station {row.id}: invert -> {row.value:.3f} (lowest arriving pipe; {row.basis})")
+    no_rim = derived.query("element == 'junction' and attribute == 'max_depth'")
+    log(f"junctions with no usable rim: {len(no_rim)}, given the median recorded depth {no_rim['value'].iloc[0]:.2f} m")
+    filled = model.data_gaps["filled_from"].notna().sum()
+    log(f"data gaps: {len(model.data_gaps)} ({filled} filled); see data_gaps.csv")
+
+    log(f"{OUTLET} written as a junction draining to the free outfall {OUTLET}_OUT through the dummy conduit "
+        f"{OUTLET}_DUMMY (swmmbuilder's outfall_link; DYNWAVE allows one link per outfall)")
 
     loading = pd.DataFrame({"population": population, "sanitary_L_s": pd.Series(dwf),
                             "infiltration_L_s": infiltration,

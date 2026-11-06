@@ -33,6 +33,7 @@ localisation_sigma_sweep.csv, localisation_incidence.csv.
 Run: python scenarios/greenway_localisation.py
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -221,8 +222,9 @@ def main() -> None:
     # graph, flow splits shared by SWMM maximum link flow (scenarios/review/zoning_build.py), in the
     # site order of the transport W.
     zw = np.load(ROOT / "scenarios" / "review" / "zoning_W.npz", allow_pickle=True)
-    order = [list(zw["sites|current15"]).index(s) for s in sites]
-    P = zw["cur13|current15|split"][order]
+    key = next(k for k in zw.files if re.fullmatch(r"cur\d+\|current\d+\|split", k))  # names carry the counts
+    order = [list(zw[f"sites|{key.split('|')[1]}"]).index(s) for s in sites]
+    P = zw[key][order]
     steps = greedy_hotspot(P, sigma, {plant: 1})
     inc = dict(max_abs_W_minus_population=float(np.abs(W - P).max()),
                greedy_all_pairs_site_days_population=steps[-1][0],

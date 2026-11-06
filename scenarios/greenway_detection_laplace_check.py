@@ -17,6 +17,7 @@ Run: python scenarios/greenway_detection_laplace_check.py
 """
 
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -106,6 +107,7 @@ def main() -> None:
     counts = {k: 7 for k in range(len(sites))}
     rng = np.random.default_rng(2026)
     rows = []
+    n_steps, step, t0 = len(LEVELS) * W.shape[1], 0, time.time()
     for cp in LEVELS:
         for zone in range(W.shape[1]):
             for r in range(N_PER_ZONE):
@@ -133,7 +135,10 @@ def main() -> None:
                     share, n1 = cancellation_share(model, theta[h_true], h_true, idx, kind) if not flag else (np.nan, 0)
                     res["dnq_cancel_share"] = share
                     rows.append(res)
-            print(cp, zone, flush=True)
+            step += 1
+            el = time.time() - t0
+            print(f"[{time.strftime('%H:%M:%S')}] {step}/{n_steps} done (C_p={cp:g}, zone {zone}), elapsed "
+                  f"{el / 60:.1f} min, about {el / step * (n_steps - step) / 60:.0f} min left", flush=True)
     d = pd.DataFrame(rows)
     d.to_csv(gd.OUT / "detection_laplace_check.csv", index=False, float_format="%.4f")
     g = d.groupby(["plant_conc", "rule"])

@@ -35,9 +35,10 @@ loading:
   # hydraulics/calibrate_loading.py so that the model's routed outlet minimum/mean equals the plant's dry-day median and
   # its mean equals the plant's dry-weather flow (calibration block). The routed residential and non-residential flow
   # still arriving at the minimum is the allowance for night-time wastewater.
-  infiltration_L_s: 635.0            # DATA, calibrated 2026-11-04 (hydraulics/calibrate_loading.py, 4 iterations, last
-                                     #   changes 1 L/s): 47 % of dry-weather flow, 0.077 L/s/ha over the footprint; the
-                                     #   routed wastewater still arriving at the outlet minimum is 0.16 of its mean
+  infiltration_L_s: 635.0            # DATA, calibrated 2026-11-04 (hydraulics/calibrate_loading.py, 4 runs): the runs
+                                     #   moved G over 618-638 L/s around this starting value, about the +-2 L/s run-to-run
+                                     #   noise, without meeting the 2 L/s test, so the starting value is kept (47 % of
+                                     #   dry-weather flow, 0.077 L/s/ha over the footprint; a = 0.18 in the run analysed)
   # Non-residential flow in the City's commercial, institutional, and industrial zones (data/Zoning_Areas.geojson,
   # GeneralizedLandUse; zone areas clipped to the network footprint), shared over each zone's pipes by length and lumped
   # at their upstream nodes. It carries no biomarker. The City's design allowances (Design Specifications & Requirements
@@ -148,7 +149,8 @@ sensitivity:                         # LIT ranges for one-at-a-time sensitivity 
   apparent_loss_k_per_day: [5.0, 13.0]  # apparent field loss beyond decay [pitton2026][wiesnerfriedman2023]; sensitivity case only
   sigma_ln_composite: [0.3, 0.8]     # sweep, part of the main results
   sigma_ln_grab: [0.6, 2.0]          # [grijalva2022][farkas2023][bivins2021][george2022]
-  s_rna_gc_per_infected_day: [2.0e7, 2.0e10]  # [arts2023][hoffmann2023][prasek2022]
+  s_rna_gc_per_infected_day: [2.0e8, 2.0e10]  # clinical [hoffmann2023][arts2023], WBE back-calculated [prasek2022];
+                                     #   the two rates of the prevalence illustration (greenway_detection.py)
   s_pmmov_gc_per_person_day: [1.0e9, 1.0e10]  # [chen2025][goitom2024][arts2023]
 
 scenarios:

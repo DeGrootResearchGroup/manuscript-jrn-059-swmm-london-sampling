@@ -55,6 +55,7 @@ HOT = gd.HOT
 KAPPAS = (2.0, 3.0, 5.0, 10.0)
 P_NULL = 0.5
 TAU_A = 0.3
+TAU_CAUTIOUS = 0.5  # a cautious analysis that allows for a larger background
 NU_PLANT, NU_UP = 5.0, 3.0
 STOP, MAX_DAYS = 0.95, 40
 IRLS_STEPS = 20
@@ -71,6 +72,8 @@ ANALYSES = {
     # The analysis the robustness checks call for (base case): t errors, background, and kappa unknown.
     "robust": dict(t=True, tau=TAU_A, kappas=KAPPAS, p_null=0.0),
     # With an explicit hypothesis of no localized hot spot.
+    # The same with a larger background allowed for (TAU_CAUTIOUS).
+    "robust, cautious background": dict(t=True, tau=TAU_CAUTIOUS, kappas=KAPPAS, p_null=0.0),
     "robust + null 0.5": dict(t=True, tau=TAU_A, kappas=KAPPAS, p_null=P_NULL),
     "robust + null 0.2": dict(t=True, tau=TAU_A, kappas=KAPPAS, p_null=0.2),
     # Decomposition of what each part costs.

@@ -94,6 +94,7 @@ DRY_ONLY     NO
 ;;                                                 Param    Units    Scale    Baseline Baseline
 ;;Node           Parameter        Time Series      Type     Factor   Factor   Value    Pattern
 ;;-------------- ---------------- ---------------- -------- -------- -------- -------- --------
+{inflows}
 
 
 [DWF]
@@ -115,6 +116,7 @@ DRY_ONLY     NO
 [TIMESERIES]
 ;;Name           Date       Time       Value
 ;;-------------- ---------- ---------- ----------
+{timeseries}
 
 [COORDINATES]
 ;;Node           X-Coord            Y-Coord

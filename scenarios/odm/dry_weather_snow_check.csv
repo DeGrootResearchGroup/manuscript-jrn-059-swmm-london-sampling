@@ -1,0 +1,3 @@
+treatment,sampling_days,flow_1e3m3d,plant_days,min_over_mean,implied_G_L_s,implied_N_L_s
+missing snow record counts as no snow (as used),107,116.1780,132,0.5599,621.0777,189.2081
+winter days with no snow record excluded,79,110.2240,123,0.5644,596.1571,145.7997

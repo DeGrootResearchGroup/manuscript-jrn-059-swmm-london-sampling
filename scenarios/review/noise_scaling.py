@@ -25,6 +25,9 @@ decides whether the robust sigma is the right design quantity; see obs_tlik.py)?
    two sampling dates either side, as components() now does) and is calibrated by simulation (indirect inference) on iid t
    series of the same length, which also removes the trend-estimation noise from the scale.
    Efficiency of a t model relative to Gaussian: (nu+1)/(nu+3).
+   Output: scenarios/review/noise_tails.csv (one row per site and statistic: the raw and calibrated nu,
+   a 90 % parametric-bootstrap interval on nu, and the scale), noise_tails_residuals.csv (the observed
+   residuals), and noise_tails_reference.csv (the residual density and tail share each fitted model predicts).
 
 Run: python -W ignore scenarios/review/noise_scaling.py
 """
@@ -53,6 +56,7 @@ GRWY_POP = float(pd.read_csv(ROOT / "hydraulics" / "greenway" / "node_loading.cs
 APPROX_POP = {"WDSTK": 46_000, "SARN": 70_000, "SIMC": 15_000, "CALE": 11_000, "HAGR": 3_000, "POED": 2_000}
 VICT_Q = (250.0, 1000.0)  # assumed hospital flow range, m3/d (hospital_dilution.csv)
 SEED = 20261103
+N_BOOT = 200  # parametric-bootstrap replicates for the interval on nu
 
 
 def flows() -> pd.DataFrame:
@@ -203,7 +207,7 @@ def heavy_tails(w: pd.DataFrame) -> pd.DataFrame:
             cal = calibrate(len(r1), sim)
             nu, s = invert(cal, nu_raw, s_raw)
             boots = []  # parametric bootstrap from the calibrated t, for a 90 % interval on nu
-            for _ in range(200):
+            for _ in range(N_BOOT):
                 x = pd.Series(s * stats.t.rvs(nu, size=len(r1) + 4, random_state=rng),
                               index=pd.date_range("2000-01-01", periods=len(r1) + 4))
                 a, _, b = tfit(sim(x).iloc[:len(r1)])
@@ -217,6 +221,37 @@ def heavy_tails(w: pd.DataFrame) -> pd.DataFrame:
                              sigma_mad_implied=1.4826 * s * stats.t.ppf(0.75, nu),
                              sigma_sd_implied=s * np.sqrt(nu / (nu - 2)) if nu > 2 else np.inf))
     return pd.DataFrame(rows)
+
+
+def tail_reference(w: pd.DataFrame, ht: pd.DataFrame, n_sim=400_000) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The observed post-switch residuals about the leave-one-out trend, and what the fitted models predict
+    for them. Each model is simulated as a long daily series, passed through the same trend removal, and
+    summarized: the calibrated Student-t (nu and scale of the "loo" row of ht), and a normal with the same
+    median absolute deviation. Returns the residuals (site, date, residual) and, on a grid x, each model's
+    density of the residual and its share of residuals beyond +-x."""
+    post = w[(w["date"] >= POST[0]) & (w["date"] <= POST[1])]
+    rng = np.random.default_rng(SEED + 3)
+    xd = np.arange(-4.0, 4.0001, 0.1)
+    xe = np.arange(0.0, 4.0001, 0.02)
+    res, ref = [], []
+    for site in ("GRWY", "VICT"):
+        r = resid_loo(daily_mean(post, site))
+        res.append(pd.DataFrame(dict(site=site, date=r.index, residual=r.values)))
+        h = ht[(ht.site == site) & (ht.statistic == "loo")].iloc[0]
+        sd_normal = h.scale * stats.t.ppf(0.75, h.nu) / stats.norm.ppf(0.75)
+        idx = pd.date_range("2000-01-01", periods=n_sim)
+        sims = dict(t=h.scale * stats.t.rvs(h.nu, size=n_sim, random_state=rng),
+                    normal=sd_normal * rng.standard_normal(n_sim))
+        cols = dict(site=site)
+        for name, x in sims.items():
+            rr = resid_loo(pd.Series(x, index=idx)).values
+            dens, _ = np.histogram(rr, bins=np.r_[xd - 0.05, xd[-1] + 0.05], density=True)
+            a = np.sort(np.abs(rr))
+            cols[name] = (dens, 1 - np.searchsorted(a, xe, side="right") / len(a))
+        ref.append(pd.concat([
+            pd.DataFrame(dict(site=site, kind="density", x=xd, t=cols["t"][0], normal=cols["normal"][0])),
+            pd.DataFrame(dict(site=site, kind="exceedance", x=xe, t=cols["t"][1], normal=cols["normal"][1]))]))
+    return pd.concat(res), pd.concat(ref)
 
 
 def running_median_bias(n=200_000) -> pd.DataFrame:
@@ -338,6 +373,10 @@ def main() -> None:
     tab = tab[cols].sort_values(["period", "target", "method", "size_flow"], ascending=[False, True, False, False])
     tab.to_csv(OUT / "noise_scaling.csv", index=False, float_format="%.3f")
     ht = heavy_tails(w)
+    ht.to_csv(OUT / "noise_tails.csv", index=False, float_format="%.3f")
+    tr, tref = tail_reference(w, ht)
+    tr.to_csv(OUT / "noise_tails_residuals.csv", index=False, float_format="%.4f")
+    tref.to_csv(OUT / "noise_tails_reference.csv", index=False, float_format="%.6g")
     bias = running_median_bias()
     figure(tab, fits, OUT / "noise_scaling.png")
 

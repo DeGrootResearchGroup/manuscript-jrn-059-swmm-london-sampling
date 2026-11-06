@@ -2,6 +2,8 @@
 paper can quote it without the 1.3 GB binary output.
 
 Day-3 outflow at WT6011 (the dummy conduit to the outfall), its diurnal max/min ratios, the
+agreement of days 2 and 3 (the largest difference at the same time of day, and the difference of the
+daily means, both over the day-3 mean, against hydraulics.day_agreement_tol of params.yaml), the
 routing continuity and flooding from the report, and the plant's dry-day flow and diurnal range
 from the July 2024 plant summary (1-9 July, data/plant/greenway_daily_2024-07.csv), the only
 source of daily maximum and minimum rates. The plant's dry-weather reference flow is the all-season median of the dry sampling days from scenarios/dry_weather_flow.py,
@@ -16,6 +18,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import yaml
 import pandas as pd
 from pyswmm import Output
 from swmm.toolkit.shared_enum import LinkAttribute
@@ -31,6 +34,10 @@ def main(run_dir: str) -> None:
     t = np.array(list(s.keys()))
     q = np.array(list(s.values()))
     day3 = q[t >= t[0] + (t[-1] - t[0]) / 2]
+    day2 = q[t < t[0] + (t[-1] - t[0]) / 2]
+    n = min(len(day2), len(day3))
+    d2, d3 = day2[-n:], day3[:n]  # the reported period is days 2-3; align the two days by time of day
+    tol = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["hydraulics"]["day_agreement_tol"]
     # Day-3 outlet flow by time of day, for the paper's hydraulics figure.
     t3 = t[t >= t[0] + (t[-1] - t[0]) / 2]
     hours = np.array([(x - t3[0]).total_seconds() / 3600 for x in t3])
@@ -49,6 +56,12 @@ def main(run_dir: str) -> None:
         "day3_mean_1e3m3d": float(day3.mean() * 86.4 / 1000),
         "day3_max_over_mean": float(day3.max() / day3.mean()),
         "day3_min_over_mean": float(day3.min() / day3.mean()),
+        "day2_day3_max_diff_over_mean": float(np.abs(d3 - d2).max() / day3.mean()),
+        "day2_day3_mean_diff_over_mean": float(abs(day3.mean() - day2.mean()) / day3.mean()),
+        "day2_day3_minutes_over_tol": int((np.abs(d3 - d2) / day3.mean() > tol).sum()),
+        "day2_day3_max_hourly_diff_over_mean": float(np.abs(d3[:n - n % 60].reshape(-1, 60).mean(1)
+                                                            - d2[:n - n % 60].reshape(-1, 60).mean(1)).max() / day3.mean()),
+        "day_agreement_tol": tol,
         "inflow_ML": inflow,
         "flooding_ML": val("Flooding Loss", 1),
         "flooding_pct_of_inflow": 100 * val("Flooding Loss", 1) / inflow,

@@ -1,0 +1,13 @@
+month,snow_record,sampling_days,flow_1e3m3d,plant_days,min_over_mean
+1,no record,1,124.5660,,
+1,recorded no snow,1,119.9500,2.0000,0.4447
+2,no record,14,134.7810,,
+2,recorded no snow,3,147.7300,5.0000,0.4257
+3,no record,3,121.9900,3.0000,0.5911
+3,recorded no snow,1,142.1870,,
+4,no record,3,142.1580,,
+4,recorded no snow,7,166.6200,4.0000,0.7696
+11,no record,4,115.4390,5.0000,0.5260
+11,recorded no snow,6,104.2100,10.0000,0.5145
+12,no record,3,120.1790,1.0000,0.3461
+12,recorded no snow,2,118.0330,8.0000,0.4757
