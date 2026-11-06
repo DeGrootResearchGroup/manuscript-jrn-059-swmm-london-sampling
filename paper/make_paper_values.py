@@ -132,8 +132,9 @@ def network() -> None:
     import geopandas as gpd
     da = gpd.read_file(ROOT / "data" / "census" / "da_2021_cd3539.gpkg", ignore_geometry=True)
     put("DAMedianPop", f(pd.to_numeric(da["pop"], errors="coerce").median(), 0)); put("DACount", len(da)); put("NetLoadedNodes", thou(m[2]))
-    db = gpd.read_file(ROOT / "data" / "census" / "db_2021_london.gpkg", ignore_geometry=True)
-    put("DBCount", thou(len(db))); put("DBMedianPop", f(pd.to_numeric(db["pop"], errors="coerce").median(), 0))
+    # Every block of the City fetched (the census_polygons cache's "polygons" layer), not only those kept.
+    db = gpd.read_file(ROOT / "data" / "census" / "blocks_2021_london.gpkg", layer="polygons", ignore_geometry=True)
+    put("DBCount", thou(len(db))); put("DBMedianPop", f(pd.to_numeric(db["population"], errors="coerce").median(), 0))
     lp = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["loading"]
     put("BlockPipeDistance", f(lp["block_pipe_distance_m"], 0)); put("BlockNearestMax", f(lp["block_nearest_max_m"], 0))
     put("NetConnections", thou(m[3].replace(",", ""))); put("CityPopulation", thou(m[4].replace(",", "")))

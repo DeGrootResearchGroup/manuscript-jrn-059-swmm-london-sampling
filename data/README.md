@@ -24,7 +24,7 @@ City of London Open Data, used under the City of London Open Data Terms of Use. 
 
 | Path | Content | Notes |
 |---|---|---|
-| `census/db_2021_london.gpkg` | Statistics Canada, 2021 Census, dissemination blocks of the City of London (CSD 3539036), fetched through the CensusMapper API. Statistics Canada Open Licence. | Population by block; the population is allocated to the network from these. |
+| `census/blocks_2021_london.gpkg` | Statistics Canada, 2021 Census, dissemination blocks of the City of London (CSD 3539036), fetched through the CensusMapper API by `scenarios/census_fetch.py blocks` (swmmbuilder's `census_polygons`). Statistics Canada Open Licence. | Population by block; the population is allocated to the network from these. See `census/README.md`. |
 | `census/da_2021_cd3539.gpkg` | Statistics Canada, 2021 Census, dissemination areas (DAs) of Middlesex County (CD 3539), fetched through the CensusMapper API by `scenarios/census_fetch.py`. Statistics Canada Open Licence. | See `census/README.md`. |
 | `../scenarios/equity/indices/on_marg_2021/index-on-marg.xlsx` | 2021 Ontario Marginalization Index (ON-Marg), Public Health Ontario and St. Michael's Hospital, downloaded from publichealthontario.ca (Ontario Marginalization Index page) as an Excel workbook | *Not included.* DA scores in the sheet `DA_2021`. Read by `scenarios/equity/equity_indices.py`, which writes the zone scores in `scenarios/equity/zone_indices.csv` (included). |
 | `../scenarios/equity/indices/cimd_2021/` | 2021 Canadian Index of Multiple Deprivation (CIMD), Statistics Canada, Ontario file `on_scores_quintiles_csv-eng.zip` | *Not included.* Read by `scenarios/equity/equity_indices.py`. |

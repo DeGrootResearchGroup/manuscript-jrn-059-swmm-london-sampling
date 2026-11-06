@@ -48,11 +48,12 @@ def zone_populations() -> pd.DataFrame:
 
     net = bg.load_network(lambda m: None)
     sub = net.catchment(bg.OUTLET)
-    db = bg.blocks()
+    db = bg.blocks(net)
     da = gpd.read_file(ROOT / "data" / "census" / "da_2021_cd3539.gpkg").set_index("id").to_crs(db.crs)
-    da["pop"] = pd.to_numeric(da["pop"], errors="coerce").fillna(0)
-    res = db.assign(rp=db["pop"].where(db["residential"], 0)).groupby(db["rpid"].astype(str))[["pop", "rp"]].sum()
-    da["residential"] = (res["rp"] >= 0.5 * res["pop"]).reindex(da.index.astype(str), fill_value=False).to_numpy()
+    da["population"] = pd.to_numeric(da["pop"], errors="coerce").fillna(0)
+    res = (db.assign(rp=db["population"].where(db["residential"], 0))
+           .groupby(db["parent"].astype(str))[["population", "rp"]].sum())
+    da["residential"] = (res["rp"] >= 0.5 * res["population"]).reindex(da.index.astype(str), fill_value=False).to_numpy()
     zones = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_proposed.csv", index_col="node")["zone"]
     t = {}
     for name, poly in (("population_db", db), ("population_da", da)):

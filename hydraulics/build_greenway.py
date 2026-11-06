@@ -14,7 +14,11 @@ Method (parameters in config/params.yaml):
 - Pump stations: an ideal pump at each station with a force main; force mains kept as conduits
   with London's Hazen-Williams C by diameter. Stations fed from outside the data get no inflow.
 - Population: swmmbuilder's `allocate_population` over every Built SAN gravity pipe in the city
-  (force mains take no connections). Each 2021 Census dissemination block's people are shared
+  (force mains take no connections). The 2021 Census dissemination blocks of the City of London
+  come from swmmbuilder's `census_polygons` (CensusMapper), read from the cache that
+  `scenarios/census_fetch.py blocks` writes; the blocks kept are those within
+  `loading.block_nearest_max_m` of the gravity pipes, since no farther block can be allocated.
+  Each block's people are shared
   among the pipes within `loading.block_pipe_distance_m` of the block (block edges follow the
   streets the sewers run under, so a pipe serves the blocks on both sides), in proportion to
   private drain connections (`PDC_Count`). Invalid or missing counts are imputed from the block's
@@ -69,6 +73,7 @@ from swmmbuilder import (
     pattern_inflows,
     strip_leading_zeros,
 )
+from swmmbuilder.census import CensusMapper, census_polygons
 from swmmbuilder.maps import footprint_distance, network_footprint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +81,10 @@ DATA = ROOT / "data"
 OUT = ROOT / "hydraulics" / "greenway"
 PARAMS = yaml.safe_load(open(ROOT / "config" / "params.yaml"))
 OUTLET = PARAMS["hydraulics"]["outlet"]
+# 2021 Census dissemination blocks of the City of London (census subdivision 3539036), from
+# CensusMapper through swmmbuilder.census; written by `python scenarios/census_fetch.py blocks`.
+BLOCK_REGIONS = {"CSD": ["3539036"]}
+BLOCKS_CACHE = DATA / "census" / "blocks_2021_london.gpkg"
 # London's schema (NAD83(CSRS) / MTM zone 10, EPSG:2958), with pipe and drop-structure inverts outside the
 # plausible elevation range treated as missing: data errors such as 25089.0 for 250.89, or drop heights in the
 # invert column.
@@ -144,11 +153,21 @@ def load_network(log) -> Network:
     return net
 
 
-def blocks() -> gpd.GeoDataFrame:
-    """The 2021 dissemination blocks of London (data/census/), indexed by block ID (rpid is the DA),
-    with `residential`: True where most of the block's area is zoned residential (the City's
-    GeneralizedLandUse)."""
-    db = gpd.read_file(DATA / "census" / "db_2021_london.gpkg").set_index("id").to_crs(SCHEMA.crs)
+def census_blocks(net: Network, refresh: bool = False, api_key: str | None = None) -> gpd.GeoDataFrame:
+    """The 2021 dissemination blocks of London within `loading.block_nearest_max_m` of the gravity
+    pipes of `net`, from swmmbuilder's `census_polygons`: indexed by block ID, with `population` and
+    `parent` (the block's DA). Read from BLOCKS_CACHE; `refresh` fetches them again from CensusMapper
+    (with `api_key`) and rewrites it."""
+    if not refresh and not BLOCKS_CACHE.exists():
+        raise FileNotFoundError(f"{BLOCKS_CACHE} is missing: run python scenarios/census_fetch.py blocks")
+    return census_polygons(net, "DB", CensusMapper(api_key=api_key, regions=BLOCK_REGIONS), cache=BLOCKS_CACHE,
+                           refresh=refresh, margin=PARAMS["loading"]["block_nearest_max_m"], crs=SCHEMA.crs)
+
+
+def blocks(net: Network) -> gpd.GeoDataFrame:
+    """The 2021 dissemination blocks of `census_blocks`, with `residential`: True where most of the
+    block's area is zoned residential (the City's GeneralizedLandUse)."""
+    db = census_blocks(net)
     zoning = gpd.read_file(DATA / "Zoning_Areas.geojson").to_crs(db.crs)
     parts = gpd.overlay(db[["geometry"]].reset_index(), zoning[["GeneralizedLandUse", "geometry"]],
                         how="intersection", keep_geom_type=True)
@@ -160,7 +179,7 @@ def blocks() -> gpd.GeoDataFrame:
 def allocate(net: Network, db: gpd.GeoDataFrame | None = None) -> PopulationAllocation:
     """The 2021 block population on the Built SAN pipes of the city and at their upstream nodes (see
     module docstring). The data are read here; the allocation is swmmbuilder's."""
-    return allocate_population(net, blocks() if db is None else db, population="pop",
+    return allocate_population(net, blocks(net) if db is None else db, population="population",
                                max_distance=PARAMS["loading"]["block_pipe_distance_m"], sewered="residential",
                                max_nearest_distance=PARAMS["loading"]["block_nearest_max_m"],
                                weight="PDC_Count", max_weight=MAX_PLAUSIBLE_PDC)
@@ -171,9 +190,9 @@ def pipe_population(net: Network) -> gpd.GeoDataFrame:
     indexed by pipe_id, with length, db (block), da (the block's DA), pdc (connections, imputed for
     that block), pdc_imputed, population, and the pipe's midpoint as geometry. A pipe's people are
     the sum of its rows."""
-    db = blocks()
+    db = blocks(net)
     pipes = allocate(net, db).pipes.rename(columns={"weight": "pdc", "weight_imputed": "pdc_imputed", "polygon": "db"})
-    pipes["da"] = pipes["db"].map(db["rpid"].astype(str))
+    pipes["da"] = pipes["db"].map(db["parent"].astype(str))
     mid = net.full_data.set_index("pipe_id").geometry.interpolate(0.5, normalized=True)
     cols = ["length", "db", "da", "pdc", "pdc_imputed", "population"]
     return gpd.GeoDataFrame(pipes[cols], geometry=mid.reindex(pipes.index).to_numpy(), crs=mid.crs)
