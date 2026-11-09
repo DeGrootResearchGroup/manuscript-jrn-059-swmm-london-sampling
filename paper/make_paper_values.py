@@ -16,7 +16,6 @@ Sources (all under the project root):
 - scenarios/odm/noise_components.csv          measurement noise (whole record)
 - scenarios/odm/noise_components_postswitch.csv   measurement noise after the April 2023 extraction switch
 - scenarios/odm/crosssite_correlation.csv, hospital_dilution.csv   cross-site checks
-- hydraulics/diurnal/butler1995_england_trace.csv   diurnal digitization check
 - scenarios/odm/dry_weather_summary.csv       dry-weather reference flow and its seasons
 - scenarios/greenway/localisation_*.csv      localization simulation, adaptive design, and noise sweep
 - scenarios/odm/batch_time_eras.csv, batch_time_era_sd.csv   shared lab error by extraction era
@@ -115,11 +114,6 @@ def params() -> None:
     # Table body for the SI: hour, multiplier, in three column pairs of eight rows.
     rows = [" & ".join(f"{h:02d}:00 & {d[h]:.3f}" for h in (r, r + 8, r + 16)) + r" \\" for r in range(8)]
     put("DiurnalTableRows", "\n".join(rows))
-    b = pd.read_csv(ROOT / "hydraulics" / "diurnal" / "butler1995_england_trace.csv")
-    v = b.iloc[:, 1]
-    put("DiurnalTraceMaxMean", f(v.max() / v.mean())); put("DiurnalTraceVolume", f(v.mean() * 1.44, 0))
-    # The paper's own values, for the digitization check: Table 1 (max/mean) and Table 2 (L/head/d).
-    put("DiurnalPaperMaxMean", "3.48"); put("DiurnalPaperVolume", "101")
 
 
 def network() -> None:
@@ -315,7 +309,7 @@ def transport() -> None:
     Wd = pd.DataFrame(W, index=[str(s) for s in sites], columns=zones).drop(columns="rest")
     # The two plant inlets split the zones between them.
     one = [z for z in Wd.columns if Wd.loc["WT1392", z] > 0.01]
-    put("InletOneZones", ", ".join(one)); put("InletOneZoneCount", len(one))
+    put("InletOneZones", ", ".join(one[:-1]) + ", and " + one[-1] if len(one) > 2 else " and ".join(one)); put("InletOneZoneCount", len(one))
     put("InletTwoZoneCount", int((Wd.loc["WT1420"] > 0.01).sum()))
     # Pass-through zones: the zone's own outlet also carries other zones.
     cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv").set_index("zone")["cut_node"]
@@ -326,7 +320,7 @@ def transport() -> None:
     put("TransMaxTravelH", f(m[1], 1))
     # Release-window check (greenway_travel_check.py): shed mass taking more than a day to reach the plant.
     tc = pd.read_csv(ROOT / "scenarios" / "greenway" / "travel_check.csv", index_col="metric")["value"]
-    put("TransLateMassPct", f(tc["mass_over_24h_pct"], 1)); put("TransMissedMassPct", f(tc["mass_missed_pct"], 2))
+    put("TransLateMassPct", f(tc["mass_over_24h_pct"], 2)); put("TransMissedMassPct", f(tc["mass_missed_pct"], 2))
     put("TransLateZoneMaxPP", f(tc["zone_share_max_change_pp"], 2))
 
 
@@ -356,6 +350,10 @@ def design() -> None:
 def noise() -> None:
     # Whole record (scenarios/odm_noise.py) and the period after the extraction-method switch of
     # April 2023 (scenarios/odm_batch_time.py, same estimator); tag suffix "Post" for the latter.
+    nsrc = (ROOT / "scenarios" / "odm_noise.py").read_text()
+    put("NoiseTrendDates", int(re.search(r"^WINDOW = (\d+)", nsrc, re.M).group(1)) - 1)
+    put("NoiseCLoo", f(float(re.search(r"^C_LOO = ([\d.]+)", nsrc, re.M).group(1)), 2))
+    put("NoiseLagDays", int(re.search(r"dt\.days\.le\((\d+)\)", nsrc).group(1)))
     for fname, suf in (("noise_components.csv", ""), ("noise_components_postswitch.csv", "Post")):
         n = pd.read_csv(ROOT / "scenarios" / "odm" / fname)
         def row(site, target, method="robust", subset="all"):
@@ -523,6 +521,8 @@ def localisation() -> None:
     put("AdaptNuPlant", f"{float(nu_p):g}"); put("AdaptNuUp", f"{float(nu_u):g}")
     kap = re.search(r"^KAPPAS = \(([^)]*)\)", src, re.M).group(1).split(",")
     put("AdaptHypotheses", n_hypothesis_zones() * len([k for k in kap if k.strip()]))
+    nzh = n_hypothesis_zones()
+    put("AdaptHypothesesTwo", (nzh + nzh * (nzh - 1) // 2) * len([k for k in kap if k.strip()]))
     loc_src = (ROOT / "scenarios" / "greenway_localisation.py").read_text()
     put("AdaptNRep", int(re.search(r"N_REP, N_REP_ADAPT, N_REP_STRESS, TAU = \d+, (\d+)", loc_src).group(1)))
     st = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_stress.csv")
@@ -563,6 +563,19 @@ def localisation() -> None:
     put("SweepClassicalGreedy", int(cl.greedy_all_pairs_site_days)); put("SweepClassicalAdapt", int(cl.adaptive_K2_site_days_median))
     inc = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_incidence.csv").iloc[0]
     put("IncMaxDiffPct", f(100 * inc.max_abs_W_minus_population, 1))
+    # Where the largest difference lies, and the largest at every other site (the same W and
+    # population-only shares as greenway_localisation.py, part 4).
+    sz = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz", allow_pickle=True)
+    zw = np.load(ROOT / "scenarios" / "review" / "zoning_W.npz", allow_pickle=True)
+    key = next(k for k in zw.files if re.fullmatch(r"cur\d+\|current\d+\|split", k))
+    s_all = list(sz["sites"])
+    P = zw[key][[list(zw[f"sites|{key.split('|')[1]}"]).index(s) for s in s_all]]
+    D = np.abs(sz["W_flow"] - P)
+    i, j = np.unravel_index(D.argmax(), D.shape)
+    assert abs(D[i, j] - inc.max_abs_W_minus_population) < 1e-4  # the CSV keeps 4 decimals
+    put("IncMaxSite", s_all[i]); put("IncMaxZone", list(sz["zones"])[j])
+    put("IncMaxPopPct", f(100 * P[i, j], 1)); put("IncMaxWPct", f(100 * sz["W_flow"][i, j], 1))
+    put("IncNextDiffPct", f(100 * np.delete(D, i, axis=0).max(), 1))
     put("IncGreedyPop", int(inc.greedy_all_pairs_site_days_population)); put("IncGreedyTransport", int(inc.greedy_all_pairs_site_days_transport))
     put("IncAllSevenPop", pct(inc.all7_correct_population, 0)); put("IncAllSevenTransport", pct(inc.all7_correct_transport, 0))
 
@@ -629,7 +642,8 @@ def robustness() -> None:
     nz = pd.read_csv(R / "zoning_summary.csv").groupby("zoning").zone.count()
     for z, tag in (("n4", "Four"), ("n8", "Eight"), (cz, "Thirteen"), ("n20", "Twenty"), ("n26", "TwentySix")):
         put(f"ZoneRes{tag}N", int(nz[z]))
-    put("ZoneLargeNinety", int(zr.loc[(cz, "large"), "site_days_90"]))
+    v = zr.loc[(cz, "large"), "site_days_90"]  # n/a when no budget on the grid reaches 90 %
+    put("ZoneLargeNinety", "n/a" if pd.isna(v) else int(v))
     put("ZoneLargeCandidates", int(zr.loc[(cz, "large"), "candidates"]))
     sz = pd.read_csv(R / "zoning_subzone.csv")
     sz = sz[(sz.zoning == cz) & (sz.sites == "large") & (sz.cluster == "da") & (sz.site_days == 100)].set_index("intensity")
@@ -724,7 +738,8 @@ def equity() -> None:
     top = sorted(((int(m.group(2)), m.group(1)) for m in re.finditer(r"(\w+)x(\d+)", last)), reverse=True)[:3]
     put("EqMmTopSites", ", ".join(s for _, s in top)); put("EqMmTopDays", sum(n for n, _ in top))
     # Ratio-constrained comparison: no zone worse than R times the best.
-    c2 = pd.read_csv(E / "constrained_steps_r2.csv").set_index("site_days")
+    R_LIMIT = 2
+    c2 = pd.read_csv(E / f"constrained_steps_r{R_LIMIT}.csv").set_index("site_days")
     feasible = c2[c2.feasible.astype(bool)]
     put("EqRTwoMaxDays", int(c2.index.max())); put("EqMmMaxDays", thou(mm.index.max()))
     # The bound may not be met within the budget at all; then the "first" macros say so rather than fail.
@@ -757,6 +772,13 @@ def equity() -> None:
     put("EqStudentZone", by.idxmax()); put("EqStudentZoneShare", pct(by.max(), 0))
     wm = lambda x: np.average(x.onm_material.dropna(), weights=x.loc[x.onm_material.notna(), "people"])
     put("EqStudentMat", f(wm(fl))); put("EqOtherMat", f(wm(stu[~stu.student.astype(bool)])))
+    put("EqStudentThresholdPct", pct(float(re.search(r"^THRESHOLD = ([\d.]+)", (E / "equity_students.py").read_text(), re.M).group(1)), 0))
+    # Equal-precision targets (params.yaml design.equity_factors), the ratio limit of the comparison
+    # design (the constrained_steps_r2.csv read above), and the population floor of the wider pool.
+    fac = sorted(yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["equity_factors"])
+    put("EqTargetTight", f"{fac[0]:g}"); put("EqTargetLoose", f"{fac[-1]:g}")
+    put("EqRatioTarget", R_LIMIT)
+    put("EqPoolMinPop", thou(int(re.search(r"candidates_min(\d+)\.csv", (E / "equity_alternatives.py").read_text()).group(1))))
 
 
 def equity_alternatives() -> None:
@@ -777,7 +799,9 @@ def equity_alternatives() -> None:
         put(f"Alt{tag}MmThree", int(r["minimax_days_sd_le_3"])); put(f"Alt{tag}DsThree", int(r["Ds_days_sd_le_3"]))
         put(f"Alt{tag}MmTwo", int(r["minimax_days_sd_le_2"]))
         for fac, ft in ((3, "Three"), (2, "Two")):
-            put(f"Alt{tag}MmFactor{ft}", thou(r[f"minimax_days_factor_{fac}"])); put(f"Alt{tag}DsFactor{ft}", thou(r[f"Ds_days_factor_{fac}"]))
+            for pl, pt in (("minimax", "Mm"), ("Ds", "Ds")):  # n/a when the greedy design never reaches the factor
+                v = r[f"{pl}_days_factor_{fac}"]
+                put(f"Alt{tag}{pt}Factor{ft}", "n/a" if pd.isna(v) else thou(v))
         for n, nt in ((45, "FortyFive"), (100, "Hundred")):
             put(f"Alt{tag}Relax{nt}", f(rel.loc[(case, n), "relaxed_max_sd"]))
         h = pd.read_csv(folders[case] / "greedy_hotspot.csv")
@@ -827,6 +851,17 @@ def detection() -> None:
     det = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["detection"]
     put("DetLOD", thou(det["slod_gc_L"])); put("DetLOQ", thou(det["sloq_gc_L"]))
     put("DetLODmL", f(det["slod_gc_L"] / 1000, 1)); put("DetLOQmL", f(det["sloq_gc_L"] / 1000, 1))
+    # Settings of the simulation near the limits, read from greenway_detection.py.
+    dsrc_det = (ROOT / "scenarios" / "greenway_detection.py").read_text()
+    conc = [float(x) for x in re.search(r"^PLANT_CONC = \[([^\]]*)\]", dsrc_det, re.M).group(1).split(",")
+            if "inf" not in x]
+    put("DetCpMin", thou(int(min(conc)))); put("DetCpMax", thou(int(max(conc))))
+    put("DetNRep", int(re.search(r"^N_REP = (\d+)", dsrc_det, re.M).group(1)))
+    put("DetLevelPriorSd", f"{float(re.search(r'^LEVEL_PRIOR_SD = ([\d.]+)', dsrc_det, re.M).group(1)):g}")
+    # The two shedding rates of the prevalence illustration (params.yaml sensitivity).
+    s_lo, s_hi = sorted(float(v) for v in yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["sensitivity"]["s_rna_gc_per_infected_day"])
+    sci = lambda v: f"{v / 10 ** int(np.floor(np.log10(v))):g}\\times10^{{{int(np.floor(np.log10(v)))}}}"
+    put("DetShedLow", sci(s_lo)); put("DetShedHigh", sci(s_hi)); put("DetShedRatio", thou(int(round(s_hi / s_lo))))
     G = ROOT / "scenarios" / "greenway"
     rho = pd.read_csv(G / "detection_sites.csv")["rho"]
     put("DetRhoLo", f(rho.min())); put("DetRhoHi", f(rho.max()))
@@ -933,6 +968,70 @@ def example() -> None:
         put(f"ExFocusSite{tag}", site); put(f"ExFocusSite{tag}Share", pct(up.loc[up.site == site, col].iloc[0], 0))
 
 
+def inference() -> None:
+    # Settings of the posterior and of the simulated fixed plans, read from the scripts that use them.
+    asrc = (ROOT / "scenarios" / "greenway_adaptive.py").read_text()
+    lsrc = (ROOT / "scenarios" / "greenway_localisation.py").read_text()
+    put("AdaptStopPct", pct(float(re.search(r"STOP, MAX_DAYS = ([\d.]+),", asrc).group(1)), 0))
+    kap = [f"{float(k):g}" for k in re.search(r"^KAPPAS = \(([^)]*)\)", asrc, re.M).group(1).split(",") if k.strip()]
+    put("AdaptKappaList", ", ".join(kap[:-1]) + ", and " + kap[-1])
+    put("AdaptIRLSSteps", int(re.search(r"^IRLS_STEPS = (\d+)", asrc, re.M).group(1)))
+    lp = float(re.search(r"P = np\.diag\(np\.r_\[([\d.e+-]+),", asrc).group(1))
+    put("AdaptLevelPrecision", f"10^{{{int(round(np.log10(lp)))}}}")
+    put("AdaptPTwoPct", pct(float(re.search(r"^P_TWO = ([\d.]+)", asrc, re.M).group(1)), 0))
+    n_rep, _, _, tau = re.search(r"N_REP, N_REP_ADAPT, N_REP_STRESS, TAU = (\d+), (\d+), (\d+), ([\d.]+)", lsrc).groups()
+    put("LocNRep", thou(int(n_rep))); put("LocTau", tau)
+    put("LocTNu", re.search(r"RNG\.standard_t\((\d+),", lsrc).group(1))
+    # Settings of the two greedy searches (greenway_design.py).
+    dsrc = (ROOT / "scenarios" / "greenway_design.py").read_text()
+    put("GreedyBudgetPerSite", int(re.search(r"for _ in range\((\d+) \* len\(sites\) - 1\)", dsrc).group(1)))
+    ridge = float(re.search(r"slogdet\(F \+ ([\d.e-]+) \* np\.eye", dsrc).group(1))
+    put("GreedyRidge", f"10^{{{int(round(np.log10(ridge)))}}}")
+    put("GreedyHotCap", int(re.search(r"for _ in range\((\d+)\):  # cap", dsrc).group(1)))
+
+
+def worked_example() -> None:
+    # The posterior of the Fig. 10 campaign split into its terms (greenway_worked_example.py).
+    g = ROOT / "scenarios" / "greenway"
+    info = pd.read_csv(g / "worked_example.csv", index_col="item")["value"]
+    T = pd.read_csv(g / "worked_example_terms.csv")
+    C = pd.read_csv(g / "worked_example_composites.csv")
+    m1, m2, m3 = (int(float(info[k])) for k in ("morning_first", "morning_second", "morning_named"))
+    put("WkMorningOne", m1); put("WkMorningTwo", m2); put("WkMorningNamed", m3)
+    for tag, m in (("One", m1), ("Two", m2), ("Named", m3)):
+        t = T[T.morning == m]
+        put(f"WkComposites{tag}", int(t.composites.iloc[0]))
+        put(f"WkLogdetSpread{tag}", f(t.half_logdet.max() - t.half_logdet.min(), 2))
+    # The upstream composite of the first morning that rules a zone down.
+    t1 = T[T.morning == m1].set_index("zone")
+    low = t1.P_zone.idxmin()
+    lowsite = C[C.shares.str.startswith(f"{low} 1.00")]
+    put("WkLowZone", low); put("WkLowP", pct(t1.P_zone.min(), 1))
+    put("WkLowSite", lowsite.site.iloc[0]); put("WkLowSiteRel", f(lowsite.y_rel.iloc[0], 2))
+    put("WkLowMisfit", f(t1.misfit[low], 2)); put("WkOtherMisfit", f(t1.misfit.drop(low).median(), 2))
+    t3 = T[T.morning == m3].set_index("zone")
+    hot = t3.P_zone.idxmax()
+    put("WkHotZone", hot); put("WkHotP", pct(t3.P_zone.max(), 1)); put("WkHotKappa", f(t3.kappa[hot], 0))
+    put("WkHotMisfit", f(t3.misfit[hot], 1)); put("WkNextMisfit", f(t3.misfit.drop(hot).min(), 1))
+    rows = []
+    for _, r in C.iterrows():
+        sh = dict((z, float(v)) for z, v in (s.split() for s in r.shares.split("; ")))
+        if len(sh) > 4:  # the plant: every zone, summarized
+            zs = [v for z, v in sh.items() if z != "rest"]
+            txt = f"each zone {f(min(zs), 2)}--{f(max(zs), 2)}, residual {f(sh.get('rest', 0), 2)}"
+        else:
+            txt = ", ".join(f"{'residual' if z == 'rest' else z} {f(v, 2)}" for z, v in sh.items())
+        rows.append(f"{r.site} & ${f(r.y_rel, 2)}$ & {txt} \\\\")
+    put("WkCompositeRows", "\n".join(rows))
+    rows = []
+    for z in t1.index:
+        cells = [z if z != "rest" else "residual"]
+        for t in (t1, T[T.morning == m2].set_index("zone"), t3):
+            cells += [f(t.kappa[z], 0), f(t.misfit[z], 2), pct(t.P_zone[z], 1)]
+        rows.append(" & ".join(cells) + r" \\")
+    put("WkTermRows", "\n".join(rows))
+
+
 def mismatch() -> None:
     # Reliability when the simulated truth departs from the analysis model (greenway_adaptive_lag.py
     # --mismatch and --mismatch-cautious): held campaigns with K = 2, the true background tau, hot-spot
@@ -976,7 +1075,7 @@ def mismatch() -> None:
 
 
 def main() -> None:
-    for step in (params, network, hydraulics, zones, transport, design, noise, crosssite, batch_eras, localisation, robustness, data_issues, equity, equity_alternatives, detection, kappa, example, mismatch):
+    for step in (params, network, hydraulics, zones, transport, design, noise, crosssite, batch_eras, localisation, robustness, data_issues, equity, equity_alternatives, detection, kappa, example, inference, worked_example, mismatch):
         step()
     lines = ["% Auto-generated by paper/make_paper_values.py from the project's result files.",
              "% Do not edit by hand; rerun the script after rerunning an analysis."]
