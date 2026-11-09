@@ -7,9 +7,9 @@ Candidate pools, all within the Greenway catchment:
   plant inlets, and the zone outlets);
 - + pumping stations (City nodes of type pump_station; private ones flagged and left out);
 - + flow-monitor maintenance holes (City FlowMonitor flag);
-- + off-road public maintenance holes: Location Boulevard, Park, City Land or Sidewalk, no drop
-  structure, as required of sampling maintenance holes by the City of London Design
-  Specifications & Requirements Manual, §3.15.17.
+- + off-road public maintenance holes: Location Boulevard, Park, City Land or Sidewalk (easier to reach
+  than those in the roadway), and no drop structure, which the City of London Design Specifications &
+  Requirements Manual, Ch. 3, §3.15.17(e), requires at maintenance holes used for City sampling.
 Every new candidate needs at least MIN_POP people upstream (enough flow to sample, and enough
 people for the sample to stand for its zone).
 
@@ -49,7 +49,7 @@ sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
 import greenway_design as gd  # noqa: E402
 from equity_minimax import concentration_index  # noqa: E402
 from equity_relax import minimax_relaxed  # noqa: E402
-from hydraulics.build_greenway import OUTLET, load_network  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
 
 OUT = ROOT / "scenarios" / "equity"
 SNAPSHOTS = [30, 45, 100]

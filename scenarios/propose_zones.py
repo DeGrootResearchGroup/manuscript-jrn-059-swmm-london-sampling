@@ -6,7 +6,7 @@ catchment total, among nodes with LO to HI of it; the cut node and everything up
 it that isn't in a zone yet form the zone. What's left when no node qualifies is the 'rest' zone
 around the plant. At a flow split, a node upstream of two cuts goes to the first zone cut.
 Population per node from hydraulics/greenway/node_loading.csv; topology from swmmbuilder with the
-same loop fixes as hydraulics/build_greenway.py.
+same loop fixes as hydraulics/greenway_data.py.
 
 Outputs: scenarios/zones/zones_proposed.csv (node, zone), zones_summary.csv, and zones_proposed.png.
 Without options the rule searches for new cuts. Run with --fixed to reproduce the zones used in the
@@ -28,7 +28,7 @@ from matplotlib.collections import LineCollection
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from figures.basemap import METRIC_CRS, draw_basemap, load_basemap  # noqa: E402
-from hydraulics.build_greenway import OUTLET, load_network  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
 
 OUT = ROOT / "scenarios" / "zones"
 LO, HI = 0.05, 0.20

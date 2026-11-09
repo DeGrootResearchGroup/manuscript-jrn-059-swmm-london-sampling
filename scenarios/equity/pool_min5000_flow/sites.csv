@@ -1,146 +1,163 @@
 node,kind,graph_pop,flow_pop,kept
-WT6011,current,196463,196463,True
-WT1392,current,72752,75142,True
-WT1420,current,123929,121143,True
-OS2272,current,0,175,True
-CV114,current,15080,2047,True
-OS739,current,13734,7181,True
-OS1134,current,21626,21330,True
-WO582,current,16670,10408,True
-WO635,current,16919,24226,True
-WT7027,current,50223,56201,True
-WT277,current,63883,66895,True
-WM1369,current,12947,11423,True
-WM594,current,30281,27493,True
-CH70,current,46168,46358,True
-OK78,current,58918,53541,True
-WT1769,current,71780,65657,True
-CV173,off-road maintenance hole,21626,21212,True
-CV2,off-road maintenance hole,12907,13580,True
-CV3002,off-road maintenance hole,14093,14816,True
-CV3006,off-road maintenance hole,14093,14750,True
-CV3007,off-road maintenance hole,14093,14729,True
-CV3008,off-road maintenance hole,14093,14695,True
-DS12,flow monitor,21237,20679,True
-DS15,off-road maintenance hole,21237,20706,True
-DS1542,off-road maintenance hole,21237,20623,True
-DS1546,off-road maintenance hole,21237,20727,True
-DS1547,off-road maintenance hole,21237,20748,True
-DS1634,off-road maintenance hole,5741,5977,True
-DS1807,off-road maintenance hole,21237,20645,True
-DS1895,off-road maintenance hole,21237,20633,True
-DS427,off-road maintenance hole,16869,13739,True
-DS428,off-road maintenance hole,20522,19727,True
-DS615,off-road maintenance hole,21237,20739,True
-DS630,off-road maintenance hole,20583,19837,True
-FH1,flow monitor,7032,6360,True
-MC306,off-road maintenance hole,6498,6909,True
-OK451,off-road maintenance hole,71767,65558,True
-OS1018,off-road maintenance hole,8464,295,False
-OS1078,flow monitor,25115,14251,True
-OS1079,off-road maintenance hole,25115,14266,True
-OS1080,off-road maintenance hole,21626,21257,True
-OS1081,off-road maintenance hole,21626,21279,True
-OS1082,off-road maintenance hole,21626,21307,True
-OS1083,off-road maintenance hole,21626,21320,True
-OS1136,flow monitor,51904,54966,True
-OS1303,off-road maintenance hole,20583,19860,True
-OS1305,off-road maintenance hole,20940,19946,True
-OS1306,off-road maintenance hole,20940,19953,True
-OS1364,off-road maintenance hole,21626,21294,True
-OS1425,off-road maintenance hole,25047,14159,True
-OS1540,off-road maintenance hole,20940,19957,True
-OS1541,off-road maintenance hole,20940,19960,True
-OS1546,off-road maintenance hole,8138,39,False
-OS2315,off-road maintenance hole,21626,21236,True
-OS767,off-road maintenance hole,7790,566,False
-OS768,off-road maintenance hole,7790,576,False
-OS769,off-road maintenance hole,7790,669,False
-OS770,off-road maintenance hole,8107,762,False
-OS782,flow monitor,9277,6113,True
-PC267,off-road maintenance hole,41952,43795,True
-PC38,off-road maintenance hole,38469,40620,True
-PC39,off-road maintenance hole,38478,40629,True
-PM178,off-road maintenance hole,5146,3279,False
-SL125,off-road maintenance hole,7061,6847,True
-SL126,off-road maintenance hole,7061,6861,True
-SL127,off-road maintenance hole,7061,6875,True
-SL128,off-road maintenance hole,7061,6889,True
-SL129,off-road maintenance hole,7061,6903,True
-SL130,off-road maintenance hole,7061,6917,True
-SL131,flow monitor,7061,6931,True
-SL132,off-road maintenance hole,7063,6937,True
-SL6001,pump station,50223,56200,True
-SL7,off-road maintenance hole,43156,49163,True
-SL8,off-road maintenance hole,43155,49159,True
-SL9,off-road maintenance hole,43154,49144,True
-TB375,off-road maintenance hole,5362,5666,True
-TB385,off-road maintenance hole,12907,13572,True
-TB497,off-road maintenance hole,5357,5617,True
-TB551,off-road maintenance hole,5937,6177,True
-TB694,off-road maintenance hole,7043,7280,True
-TB860,off-road maintenance hole,6012,6259,True
-TB861,off-road maintenance hole,7043,7282,True
-WM1,off-road maintenance hole,6498,6969,True
-WM1180,flow monitor,5817,5590,True
-WM1182,off-road maintenance hole,5333,5058,True
-WM1183,off-road maintenance hole,5333,5055,True
-WM1184,off-road maintenance hole,5333,5052,True
-WM1365,flow monitor,12947,11365,True
-WM1529,off-road maintenance hole,30881,28613,True
-WM1530,off-road maintenance hole,38318,36977,True
-WM2,off-road maintenance hole,6498,7025,True
-WM3,off-road maintenance hole,6498,7078,True
-WM448,off-road maintenance hole,8315,5197,True
-WM591,flow monitor,9764,8068,True
-WM6002,pump station,38318,36980,True
-WO417,flow monitor,10307,8224,True
-WO581,flow monitor,5202,1148,False
-WO6001,pump station,42834,46615,True
-WO6012,pump station,25916,22275,True
-WO609,off-road maintenance hole,25735,20775,True
-WO788,off-road maintenance hole,9932,5001,True
-WO789,off-road maintenance hole,9932,4991,False
-WO790,off-road maintenance hole,9932,4981,False
-WO791,off-road maintenance hole,9932,4970,False
-WO792,off-road maintenance hole,9932,4965,False
-WO793,off-road maintenance hole,9932,4958,False
-WO794,off-road maintenance hole,9932,4943,False
-WO800,off-road maintenance hole,9932,4885,False
-WO801,off-road maintenance hole,9932,4884,False
-WO802,off-road maintenance hole,6463,2484,False
-WO803,off-road maintenance hole,6463,2484,False
-WO804,off-road maintenance hole,6463,2470,False
-WO805,off-road maintenance hole,6463,2448,False
-WO806,off-road maintenance hole,6463,2425,False
-WR274,flow monitor,8565,12522,True
-WR492,flow monitor,5433,4607,False
-WR530,off-road maintenance hole,5437,5902,True
-WR535,flow monitor,5437,6048,True
-WR909,flow monitor,5328,3569,False
-WR910,off-road maintenance hole,5328,3575,False
-WR913,off-road maintenance hole,5328,3606,False
-WR914,off-road maintenance hole,5328,3618,False
-WT155,off-road maintenance hole,53066,59081,True
-WT2182,off-road maintenance hole,50337,56887,True
-WT2203,off-road maintenance hole,72752,75117,True
-WT2204,off-road maintenance hole,72752,75119,True
-WT2205,off-road maintenance hole,72752,75116,True
-WT2247,off-road maintenance hole,5356,4700,False
-WT247,off-road maintenance hole,58793,62283,True
-WT248,off-road maintenance hole,58793,62290,True
-WT249,off-road maintenance hole,58793,62298,True
-WT250,off-road maintenance hole,58793,62309,True
-WT251,off-road maintenance hole,58793,62319,True
-WT262,off-road maintenance hole,59304,62659,True
-WT263,off-road maintenance hole,59304,62665,True
-WT264,off-road maintenance hole,59304,62676,True
-WT265,off-road maintenance hole,59304,62683,True
-WT266,off-road maintenance hole,59304,62686,True
-WT267,off-road maintenance hole,59304,62694,True
-WT268,off-road maintenance hole,59304,62698,True
-WT269,off-road maintenance hole,59304,62706,True
-WT270,off-road maintenance hole,59304,62711,True
-WT271,off-road maintenance hole,59304,62714,True
-WT3006,flow monitor,58793,62277,True
-OK108,trunk maintenance hole,,4654,False
+WT6011,current,234261,234261,True
+WT1392,current,73341,78829,True
+WT1420,current,138855,110653,True
+OS2272,current,31860,24713,True
+CV114,current,15195,2057,True
+OS739,current,13735,7183,True
+OS1134,current,21632,22090,True
+WO582,current,16670,10683,True
+WO635,current,16919,25891,True
+WT7027,current,50585,61026,True
+WT277,current,64318,72031,True
+WM1369,current,12947,11372,True
+WM594,current,30280,27289,True
+CH70,current,46168,43906,True
+OK78,current,58917,51256,True
+WT1769,current,71780,63286,True
+CV173,off-road maintenance hole,21632,21975,True
+CV2,off-road maintenance hole,13023,13862,True
+CV3002,off-road maintenance hole,14208,15137,True
+CV3006,off-road maintenance hole,14208,15066,True
+CV3007,off-road maintenance hole,14208,15044,True
+CV3008,off-road maintenance hole,14208,15007,True
+DN404,flow monitor,16989,12103,True
+DN517,off-road maintenance hole,18486,13282,True
+DN805,off-road maintenance hole,18448,13241,True
+DS12,flow monitor,21243,21432,True
+DS15,off-road maintenance hole,21243,21459,True
+DS1542,off-road maintenance hole,21243,21377,True
+DS1546,off-road maintenance hole,21243,21478,True
+DS1547,off-road maintenance hole,21243,21499,True
+DS1634,off-road maintenance hole,5744,6242,True
+DS1807,off-road maintenance hole,21243,21399,True
+DS1895,off-road maintenance hole,21243,21386,True
+DS427,off-road maintenance hole,16869,14241,True
+DS428,off-road maintenance hole,20525,20492,True
+DS615,off-road maintenance hole,21243,21490,True
+DS630,off-road maintenance hole,20588,20602,True
+FH1,flow monitor,7031,6270,True
+MC306,off-road maintenance hole,6498,7025,True
+OK451,off-road maintenance hole,71767,63189,True
+OS1018,off-road maintenance hole,8465,286,False
+OS1078,flow monitor,45454,4957,False
+OS1079,off-road maintenance hole,45454,4972,False
+OS1080,off-road maintenance hole,21632,22018,True
+OS1081,off-road maintenance hole,21632,22040,True
+OS1082,off-road maintenance hole,21632,22068,True
+OS1083,off-road maintenance hole,21632,22081,True
+OS1136,flow monitor,66831,46858,True
+OS1303,off-road maintenance hole,20588,20624,True
+OS1305,off-road maintenance hole,20945,20690,True
+OS1306,off-road maintenance hole,20945,20697,True
+OS1364,off-road maintenance hole,21632,22055,True
+OS1425,off-road maintenance hole,45386,4864,False
+OS1540,off-road maintenance hole,20945,20701,True
+OS1541,off-road maintenance hole,20945,20703,True
+OS1546,off-road maintenance hole,8139,38,False
+OS2270,off-road maintenance hole,31860,24620,True
+OS2271,off-road maintenance hole,31860,24664,True
+OS2315,off-road maintenance hole,21632,21998,True
+OS767,off-road maintenance hole,7791,484,False
+OS768,off-road maintenance hole,7791,494,False
+OS769,off-road maintenance hole,7791,583,False
+OS770,off-road maintenance hole,8108,673,False
+OS782,flow monitor,9277,6069,True
+PC267,off-road maintenance hole,41951,41376,True
+PC38,off-road maintenance hole,38469,38269,True
+PC39,off-road maintenance hole,38477,38279,True
+PM178,off-road maintenance hole,5146,3492,False
+SL125,off-road maintenance hole,7422,8650,True
+SL126,off-road maintenance hole,7422,8664,True
+SL127,off-road maintenance hole,7422,8678,True
+SL128,off-road maintenance hole,7422,8692,True
+SL129,off-road maintenance hole,7422,8705,True
+SL130,off-road maintenance hole,7422,8719,True
+SL131,flow monitor,7423,8733,True
+SL132,off-road maintenance hole,7425,8739,True
+SL6001,pump station,50585,61026,True
+SL7,off-road maintenance hole,43156,52188,True
+SL8,off-road maintenance hole,43155,52184,True
+SL9,off-road maintenance hole,43154,52170,True
+TB375,off-road maintenance hole,5367,5788,True
+TB385,off-road maintenance hole,13023,13854,True
+TB497,off-road maintenance hole,5360,5739,True
+TB551,off-road maintenance hole,5942,6286,True
+TB694,off-road maintenance hole,7154,7457,True
+TB860,off-road maintenance hole,6017,6365,True
+TB861,off-road maintenance hole,7154,7459,True
+WM1,off-road maintenance hole,6498,7090,True
+WM1180,flow monitor,5817,5550,True
+WM1182,off-road maintenance hole,5333,4941,False
+WM1183,off-road maintenance hole,5333,4938,False
+WM1184,off-road maintenance hole,5333,4934,False
+WM1365,flow monitor,12947,11255,True
+WM1529,off-road maintenance hole,30880,28407,True
+WM1530,off-road maintenance hole,38317,36951,True
+WM2,off-road maintenance hole,6498,7152,True
+WM3,off-road maintenance hole,6498,7210,True
+WM448,off-road maintenance hole,8315,5199,True
+WM591,flow monitor,9764,8000,True
+WM6002,pump station,38317,36985,True
+WO417,flow monitor,10307,8489,True
+WO581,flow monitor,5202,1133,False
+WO6001,pump station,42834,49126,True
+WO6012,pump station,25916,23017,True
+WO609,off-road maintenance hole,25735,21405,True
+WO788,off-road maintenance hole,9932,5017,True
+WO789,off-road maintenance hole,9932,5007,True
+WO790,off-road maintenance hole,9932,4998,False
+WO791,off-road maintenance hole,9932,4986,False
+WO792,off-road maintenance hole,9932,4982,False
+WO793,off-road maintenance hole,9932,4974,False
+WO794,off-road maintenance hole,9932,4960,False
+WO800,off-road maintenance hole,9932,4903,False
+WO801,off-road maintenance hole,9932,4902,False
+WO802,off-road maintenance hole,6463,2532,False
+WO803,off-road maintenance hole,6463,2531,False
+WO804,off-road maintenance hole,6463,2517,False
+WO805,off-road maintenance hole,6463,2495,False
+WO806,off-road maintenance hole,6463,2471,False
+WR274,flow monitor,8565,13639,True
+WR492,flow monitor,5433,4583,False
+WR530,off-road maintenance hole,5437,6013,True
+WR535,flow monitor,5437,6171,True
+WR909,flow monitor,5328,3777,False
+WR910,off-road maintenance hole,5328,3782,False
+WR913,off-road maintenance hole,5328,3813,False
+WR914,off-road maintenance hole,5328,3824,False
+WT1093,flow monitor,8071,6376,True
+WT155,off-road maintenance hole,53500,64233,True
+WT1846,off-road maintenance hole,24238,15619,True
+WT1847,off-road maintenance hole,24238,15617,True
+WT1848,off-road maintenance hole,24238,15612,True
+WT1849,off-road maintenance hole,24238,15608,True
+WT1850,off-road maintenance hole,24238,15599,True
+WT1851,off-road maintenance hole,13897,11589,True
+WT1854,off-road maintenance hole,13897,11553,True
+WT1856,flow monitor,13190,10772,True
+WT1866,off-road maintenance hole,12915,10568,True
+WT2023,off-road maintenance hole,24238,4443,False
+WT2182,off-road maintenance hole,50699,61692,True
+WT2203,off-road maintenance hole,73341,78804,True
+WT2204,off-road maintenance hole,73341,78807,True
+WT2205,off-road maintenance hole,73341,78803,True
+WT2247,off-road maintenance hole,5465,3130,False
+WT247,off-road maintenance hole,59228,67410,True
+WT248,off-road maintenance hole,59228,67417,True
+WT249,off-road maintenance hole,59228,67425,True
+WT250,off-road maintenance hole,59228,67436,True
+WT251,off-road maintenance hole,59228,67446,True
+WT262,off-road maintenance hole,59738,67774,True
+WT263,off-road maintenance hole,59738,67780,True
+WT264,off-road maintenance hole,59738,67790,True
+WT265,off-road maintenance hole,59738,67797,True
+WT266,off-road maintenance hole,59738,67801,True
+WT267,off-road maintenance hole,59738,67808,True
+WT268,off-road maintenance hole,59738,67812,True
+WT269,off-road maintenance hole,59738,67820,True
+WT270,off-road maintenance hole,59738,67825,True
+WT271,off-road maintenance hole,59738,67828,True
+WT3006,flow monitor,59228,67405,True
+WT6005,pump station,24238,20062,True
+OK108,trunk maintenance hole,,4534,False

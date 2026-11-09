@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
 from equity_zoning import EQ, da_values, node_moments, r2  # noqa: E402
-from hydraulics.build_greenway import OUTLET, load_network  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
 
 SRC = EQ / "zoning_onm_material"
 MIN_SHARE = 0.025

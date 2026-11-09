@@ -7,7 +7,7 @@ equity_indices.py, equity_students.py, and paper/make_paper_values.py) and zone_
 Steps:
 1. Fetch candidate socio-economic vectors for the DAs of CD 3539 from CensusMapper (cached in
    scenarios/equity/cache/; the CensusMapper API key is read as in scenarios/census_fetch.py).
-2. Take the model's own population allocation (hydraulics/build_greenway.py: pipe_population,
+2. Take the model's own population allocation (hydraulics/greenway_data.py: pipe_population,
    2021 dissemination blocks on the pipes within a set distance, by private drain connections,
    placed at each pipe's upstream node). Each block lies in one DA, so summing the blocks by DA
    gives the people of each DA in each zone, the "rest" zone around the plant included.
@@ -34,7 +34,7 @@ from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from hydraulics.build_greenway import OUTLET, load_network, pipe_population  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
 
 OUT = ROOT / "scenarios" / "equity"
 GREENWAY = ROOT / "scenarios" / "greenway"

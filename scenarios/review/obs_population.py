@@ -9,7 +9,7 @@ by e). The floor as days -> infinity is tau_P sqrt((n-1)/n).
 
 tau_P from the difference between two allocations of the 2021 census on the current network and
 zones: the paper's, by dissemination block (DB), and the same swmmbuilder rule
-(hydraulics.build_greenway.allocate) applied to the dissemination areas (DAs) of
+(hydraulics.greenway_data.allocate) applied to the dissemination areas (DAs) of
 data/census/da_2021_cd3539.gpkg. A DA counts as residential (the rule's `sewered` flag, for a
 polygon with no pipe within the distance) when at least half its people live in residential blocks.
 delta_z = ln(share_DB / share_DA) over the n hypothesis zones, centred:
@@ -44,7 +44,7 @@ def zone_populations() -> pd.DataFrame:
     """People of each zone under the block (DB) and DA allocations, same rule, current network and zones."""
     import geopandas as gpd
 
-    import hydraulics.build_greenway as bg
+    import hydraulics.greenway_data as bg
 
     net = bg.load_network(lambda m: None)
     sub = net.catchment(bg.OUTLET)

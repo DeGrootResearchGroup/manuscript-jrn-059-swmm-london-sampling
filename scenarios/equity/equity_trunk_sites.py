@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
 import greenway_design as gd  # noqa: E402
 from equity_candidates import CURRENT, design_zones  # noqa: E402
 from equity_relax import minimax_relaxed  # noqa: E402
-from hydraulics.build_greenway import OUTLET, load_network  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
 
 OUT = ROOT / "scenarios" / "equity"
 N_TARGETS = 4

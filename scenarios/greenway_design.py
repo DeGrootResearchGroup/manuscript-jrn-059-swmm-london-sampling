@@ -2,7 +2,7 @@
 (scenarios/greenway_sensitivities.py). Criterion: Ds on the zone contrasts, with the shedding rate s
 unknown.
 
-Parameters (log space): zone intensities log f_z = m + (H d)_z for the hypothesis zones (one per zone, and rest when it is not negligible), with H an
+Parameters (log space): zone shedding rates per person log(s f_z) = m + (H d)_z for the hypothesis zones (one per zone, and rest when it is not negligible), with H an
 orthonormal basis of the contrasts (columns orthogonal to 1) and d the contrasts (one fewer than the zones); m is the overall level and
 absorbs log s (f and s only appear as s f); a negligible rest zone (below REST_MIN) sits at the level m. Nuisance:
 m and log k. One 24 h composite at site c gives the row

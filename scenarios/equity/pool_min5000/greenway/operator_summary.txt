@@ -1,42 +1,14 @@
-read 10871 nodes, 11140 links, 2881 steps in 15 s; 9 links reversed, 48 change direction
-reversed: ['117084', '123778', '123994', '144515', '256232', '256233', '288644', '343487', '348489']
-reversing: ['111670', '112579', '117084', '118018', '120132', '120222', '123778', '126509', '126579', '128630', '128676', '128790', '130176', '130343', '131561', '131732', '132668', '137045', '138375', '140301', '144514', '144515', '144935', '147520', '163451', '163452', '166637', '172272', '172273', '172274']
-pruned for transport: 227 dry links dropped; cycles cut at [('348489', 4.313989218107187e-06)]; 24 stranded nodes ['6K6001', '6K6001_D', 'CV3015', 'DS7026', 'MC6004', 'MC6004_D', 'MC7012', 'MC7013', 'OS1670', 'OS6007'] (lateral 1.24 L/s, population 214)
-operator: 8 sites, 59.6 M entries, built in 56 s; max travel time 40.8 h
-contributions and d/dlog k in 20 s (k = 0.2466 /d)
-operator: 8 sites, 42.1 M entries, built in 60 s; max travel time 40.5 h
-contributions and d/dlog k in 6 s (k = 0.2466 /d)
-operator: 8 sites, 29.2 M entries, built in 50 s; max travel time 38.3 h
+read 12778 nodes, 13109 links, 2881 steps in 11 s; 9 links reversed, 67 change direction
+reversed: ['133300', '170669', '256232', '256233', '288644', '338510', '343354', '343487', '348489']
+reversing: ['111670', '126509', '126579', '128630', '128676', '128790', '131561', '131732', '131766', '140301', '144514', '144515', '144694', '144935', '144944', '144946', '144958', '163451', '163452', '166637', '169067', '170669', '170670', '170671', '170672', '170673', '172272', '172273', '172278', '172279']
+pruned for transport: 295 dry links dropped; cycles cut at [('348489', 7.970130946300504e-05), ('338510', 1.8218722280790696e-05)]; 44 stranded nodes ['6K6001', '6K6001_D', 'CV3015', 'DS7026', 'MC6004', 'MC6004_D', 'MC7012', 'MC7013', 'OS6009', 'OS6009_D'] (lateral 1.05 L/s, population 53)
+operator: 40 sites, 181.5 M entries, built in 43 s; max travel time 47.5 h
+contributions and d/dlog k in 76 s (k = 0.2466 /d)
+operator: 40 sites, 103.3 M entries, built in 38 s; max travel time 46.8 h
+contributions and d/dlog k in 18 s (k = 0.2466 /d)
+operator: 40 sites, 55.9 M entries, built in 35 s; max travel time 46.3 h
 contributions and d/dlog k in 4 s (k = 0.2466 /d)
-operator: 8 sites, 24.1 M entries, built in 52 s; max travel time 29.1 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)
-operator: 8 sites, 21.8 M entries, built in 59 s; max travel time 37.2 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)
-operator: 8 sites, 34.6 M entries, built in 53 s; max travel time 38.6 h
-contributions and d/dlog k in 5 s (k = 0.2466 /d)
-operator: 8 sites, 17.0 M entries, built in 55 s; max travel time 29.7 h
-contributions and d/dlog k in 2 s (k = 0.2466 /d)
-operator: 8 sites, 20.2 M entries, built in 48 s; max travel time 25.0 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)
-operator: 8 sites, 10.1 M entries, built in 47 s; max travel time 38.4 h
-contributions and d/dlog k in 2 s (k = 0.2466 /d)
-operator: 8 sites, 21.3 M entries, built in 55 s; max travel time 38.3 h
-contributions and d/dlog k in 2 s (k = 0.2466 /d)
-operator: 8 sites, 7.2 M entries, built in 49 s; max travel time 37.8 h
+operator: 40 sites, 163.9 M entries, built in 39 s; max travel time 44.3 h
+contributions and d/dlog k in 70 s (k = 0.2466 /d)
+operator: 2 sites, 4.2 M entries, built in 36 s; max travel time 40.3 h
 contributions and d/dlog k in 1 s (k = 0.2466 /d)
-operator: 8 sites, 20.6 M entries, built in 136 s; max travel time 24.6 h
-contributions and d/dlog k in 6 s (k = 0.2466 /d)
-operator: 8 sites, 14.5 M entries, built in 187 s; max travel time 37.5 h
-contributions and d/dlog k in 5 s (k = 0.2466 /d)
-operator: 8 sites, 6.2 M entries, built in 189 s; max travel time 24.5 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)
-operator: 8 sites, 5.1 M entries, built in 176 s; max travel time 25.5 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)
-operator: 8 sites, 37.6 M entries, built in 212 s; max travel time 40.8 h
-contributions and d/dlog k in 20 s (k = 0.2466 /d)
-operator: 8 sites, 51.1 M entries, built in 170 s; max travel time 40.4 h
-contributions and d/dlog k in 26 s (k = 0.2466 /d)
-operator: 8 sites, 51.2 M entries, built in 156 s; max travel time 40.4 h
-contributions and d/dlog k in 31 s (k = 0.2466 /d)
-operator: 1 sites, 0.7 M entries, built in 156 s; max travel time 36.7 h
-contributions and d/dlog k in 3 s (k = 0.2466 /d)

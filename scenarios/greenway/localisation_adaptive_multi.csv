@@ -1,0 +1,4 @@
+case,K,analysis,site_days_median,site_days_mean,site_days_p90,days_median,localised,null_declared,inconclusive,correct,correct_given_localised,correct_min_zone,one_of_two_alone,wrong_zone_named,first_named,first_correct,first_correct_given_named,first_site_days_median,first_days_median
+realistic,1,"robust, two hot zones",80.000,79.762,80.000,40.000,0.013,0.000,0.987,0.010,0.714,0.000,0.000,0.004,0.485,0.479,0.988,36.000,18.000
+realistic,2,"robust, two hot zones",120.000,117.802,120.000,40.000,0.060,0.000,0.940,0.042,0.710,0.000,0.000,0.017,0.662,0.633,0.956,39.000,13.000
+realistic,4,"robust, two hot zones",200.000,189.913,200.000,40.000,0.127,0.000,0.873,0.112,0.879,0.000,0.000,0.015,0.829,0.798,0.963,45.000,9.000

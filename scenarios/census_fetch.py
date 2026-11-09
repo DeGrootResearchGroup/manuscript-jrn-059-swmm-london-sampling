@@ -11,7 +11,7 @@ Output:
 - das: data/census/da_2021_cd3539.gpkg (layer "da": DA id, population and other CensusMapper fields,
   polygon geometry in EPSG:4326). The query cache is kept in data/census/cache/.
 - blocks: data/census/blocks_2021_london.gpkg, the census_polygons cache that
-  hydraulics/build_greenway.py reads (layer "polygons": every block fetched, with id, population,
+  hydraulics/greenway_data.py reads (layer "polygons": every block fetched, with id, population,
   and parent, the block's DA; layer "area": the area they were kept for, with the provenance).
 
 Run: python scenarios/census_fetch.py [das|blocks]   (both if none is named)
@@ -53,7 +53,7 @@ def das() -> None:
 
 
 def blocks() -> None:
-    import hydraulics.build_greenway as bg
+    import hydraulics.greenway_data as bg
     net = bg.load_network(lambda m: None)
     db = bg.census_blocks(net, refresh=True, api_key=api_key())
     print(f"{len(db)} blocks kept near the pipes; population {db['population'].sum():,.0f}; "

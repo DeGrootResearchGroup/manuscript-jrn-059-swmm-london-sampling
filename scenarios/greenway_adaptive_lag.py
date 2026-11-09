@@ -50,11 +50,14 @@ N_REP = gl.N_REP_ADAPT
 TAU = gl.TAU
 
 
-def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd=0.0, bias=None, record=None):
-    """One campaign. Returns (outcome, zone named, site-days, days to answer). bias: a log offset per
-    site that the truth carries on every day and the analysis does not know (None for none). record: a
-    dict that, if given, receives each morning's zone probabilities ("probs") and the analyses started
-    ("started", as (lab day, site, value))."""
+def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd=0.0, bias=None, record=None,
+             info=None):
+    """One campaign. Returns (outcome, set named, site-days, days to answer); the stopping rule and the
+    outcomes are those of ga.check_stop and ga.simulate. bias: a log offset per site that the truth carries
+    on every day and the analysis does not know (None for none). record: a dict that, if given, receives
+    each morning's probability of each zone being hot ("probs") and of each set ("set_probs"), and the
+    analyses started ("started", as (lab day, site, value)). info: a dict that, if given, receives "first",
+    the (zone, site-days, days to answer) of the first zone named, or None."""
     W, sig, nu_true = model.W, model.sigma, model.nu_true
     level = rng.normal(0, 1.0)
     n_days = ga.MAX_DAYS + 2
@@ -64,7 +67,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
     acc = [0.0, np.zeros_like(model.Dsite[0]), np.zeros_like(model.Dsite[0])]
     started = []  # (lab day, site, value)
     if record is not None:
-        record["probs"], record["started"] = [], started
+        record["probs"], record["set_probs"], record["started"] = [], [], started
 
     def w_eff(c, k):
         return k / (model.var_sel[c] + k * model.var_bg[c])
@@ -96,16 +99,19 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
 
     held = {c: [] for c in upstream}  # collection days of unanalysed composites
     last_lab = ga.MAX_DAYS + 1  # last lab day: composites of days 1-40 (lag) or batches on days 2-41 (held)
-    lp, n_known = lp0, 0
+    lp, n_known, first = lp0, 0, None
     for t in range(1, last_lab + TURNAROUND + 1):
         lp, n_known_t = posterior(t)
         if record is not None:
-            record["probs"].append(model.zone_probs(lp)[0])
+            record["probs"].append(model.zone_marginals(lp))
+            record["set_probs"].append(model.zone_probs(lp)[0])
         if n_known_t > n_known:
             n_known = n_known_t
-            pz, _ = model.zone_probs(lp)
-            if pz.max() >= ga.STOP:
-                return "localised", int(pz.argmax()), sum(1 for a, _, _ in started if a < t), t - 1
+            g, first = ga.check_stop(model, lp, first, sum(1 for a, _, _ in started if a < t), t - 1)
+            if info is not None:
+                info["first"] = first
+            if g is not None:
+                return "localised", g, sum(1 for a, _, _ in started if a < t), t - 1
         post = np.exp(lp)
         pw = post[:, None] * post[None, :] * model.mask
         if mode == "lag":
@@ -133,7 +139,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
                 add(bc)
                 started.append((t, bc, measure(bc, d)))
     pz, _ = model.zone_probs(lp)
-    return "inconclusive", int(pz.argmax()), len(started), last_lab + TURNAROUND - 1
+    return ("one named" if first else "inconclusive"), int(pz.argmax()), len(started), last_lab + TURNAROUND - 1
 
 
 def _campaigns(args):
@@ -142,14 +148,17 @@ def _campaigns(args):
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(n_rep):
-        lf = ga.truth(rng, W.shape[1], hot=zone, kappa=kw.get("kappa", ga.HOT), tau=kw.get("tau", 0.0))
+        z, z2 = zone, None
+        if kw.get("two_hot"):  # two hot zones: zone and one other, drawn at random
+            z2 = int(rng.choice([q for q in range(W.shape[1]) if q != zone]))
+        lf = ga.truth(rng, W.shape[1], hot=z, kappa=kw.get("kappa", ga.HOT), tau=kw.get("tau", 0.0), second=z2)
         # Upstream site bias (unmeasured flow): one log offset per site for the campaign; the plant and
         # its inlets, whose flows the plant measures, carry none.
         bias = rng.normal(0, kw["bias"], len(W)) * ~plant_mask if kw.get("bias") else None
-        oc, named, sd, days = simulate(model, lf, rng, plant, upstream, K, mode,
-                                       noise=kw.get("noise", "t"), level_sd=kw.get("level_sd", 0.0), bias=bias)
-        ok = (named == zone) if zone is not None else False
-        out.append((-1 if zone is None else int(zone), oc, named, int(oc == "localised" and ok), sd, days))
+        info = {}
+        oc, named, sd, days = simulate(model, lf, rng, plant, upstream, K, mode, noise=kw.get("noise", "t"),
+                                       level_sd=kw.get("level_sd", 0.0), bias=bias, info=info)
+        out.append(ga.outcome(model, [q for q in (z, z2) if q is not None], oc, named, sd, days, info.get("first")))
     return out
 
 
@@ -161,7 +170,10 @@ def run(W, sigma, plant_mask, plant, upstream, K, mode, n_rep, null=False, seed=
         return [r for part in ex.map(_campaigns, jobs) for r in part]
 
 
-def main() -> None:
+def main(analysis: str = "robust", tag: str = "") -> None:
+    """analysis: a key of ga.ANALYSES; tag is appended to the output name. With an analysis that allows
+    two hot zones, campaigns with two hot zones (the zone and one other at random) are added."""
+    two = ga.ANALYSES[analysis].get("max_hot", 1) >= 2
     sites, zones, W, _ = gd.load("flow")
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
@@ -172,9 +184,9 @@ def main() -> None:
     rows = []
 
     def row(case, K, mode, null=False, **kw):
-        d = dict(case=case, K=K, mode=mode,
+        d = dict(case=case, K=K, mode=mode, analysis=analysis,
                  **ga.summarise(run(W, sigma, plant_mask, plant, upstream, K, mode, N_REP, null=null,
-                                    seed=K, **kw)))
+                                    seed=K, analysis=analysis, **kw)))
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()}, flush=True)
         rows.append(d)
 
@@ -183,7 +195,9 @@ def main() -> None:
             row("realistic", K, mode, **real)
         row("no hot spot", 2, mode, null=True, **real)
         row("realistic + level moving daily 0.3", 2, mode, level_sd=0.3, **real)
-    pd.DataFrame(rows).to_csv(gd.OUT / "localisation_adaptive_lag.csv", index=False, float_format="%.3f")
+        if two:
+            row("two hot zones", 2, mode, two_hot=True, **real)
+    pd.DataFrame(rows).to_csv(gd.OUT / f"localisation_adaptive_lag{tag}.csv", index=False, float_format="%.3f")
 
 
 KAPPA_SWEEP = (2.0, 3.0, 5.0, 7.0, 10.0)
@@ -191,7 +205,7 @@ TAU_SWEEP = (0.3, 0.5)
 KAPPA_SEED = 9000  # setting i (tau, kappa in order) uses seed KAPPA_SEED + 10 i; run() and fixed_accuracy() take seed * 1000 + zone
 
 
-def kappa_sweep() -> None:
+def kappa_sweep(analysis: str = "robust", tag: str = "") -> None:
     """Localization against the hot-spot factor. The main results use kappa = 5, a strong, early
     local outbreak, and this reports the result as a function of kappa. The evidence puts typical excesses
     of a neighbourhood of 10,000-25,000 people over the rest of a city at about 1.5-3 and early local
@@ -200,8 +214,11 @@ def kappa_sweep() -> None:
     Plans: the held-composite adaptive campaign with K = 2 and the two fixed plans of
     greenway_localisation.py (greedy hot-spot plan, all sites x 7 days), analysed with the same posterior.
     Each (tau, kappa) setting has its own seed, KAPPA_SEED + 10 i, shared by its three plans.
+    With an analysis that allows two hot zones (a key of ga.ANALYSES), every setting is also run with two
+    hot zones, the zone and one other at random. tag is appended to the output name.
     Output: scenarios/greenway/localisation_kappa.csv.
     Run: python -u scenarios/greenway_adaptive_lag.py --kappa"""
+    two = ga.ANALYSES[analysis].get("max_hot", 1) >= 2
     import re
     import time
     sites, zones, W, _ = gd.load("flow")
@@ -220,20 +237,24 @@ def kappa_sweep() -> None:
     t0 = time.time()
     for i, (tau, kappa) in enumerate(settings):
             seed = KAPPA_SEED + 10 * i
-            r = ga.summarise(run(W, sigma, plant_mask, plant, upstream, 2, "held", N_REP, seed=seed,
-                                 kappa=kappa, tau=tau))
-            rows.append(dict(plan="adaptive, held, K=2", kappa=kappa, tau=tau, **r))
-            print(rows[-1], flush=True)
-            for name, counts in plans.items():
-                res = np.array(ga.fixed_accuracy(W, sigma, plant_mask, counts, N_REP, analysis="robust",
-                                                 seed=seed, kappa=kappa, tau=tau))
-                rows.append(dict(plan=name, kappa=kappa, tau=tau, site_days_median=sum(counts.values()),
-                                 correct=res[:, 1].mean(), best_guess=res[:, 0].mean(), correct_min_zone=res[:, 1].min()))
+            for hot_zones in ((1, 2) if two else (1,)):
+                th = dict(two_hot=True) if hot_zones == 2 else {}
+                r = ga.summarise(run(W, sigma, plant_mask, plant, upstream, 2, "held", N_REP, seed=seed,
+                                     kappa=kappa, tau=tau, analysis=analysis, **th))
+                rows.append(dict(plan="adaptive, held, K=2", hot_zones=hot_zones, kappa=kappa, tau=tau, **r))
                 print(rows[-1], flush=True)
+                for name, counts in plans.items():
+                    res = np.array(ga.fixed_accuracy(W, sigma, plant_mask, counts, N_REP, analysis=analysis,
+                                                     seed=seed, kappa=kappa, tau=tau, **th))
+                    rows.append(dict(plan=name, hot_zones=hot_zones, kappa=kappa, tau=tau,
+                                     site_days_median=sum(counts.values()), correct=res[:, 1].mean(),
+                                     best_guess=res[:, 0].mean(), correct_min_zone=res[:, 1].min(),
+                                     first_correct=res[:, 2].mean()))
+                    print(rows[-1], flush=True)
             el = time.time() - t0
             print(f"[{time.strftime('%H:%M:%S')}] setting {i + 1}/{len(settings)}, elapsed {el / 60:.1f} min, "
                   f"about {el / (i + 1) * (len(settings) - i - 1) / 60:.0f} min left", flush=True)
-    pd.DataFrame(rows).to_csv(gd.OUT / "localisation_kappa.csv", index=False, float_format="%.3f")
+    pd.DataFrame(rows).to_csv(gd.OUT / f"localisation_kappa{tag}.csv", index=False, float_format="%.3f")
 
 
 MIS_TAU = (0.2, 0.3, 0.5, 0.8)
@@ -304,14 +325,19 @@ def mismatch_sweep(analysis: str = "robust", tag: str = "") -> None:
 EX_ZONE, EX_SEEDS = "Z09", 40
 
 
-def example_campaign() -> None:
+def example_campaign(analysis: str = "robust", tag: str = "") -> None:
     """One campaign recorded day by day, for the worked example in the paper: the held-composite
     campaign with K = 2, a HOT-fold hot spot in EX_ZONE, and the realistic truth (background TAU). Of the
     first EX_SEEDS seeds, the one whose campaign names the right zone with the site-days closest to the
-    median of the main held K = 2 result (localisation_adaptive_lag.csv) is kept.
+    median of the main held K = 2 result (localisation_adaptive_lag.csv) is kept. With two hot zones allowed, the campaign
+    rarely confirms that EX_ZONE is the only hot zone, so the seed is chosen by the first zone named, against
+    the median site-days to the first naming.
     Outputs: scenarios/greenway/example_campaign_probs.csv (each morning's probability of each zone),
     example_campaign_analyses.csv (each analysis: lab day, site, and the site's share from EX_ZONE), and
     example_campaign.csv (the seed kept and how it was chosen).
+    analysis: a key of ga.ANALYSES; tag is appended to every output name, and the target is the median of
+    localisation_adaptive_lag<tag>.csv. With two hot zones allowed, the probs file gives each zone's
+    probability of being hot and example_campaign_sets<tag>.csv each set's probability.
     Run: python -u scenarios/greenway_adaptive_lag.py --example"""
     sites, zones, W, _ = gd.load("flow")
     ix = {s: k for k, s in enumerate(sites)}
@@ -319,29 +345,39 @@ def example_campaign() -> None:
     plant = ix["WT6011"]
     upstream = [k for k in range(len(sites)) if k != plant]
     plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
-    model = ga.Model(W, sigma, plant_mask, "robust")
+    model = ga.Model(W, sigma, plant_mask, analysis)
     zone = list(zones).index(EX_ZONE)
-    main_res = pd.read_csv(gd.OUT / "localisation_adaptive_lag.csv")
+    main_res = pd.read_csv(gd.OUT / f"localisation_adaptive_lag{tag}.csv")
     target = main_res[(main_res.case == "realistic") & (main_res.K == 2) & (main_res["mode"] == "held")]
-    target = float(target.site_days_median.iloc[0])
+    two = len(model.sets) > len(zones)
+    target = float(target["first_site_days_median" if two else "site_days_median"].iloc[0])
     runs = []
     for seed in range(EX_SEEDS):
         rng = np.random.default_rng(seed)
         lf = ga.truth(rng, W.shape[1], hot=zone, kappa=ga.HOT, tau=TAU)
-        rec = {}
-        oc, named, sd, days = simulate(model, lf, rng, plant, upstream, 2, "held", record=rec)
-        runs.append((seed, oc == "localised" and named == zone, sd, days, rec))
-        print(f"seed {seed + 1}/{EX_SEEDS}: {oc}, named {zones[named]}, {sd} site-days", flush=True)
-    seed, _, sd, days, rec = min((r for r in runs if r[1]), key=lambda r: (abs(r[2] - target), r[0]))
+        rec, info = {}, {}
+        oc, named, sd, days = simulate(model, lf, rng, plant, upstream, 2, "held", record=rec, info=info)
+        if two:  # the first zone named, as "only one hot zone" is rarely confirmed within the campaign
+            f = info.get("first")
+            runs.append((seed, f is not None and f[0] == zone, f[1] if f else sd, f[2] if f else days, rec, sd))
+        else:
+            runs.append((seed, oc == "localised" and model.sets[named] == (zone,), sd, days, rec, sd))
+        print(f"seed {seed + 1}/{EX_SEEDS}: {oc}, named {'+'.join(zones[q] for q in model.sets[named])}, "
+              f"{sd} site-days", flush=True)
+    seed, _, sd, days, rec, sd_total = min((r for r in runs if r[1]), key=lambda r: (abs(r[2] - target), r[0]))
     probs = pd.DataFrame(np.array(rec["probs"]), columns=list(zones))
     probs.insert(0, "morning", np.arange(1, len(probs) + 1))
-    probs.to_csv(gd.OUT / "example_campaign_probs.csv", index=False, float_format="%.5f")
+    probs.to_csv(gd.OUT / f"example_campaign_probs{tag}.csv", index=False, float_format="%.5f")
+    if len(model.sets) > len(zones):
+        sp = pd.DataFrame(np.array(rec["set_probs"]), columns=["+".join(zones[q] for q in s) for s in model.sets])
+        sp.insert(0, "morning", np.arange(1, len(sp) + 1))
+        sp.to_csv(gd.OUT / f"example_campaign_sets{tag}.csv", index=False, float_format="%.5f")
     an = pd.DataFrame([(a, sites[c], W[c, zone]) for a, c, _ in rec["started"]],
                       columns=["lab_day", "site", f"share_from_{EX_ZONE}"])
-    an.to_csv(gd.OUT / "example_campaign_analyses.csv", index=False, float_format="%.4f")
+    an.to_csv(gd.OUT / f"example_campaign_analyses{tag}.csv", index=False, float_format="%.4f")
     named_ok = sum(r[1] for r in runs)
     pd.Series(dict(zone=EX_ZONE, seed=seed, seeds=EX_SEEDS, seeds_named_right=named_ok, site_days=sd,
-                   target_site_days=target)).to_csv(gd.OUT / "example_campaign.csv", header=["value"],
+                   target_site_days=target, site_days_total=sd_total, first_named_day=days)).to_csv(gd.OUT / f"example_campaign{tag}.csv", header=["value"],
                                                     index_label="item")
     print(f"kept seed {seed}: {sd} site-days (target {target:g}), named on morning {len(probs)}; "
           f"{named_ok} of {EX_SEEDS} seeds named {EX_ZONE}", flush=True)

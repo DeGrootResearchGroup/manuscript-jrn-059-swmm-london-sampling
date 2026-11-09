@@ -13,7 +13,7 @@ population-weighted mean indicator and M the catchment mean (Ward's criterion). 
 qualifies; what is left forms the 'rest' zone around the plant, as in scenarios/propose_zones.py.
 'rest' is a hypothesis zone like the others (greenway_design.py keeps it when it carries at least
 REST_MIN of the plant composite). Indicator per node: the population-weighted mean of the DA values
-of the people loaded there (the model's block allocation, hydraulics/build_greenway.py:
+of the people loaded there (the model's block allocation, hydraulics/greenway_data.py:
 pipe_population, with each block taking its DA's value).
 
 Score of a zoning: R^2, the share of the person-level variance of the DA indicator that lies between
@@ -35,7 +35,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from hydraulics.build_greenway import OUTLET, load_network, pipe_population  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
 
 EQ = ROOT / "scenarios" / "equity"
 LO, HI = 0.05, 0.20  # as propose_zones.py

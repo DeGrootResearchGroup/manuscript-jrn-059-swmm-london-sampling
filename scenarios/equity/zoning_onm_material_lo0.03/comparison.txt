@@ -1,22 +1,21 @@
-indicator onm_material; catchment mean 0.2144
-main trunk zoning: 13 zones + rest, R^2 = 0.193, zone means -0.439 to 0.900
-indicator zoning (zone size 3%-20%):  15 zones + rest, R^2 = 0.346, zone means -0.436 to 1.869
-cut nodes shared with the main zoning: ['CV2', 'WT1392', 'WT6011']
+indicator onm_material; catchment mean 0.2318
+main trunk zoning: 12 zones + rest, R^2 = 0.199, zone means -0.426 to 1.172
+indicator zoning (zone size 3%-20%):  14 zones + rest, R^2 = 0.259, zone means -0.506 to 0.979
+cut nodes shared with the main zoning: ['WT6011']
 
 zone cut_node  population  share  nodes                cut_name  onm_material
- E01    DS432   6,138.392  0.032    383                                 1.869
- E02   WM1530  37,612.316  0.195   2494                                -0.436
- E03    WO605  25,094.688  0.130    951                                 0.765
- E04    WR278   8,502.585  0.044    645                                 0.909
- E05    OK329  10,426.865  0.054    529                                -0.368
- E06      CV2  12,442.929  0.064    841                                -0.306
- E07   OS2208   6,150.627  0.032    361                                 1.057
- E08   OS1424  16,871.153  0.087    962                                -0.192
- E09     OK47  11,230.577  0.058    414                                 0.599
- E10    DS429   6,237.741  0.032    484                                 0.676
- E11     WT81  15,971.623  0.083   1243                                -0.006
- E12    WT262   9,297.838  0.048    258                                 1.019
- E13   WT1420  14,113.656  0.073    535                                 0.041
- E14   WT7030  10,463.528  0.054    574                                 0.151
- E15   WT1392   2,555.419  0.013    134                                 0.504
-rest   WT6011       0.000  0.000      5 Greenway Low Level P.S.           NaN
+ E01   WM1530  38,317.309  0.164   2521                                -0.423
+ E02   WO6001  42,834.432  0.183   2243      DINGMAN CREEK P.S.         0.776
+ E03   OS1305  20,945.166  0.089   1287                                 0.779
+ E04   WT2366   7,937.396  0.034    738                                -0.506
+ E05    WT262   8,966.266  0.038    258                                 0.979
+ E06    OK329   9,665.486  0.041    529                                -0.377
+ E07      CV2  13,022.632  0.056    841                                -0.243
+ E08    DN274   7,034.461  0.030    352                                 0.818
+ E09     OK47  15,324.557  0.065    414                                 0.571
+ E10   OS1135  20,124.128  0.086    985                                -0.015
+ E11    OK451   8,459.791  0.036    339                                -0.148
+ E12   WT1142  16,166.417  0.069    790                                -0.040
+ E13   WT1077   7,079.097  0.030    323                                 0.103
+ E14   WT1329  10,322.484  0.044    558                                 0.331
+rest   WT6011   8,060.929  0.034    579 Greenway Low Level P.S.         0.812

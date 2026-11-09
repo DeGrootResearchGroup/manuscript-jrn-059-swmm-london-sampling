@@ -1,9 +1,9 @@
 plan,site_days,analysis,truth,correct,correct_min_zone,correct_confident
-"greedy hot-spot, 52 site-days",52,naive,realistic,0.556,0.400,0.167
-"greedy hot-spot, 52 site-days",52,robust,realistic,0.619,0.400,0.069
-"all 15 sites, 3 days",45,naive,realistic,0.525,0.125,0.281
-"all 15 sites, 3 days",45,robust,realistic,0.623,0.200,0.117
-"all 15 sites, 7 days",105,naive,realistic,0.687,0.350,0.485
-"all 15 sites, 7 days",105,robust,realistic,0.787,0.550,0.356
-"all 15 sites, 14 days",210,naive,realistic,0.829,0.625,0.688
-"all 15 sites, 14 days",210,robust,realistic,0.892,0.675,0.573
+"greedy hot-spot, 40 site-days",40,naive,realistic,0.531,0.250,0.181
+"greedy hot-spot, 40 site-days",40,robust,realistic,0.590,0.250,0.060
+"all 16 sites, 3 days",48,naive,realistic,0.596,0.300,0.335
+"all 16 sites, 3 days",48,robust,realistic,0.675,0.325,0.160
+"all 16 sites, 7 days",112,naive,realistic,0.769,0.475,0.583
+"all 16 sites, 7 days",112,robust,realistic,0.837,0.500,0.415
+"all 16 sites, 14 days",224,naive,realistic,0.848,0.625,0.777
+"all 16 sites, 14 days",224,robust,realistic,0.929,0.750,0.667

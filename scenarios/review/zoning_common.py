@@ -34,7 +34,7 @@ import scipy.sparse.linalg as spla
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import scenarios.greenway_design as gd  # noqa: E402
-from hydraulics.build_greenway import OUTLET, load_network, pipe_population  # noqa: E402
+from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
 
 OUT = ROOT / "scenarios" / "review"
 HOT = gd.HOT
@@ -79,7 +79,7 @@ def node_population() -> pd.Series:
 
 @lru_cache(maxsize=1)
 def node_da_population() -> pd.DataFrame:
-    """Long table (node, da, ct, population): the block allocation of build_greenway.pipe_population
+    """Long table (node, da, ct, population): the block allocation of greenway_data.pipe_population
     summed by DA (blocks nest in DAs), each pipe's people at its upstream node. A pipe serving several
     blocks has a row for each. ct is the census tract (CensusMapper 'ruid') of the DA."""
     import geopandas as gpd

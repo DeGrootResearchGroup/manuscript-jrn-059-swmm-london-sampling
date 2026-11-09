@@ -6,13 +6,16 @@ variation between zones, and no hypothesis of "no localized hot spot". Its stopp
 calibrated only when the data followed that model exactly, and it could sample one site twice on the
 same day as if the two were independent composites.
 
-Hypotheses. h = (zone i, factor kappa) for every zone and kappa in KAPPAS, with equal prior. The
-variants "robust + null" add h = null (no zone above the others) with prior P_NULL or 0.2. Without
+Hypotheses. h = (set g of hot zones, factor kappa) for every set and kappa in KAPPAS. In the one-zone
+analyses the sets are the single zones, with equal prior. In "robust, two hot zones" they are every
+single zone and every pair of zones, the zones of a pair sharing one kappa, with prior P_TWO on the
+pairs and 1 - P_TWO on the single zones, spread evenly within each. The variants "robust + null" add
+h = null (no zone above the others) with prior P_NULL or 0.2. Without
 an explicit null, a campaign with no hot spot mostly ends inconclusive, because a factor of 2 in one
 zone is hard to tell from the background (false localizations are reported).
 
 Observation model of the analysis, for composite c at site s(c) under hypothesis h:
-    y_c = level + ln(1 + (kappa - 1) W_s,i) + (What_h u)_s + e_c,
+    y_c = level + ln(1 + (kappa - 1) sum_{i in g} W_s,i) + (What_h u)_s + e_c,
     u ~ N(0, TAU_A^2 I) background log shedding of each zone, the same on every day,
     e_c ~ t_nu(scale s_s), nu = NU_PLANT at the plant and inlets and NU_UP upstream (Student-t fits
     to daily N1 residuals after the April 2023 extraction switch, scenarios/review/noise_scaling.py,
@@ -25,11 +28,15 @@ approximation at the posterior mode of (level, u), found by iteratively reweight
 with the expected Fisher information of the t errors in the determinant.
 
 Campaign. Each day the plant and K different upstream sites are sampled (no site twice on one
-day). Sites are chosen one at a time to maximize sum_{h,h'} p_h p_h' [zone(h) != zone(h')]
+day). Sites are chosen one at a time to maximize sum_{h,h'} p_h p_h' [set(h) != set(h')]
 (1 - exp(-D_hh'^2 / 8)), D the Gaussian separation of the predictions at the robust sigma (the null
-counts as its own zone; hypotheses that differ only in kappa need not be separated). The campaign
-stops when one zone's posterior (summed over kappa) reaches STOP ("localised"), when the null's
-reaches STOP ("no localized hot spot"), or after MAX_DAYS days ("inconclusive"). The separation
+counts as its own set; hypotheses that differ only in kappa need not be separated). With one-zone
+sets, the campaign stops when one zone's posterior (summed over kappa) reaches STOP ("localised"),
+when the null's reaches STOP ("no localized hot spot"), or after MAX_DAYS days ("inconclusive"). With
+pairs, a zone is named when its probability of being hot (summed over every set holding it) reaches
+STOP, and the campaign goes on until a second zone's does (the pair is named, "localised") or the
+named zone alone reaches STOP ("localised"); otherwise it ends at MAX_DAYS with the zone named ("one
+named") or none ("inconclusive"); see check_stop. The separation
 counts the background: k composites at site s weigh k / (sigma_s^2 + k tau^2 sum_z W_s,z^2), since
 the background is the same on every day and does not average out.
 
@@ -42,6 +49,7 @@ background, and no null) for comparison.
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -80,7 +88,12 @@ ANALYSES = {
     "t only": dict(t=True, tau=0.0, kappas=None, p_null=0.0),
     "background only": dict(t=False, tau=TAU_A, kappas=None, p_null=0.0),
     "kappa unknown only": dict(t=False, tau=0.0, kappas=KAPPAS, p_null=0.0),
+    # Up to two hot zones: every single zone and every pair of zones, the zones of a pair sharing one
+    # factor from KAPPAS (for tractability; the method does not require a shared factor), with prior
+    # P_TWO on two hot zones and 1 - P_TWO on one, spread evenly within each.
+    "robust, two hot zones": dict(t=True, tau=TAU_A, kappas=KAPPAS, p_null=0.0, max_hot=2),
 }
+P_TWO = 0.5
 
 
 class Model:
@@ -93,13 +106,24 @@ class Model:
         self.nz = nz
         self.nu_true = np.where(plant_mask, NU_PLANT, NU_UP)  # t errors of the simulated truth
         kappas = a["kappas"] or (HOT,)
-        kap, lab = [k for _ in range(nz) for k in kappas], [i for i in range(nz) for _ in kappas]
+        # Hypothesis sets of hot zones: every single zone and, with max_hot = 2, every pair. A hypothesis
+        # is a set and a factor; its label is the index of its set in self.sets.
+        self.sets = [(i,) for i in range(nz)]
+        if a.get("max_hot", 1) >= 2:
+            self.sets += list(combinations(range(nz), 2))
+        kap = [k for _ in self.sets for k in kappas]
+        lab = [g for g in range(len(self.sets)) for _ in kappas]
         n_alt = len(kap)
+        size = np.array([len(self.sets[g]) for g in lab])
+        if a.get("max_hot", 1) >= 2:
+            prior = np.where(size == 1, (1 - P_TWO) / (size == 1).sum(), P_TWO / (size == 2).sum())
+        else:
+            prior = np.full(n_alt, 1.0 / n_alt)
         if a["p_null"] > 0:
             kap.append(1.0); lab.append(-1)
-            self.log_prior = np.r_[np.full(n_alt, np.log((1 - a["p_null"]) / n_alt)), np.log(a["p_null"])]
+            self.log_prior = np.r_[np.log((1 - a["p_null"]) * prior), np.log(a["p_null"])]
         else:
-            self.log_prior = np.full(n_alt, -np.log(n_alt))
+            self.log_prior = np.log(prior)
         if a["t"]:
             self.nu = self.nu_true.astype(float)
             self.scale = t_scale(sigma, self.nu)
@@ -112,7 +136,7 @@ class Model:
         F = np.ones((H, nz))
         for h in range(H):
             if lab[h] >= 0:
-                F[h, lab[h]] = kap[h]
+                F[h, list(self.sets[lab[h]])] = kap[h]
         mix = W[:, None, :] * F[None, :, :]                   # (sites, H, zones)
         tot = mix.sum(axis=2)
         self.Y = np.log(tot)                                  # (sites, H); the null row is 0
@@ -159,14 +183,58 @@ class Model:
         return lp - np.logaddexp.reduce(lp)
 
     def zone_probs(self, lp: np.ndarray) -> tuple[np.ndarray, float]:
+        """Probability of each hypothesis set (summed over kappa), and of the null. With one hot zone
+        per hypothesis the sets are the zones, in zone order."""
         post = np.exp(lp)
-        pz = np.bincount(self.label[self.label >= 0], weights=post[self.label >= 0], minlength=self.nz)
+        pz = np.bincount(self.label[self.label >= 0], weights=post[self.label >= 0], minlength=len(self.sets))
         return pz, float(post[self.label < 0].sum())
 
+    def zone_marginals(self, lp: np.ndarray) -> np.ndarray:
+        """Probability that each zone is hot, summed over every set that contains it."""
+        ps, _ = self.zone_probs(lp)
+        out = np.zeros(self.nz)
+        for g, s in enumerate(self.sets):
+            out[list(s)] += ps[g]
+        return out
 
-def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0):
-    """One campaign. truth_lf: true log shedding of each zone. Returns (outcome, zone named,
-    site-days, days); outcome is 'localised', 'null', or 'inconclusive'."""
+    def set_index(self, zones) -> int:
+        """Index in self.sets of the set of hot zones (-1 for none, or for a set the model lacks)."""
+        key = tuple(sorted(int(z) for z in zones))
+        return self.sets.index(key) if key in self.sets else -1
+
+
+def check_stop(model, lp, first, sd, day):
+    """The stopping rule, applied each time new results are known. Returns (the index in model.sets of
+    the set named, or None to go on; first), where first records (zone, site-days, day) the first time a
+    zone is named.
+
+    With one hot zone per hypothesis, a zone is named, and the campaign stops, when its probability
+    reaches STOP. With up to two hot zones, a zone is named when its probability of being hot, summed over
+    every set that contains it, reaches STOP; the campaign goes on until a second zone's also reaches STOP
+    (the pair is named) or the set holding the named zone alone reaches STOP (one hot zone is decided)."""
+    ps, _ = model.zone_probs(lp)
+    if len(model.sets) == model.nz:
+        if ps.max() >= STOP:
+            g = int(ps.argmax())
+            return g, first or (g, sd, day)
+        return None, first
+    marg = model.zone_marginals(lp)
+    if first is None and marg.max() >= STOP:
+        first = (int(marg.argmax()), sd, day)
+    hot = np.flatnonzero(marg >= STOP)
+    if len(hot) >= 2:
+        return model.set_index(hot[np.argsort(-marg[hot])[:2]]), first
+    alone = [g for g, s in enumerate(model.sets) if len(s) == 1 and ps[g] >= STOP]
+    if alone:
+        return alone[0], first
+    return None, first
+
+
+def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, info=None):
+    """One campaign. truth_lf: true log shedding of each zone. Returns (outcome, set named, site-days,
+    days); outcome is 'localised' (a set decided by check_stop), 'one named' (a zone named but whether there
+    is a second not decided by MAX_DAYS), 'null', or 'inconclusive'. info: a dict that, if given, receives
+    "first", the (zone, site-days, day) of the first zone named, or None."""
     W, sig, nu_true = model.W, model.sigma, model.nu_true
     level = rng.normal(0, 1.0)
     idx, y = [], []
@@ -174,6 +242,8 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0):
     H = len(model.kappa)
     n = np.zeros(len(W))
     A0, A1, A2 = 0.0, np.zeros((H, H)), np.zeros((H, H))
+
+    first = None
 
     def w_eff(c, k):
         """Information weight of k composites at site c: noise averages over days, background doesn't."""
@@ -213,13 +283,37 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0):
                 e = sig[c] * rng.normal()
             idx.append(c); y.append(level + shift + mu + e)
         lp = model.log_posterior(np.array(idx), np.array(y))
-        pz, pn = model.zone_probs(lp)
-        if pz.max() >= STOP:
-            return "localised", int(pz.argmax()), len(idx), day
-        if pn >= STOP:
+        g, first = check_stop(model, lp, first, len(idx), day)
+        if info is not None:
+            info["first"] = first
+        if g is not None:
+            return "localised", g, len(idx), day
+        if model.zone_probs(lp)[1] >= STOP:
             return "null", -1, len(idx), day
     pz, pn = model.zone_probs(lp)
-    return "inconclusive", int(pz.argmax()), len(idx), MAX_DAYS
+    return ("one named" if first else "inconclusive"), int(pz.argmax()), len(idx), MAX_DAYS
+
+
+def outcome(model, true_zones, oc, named, sd, days, first=None):
+    """One campaign's result row: (truth, outcome, set named, correct, site-days, days, one of two named
+    alone, a wrong zone named, a first zone named, the first zone named is hot, its site-days, its day).
+    truth is the index of the true set of hot zones in model.sets, -1 for no hot spot, and -2 for a set the
+    model does not hold (two hot zones under a one-zone model). Correct means the set decided is exactly
+    the true set. first is (zone, site-days, day) from check_stop, or None."""
+    tz = {int(z) for z in true_zones}
+    g = -1 if not tz else model.set_index(tz)
+    if tz and g < 0:
+        g = -2
+    named_set = set(model.sets[named]) if named >= 0 else set()
+    loc = oc == "localised"
+    ok = loc and named_set == tz
+    partial = loc and len(tz) == 2 and len(named_set) == 1 and named_set <= tz
+    wrong = loc and bool(named_set - tz)
+    if first is None:
+        f = (0, 0, np.nan, np.nan)
+    else:
+        f = (1, int(first[0] in tz), first[1], first[2])
+    return (g, oc, named, int(ok), sd, days, int(partial), int(wrong), *f)
 
 
 def fixed_plan(model, truth_lf, rng, counts, noise="t"):
@@ -232,8 +326,10 @@ def fixed_plan(model, truth_lf, rng, counts, noise="t"):
         e = t_scale(sig[idx], nu_true[idx]) * rng.standard_t(nu_true[idx])
     else:
         e = sig[idx] * rng.normal(size=len(idx))
-    pz, pn = model.zone_probs(model.log_posterior(idx, rng.normal() + mu + e))
-    return (int(pz.argmax()) if pz.max() >= pn else -1), bool(pz.max() >= STOP)
+    lp = model.log_posterior(idx, rng.normal() + mu + e)
+    pz, pn = model.zone_probs(lp)
+    g, first = check_stop(model, lp, None, len(idx), 0)
+    return (int(pz.argmax()) if pz.max() >= pn else -1), g is not None and g == int(pz.argmax()), first
 
 
 def truth(rng, nz, hot=None, kappa=HOT, tau=0.0, second=None):
@@ -254,10 +350,10 @@ def _campaigns(args):
         if kw.get("two_hot"):
             z, z2 = rng.choice(W.shape[1], 2, replace=False)
         lf = truth(rng, W.shape[1], hot=z, kappa=kw.get("kappa", HOT), tau=kw.get("tau", 0.0), second=z2)
+        info = {}
         oc, named, sd, days = simulate(model, lf, rng, plant, upstream, K, noise=kw.get("noise", "t"),
-                                       level_sd=kw.get("level_sd", 0.0))
-        ok = named in (z, z2) if z is not None else False
-        out.append((-1 if z is None else int(z), oc, named, int(oc == "localised" and ok), sd, days))
+                                       level_sd=kw.get("level_sd", 0.0), info=info)
+        out.append(outcome(model, [q for q in (z, z2) if q is not None], oc, named, sd, days, info.get("first")))
     return out
 
 
@@ -274,15 +370,24 @@ def run_campaigns(W, sigma, plant_mask, plant, upstream, K, n_rep, analysis="rob
 
 
 def summarise(rows) -> dict:
-    a = np.array([(r[0], r[1] == "localised", r[1] == "null", r[1] == "inconclusive", r[3], r[4], r[5])
-                  for r in rows], dtype=float)
-    zone, loc, nul, inc, ok, sd, days = a.T
+    """Summary of result rows from outcome(). truth -1 marks campaigns with no hot spot."""
+    a = np.array([(r[0], r[1] == "localised", r[1] == "null", r[1] in ("inconclusive", "one named"), r[3], r[4],
+                   r[5], r[6], r[7], r[8], r[9], r[10], r[11]) for r in rows], dtype=float)
+    zone, loc, nul, inc, ok, sd, days, partial, wrong, fn, fok, fsd, fdays = a.T
     d = dict(site_days_median=np.median(sd), site_days_mean=sd.mean(), site_days_p90=np.quantile(sd, 0.9),
              days_median=np.median(days), localised=loc.mean(), null_declared=nul.mean(), inconclusive=inc.mean())
-    if (zone >= 0).any():
+    if (zone != -1).any():
         d["correct"] = ok.mean()
         d["correct_given_localised"] = ok.sum() / max(loc.sum(), 1)
         d["correct_min_zone"] = min(ok[zone == z].mean() for z in np.unique(zone))
+        d["one_of_two_alone"] = partial.mean()
+        d["wrong_zone_named"] = wrong.mean()
+        # The first zone named (with one hot zone per hypothesis, the zone the campaign stops on).
+        d["first_named"] = fn.mean()
+        d["first_correct"] = fok.mean()
+        d["first_correct_given_named"] = fok.sum() / max(fn.sum(), 1)
+        d["first_site_days_median"] = np.nanmedian(fsd) if fn.any() else np.nan
+        d["first_days_median"] = np.nanmedian(fdays) if fn.any() else np.nan
     else:
         d["false_localisation"] = loc.mean()
     return d
@@ -292,17 +397,24 @@ def _fixed(args):
     (W, sigma, plant_mask, analysis, counts, zone, n_rep, seed, kw) = args
     model = Model(W, sigma, plant_mask, analysis)
     rng = np.random.default_rng(seed)
-    hits = conf = 0
+    hits = conf = first_ok = 0
     for _ in range(n_rep):
-        lf = truth(rng, W.shape[1], hot=zone, kappa=kw.get("kappa", HOT), tau=kw.get("tau", 0.0))
-        named, sure = fixed_plan(model, lf, rng, counts, noise=kw.get("noise", "t"))
-        hits += named == zone
-        conf += sure and named == zone
-    return hits / n_rep, conf / n_rep
+        z, z2 = zone, None
+        if kw.get("two_hot"):
+            z, z2 = rng.choice(W.shape[1], 2, replace=False)
+        lf = truth(rng, W.shape[1], hot=z, kappa=kw.get("kappa", HOT), tau=kw.get("tau", 0.0), second=z2)
+        named, sure, first = fixed_plan(model, lf, rng, counts, noise=kw.get("noise", "t"))
+        tz = {int(q) for q in (z, z2) if q is not None}
+        ok = named >= 0 and set(model.sets[named]) == tz
+        hits += ok
+        conf += sure and ok
+        first_ok += first is not None and first[0] in tz
+    return hits / n_rep, conf / n_rep, first_ok / n_rep
 
 
 def fixed_accuracy(W, sigma, plant_mask, counts, n_rep, analysis="robust", seed=0, workers=10, **kw):
-    """Per zone: P(the most probable zone is the hot one), P(it is and its posterior reaches STOP)."""
+    """Per zone: P(the most probable set is the true one), P(it is and check_stop decides it), and
+    P(a zone is named by check_stop and is hot)."""
     jobs = [(W, sigma, plant_mask, analysis, counts, z, n_rep, seed * 1000 + z, kw) for z in range(W.shape[1])]
     with ProcessPoolExecutor(max_workers=workers) as ex:
         return list(ex.map(_fixed, jobs))
