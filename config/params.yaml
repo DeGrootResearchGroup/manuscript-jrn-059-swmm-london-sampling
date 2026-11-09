@@ -15,18 +15,22 @@ hydraulics:
   min_velocity_m_s: 1.0e-4   # floor for dry/stagnant links in the parcel march
 
 loading:
-  litres_per_person_day: 230         # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3, §3.8–3.9
+  litres_per_person_day: 184         # DATA: Ontario residential potable water use per person served, 2024 [statcan2026water]
+                                     #   (Statistics Canada, Survey of Drinking Water Plants, Table 38-10-0271-01; 187 in 2021,
+                                     #   the plant data are from 2022-23). The City design value, 230 L (DSRM 2024, Ch. 3,
+                                     #   s. 3.8-3.9), includes a design margin and left almost no flow for the non-residential
+                                     #   zones once the loading was calibrated.
   industrial_sheds: false            # PLACEHOLDER
   block_pipe_distance_m: 30          # each 2021 dissemination block's people go to the Built SAN gravity pipes within this
                                      #   distance of the block, by drain connections (15 m gives zone shares within 0.15 points)
   block_nearest_max_m: 500           # a mainly residential block with no pipe that close goes to its nearest pipe if within
                                      #   this distance (private sewers); other blocks and farther ones contribute no one
-  # Sanitary diurnal multipliers, hours 0–23, unit mean. LIT: Butler, Friedler &
-  # Gatt 1995 [butler1995], Fig. 1, England per-capita household discharge, hourly means of the 10-min
-  # curve, digitized by hydraulics/diurnal/digitize_butler1995.py (checks: max/mean 3.47 vs 3.48,
-  # 101.9 vs 101 L/head/d). Applied at every loaded node.
-  diurnal_pattern: [0.563, 0.167, 0.023, 0.029, 0.092, 0.173, 1.027, 2.902, 3.061, 1.694, 1.089, 0.992,
-                    0.670, 0.753, 0.758, 0.728, 0.903, 1.119, 1.491, 1.551, 1.218, 0.900, 1.036, 1.062]
+  # Sanitary diurnal multipliers, hours 0–23, unit mean. DATA: Abu-Bakar, Williams & Hallett 2021 [abubakar2021],
+  # Fig. 1d, hourly mean water use of 11,528 smart-metered households in England, January–May 2020, as printed on
+  # the bars (hydraulics/diurnal/abubakar2021_fig1d.csv), divided by their mean (14.24 L/h). The period includes the
+  # first two months of the COVID-19 lockdown, which moved the morning peak later. Applied at every loaded node.
+  diurnal_pattern: [0.541, 0.309, 0.204, 0.176, 0.183, 0.183, 0.302, 0.583, 1.067, 1.538, 1.727, 1.699,
+                    1.538, 1.397, 1.264, 1.159, 1.138, 1.243, 1.439, 1.664, 1.538, 1.257, 0.997, 0.857]
   infiltration_L_s_ha: 0.1           # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3.
                                      #   For comparison only: over the 8,244 ha footprint it gives 824 L/s, above the plant's
                                      #   dry-day minimum flow in most months, so the model uses infiltration_L_s instead
@@ -35,10 +39,9 @@ loading:
   # hydraulics/calibrate_loading.py so that the model's routed outlet minimum/mean equals the plant's dry-day median and
   # its mean equals the plant's dry-weather flow (calibration block). The routed residential and non-residential flow
   # still arriving at the minimum is the allowance for night-time wastewater.
-  infiltration_L_s: 635.0            # DATA, calibrated 2026-11-04 (hydraulics/calibrate_loading.py, 4 runs): the runs
-                                     #   moved G over 618-638 L/s around this starting value, about the +-2 L/s run-to-run
-                                     #   noise, without meeting the 2 L/s test, so the starting value is kept (47 % of
-                                     #   dry-weather flow, 0.077 L/s/ha over the footprint; a = 0.18 in the run analysed)
+  infiltration_L_s: 613.3            # DATA, calibrated (hydraulics/calibrate_loading.py, slot surcharge, 184 L/person/day,
+                                     #   [abubakar2021] pattern): converged in 3 runs to the 2 L/s test (46 % of dry-weather
+                                     #   flow, 0.065 L/s/ha over the 9,448 ha footprint; a = 0.19)
   # Non-residential flow in the City's commercial, institutional, and industrial zones (data/Zoning_Areas.geojson,
   # GeneralizedLandUse; zone areas clipped to the network footprint), shared over each zone's pipes by length and lumped
   # at their upstream nodes. It carries no biomarker. The City's design allowances (Design Specifications & Requirements
@@ -47,7 +50,7 @@ loading:
   nonresidential:
     zoning: data/Zoning_Areas.geojson
     weights_L_ha_day: {COMMERCIAL: 23000, INSTITUTIONAL: 23000, INDUSTRIAL: 20000}
-    total_L_s: 174.0                 # DATA, calibrated with infiltration_L_s (13 % of dry-weather flow; about 0.42 of
+    total_L_s: 232.4                 # DATA, calibrated with infiltration_L_s (17 % of dry-weather flow; about 0.40 of
                                      #   the City allowances, 23,000 and 20,000 L/ha/d, on the zoned areas)
     # Hourly multipliers, hours 0-23, unit mean (measured water demand; indoor use reaches the sewer within minutes).
     # LIT: commercial = mean of the shop, catering, and office profiles of [lodi2026], Fig. 7 (hourly values read from the
@@ -77,7 +80,7 @@ network:
     invert_fill: interpolate
     headwater_slope: 0.005
     size_fill: downstream
-    shape_codes: {S: CIRCULAR}       # meaning of 'S' not documented; taken as circular
+    shape_codes: {"": CIRCULAR, S: CIRCULAR}  # meanings of 'S' and of a blank code not documented; both taken as circular
     force_main_discharge: london_design   # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: 200 mm above the receiving invert
   manning_n: 0.013                   # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3; all gravity pipes
   pumps: ideal                       # ideal pump per station, no wet-well storage; force mains as conduits

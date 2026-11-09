@@ -23,6 +23,10 @@ DRY_STEP             00:01:00
 ROUTING_STEP         5
 ALLOW_PONDING        NO
 INERTIAL_DAMPING     NONE
+;;Preissmann slot for full (pressurized) conduits, chiefly the force mains below the ideal pumps: the
+;;default surcharge algorithm failed to converge at the pump discharge nodes on over 99 % of steps
+;;(EPA, Addendum to the SWMM Reference Manual Vol. II, 2022, Sec. 1 and 4).
+SURCHARGE_METHOD     SLOT
 VARIABLE_STEP        0.75
 LENGTHENING_STEP     5
 MIN_SURFAREA         0

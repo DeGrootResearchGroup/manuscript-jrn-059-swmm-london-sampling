@@ -5,7 +5,7 @@ there."""
 import numpy as np
 import pytest
 
-from hydraulics import build_greenway as bg
+from hydraulics import greenway_data as bg
 from hydraulics.calibrate_loading import solve_totals
 
 

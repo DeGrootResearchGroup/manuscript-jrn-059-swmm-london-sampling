@@ -1,0 +1,28 @@
+# Abu-Bakar, Williams & Hallett (2021), npj Clean Water 4:13, doi:10.1038/s41545-021-00103-8, Fig. 1d:
+# hourly mean household water consumption (L/hour), 11,528 smart-metered households in England, January-May 2020.
+# Values as printed on the bars (read from the PDF's text layer, not digitized); the hour is the start of the hour.
+hour,mean_L_per_hour
+0,7.7
+1,4.4
+2,2.9
+3,2.5
+4,2.6
+5,2.6
+6,4.3
+7,8.3
+8,15.2
+9,21.9
+10,24.6
+11,24.2
+12,21.9
+13,19.9
+14,18.0
+15,16.5
+16,16.2
+17,17.7
+18,20.5
+19,23.7
+20,21.9
+21,17.9
+22,14.2
+23,12.2

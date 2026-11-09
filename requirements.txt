@@ -1,6 +1,6 @@
 # Python 3.13. aquakin and swmmbuilder are the group's libraries (DeGrootResearchGroup on GitHub).
-aquakin==0.1.0
-swmmbuilder[census] @ git+https://github.com/DeGrootResearchGroup/swmmbuilder@dc3868f146b98d7f3f5d6d91a633df7109f71bf8  # main after PR 129 (#123 small fixes); a release when one is cut
+aquakin==0.2.0                 # aquakin.design_criterion (scenarios/greenway_design.py) is new in 0.2.0
+swmmbuilder[census] @ git+https://github.com/DeGrootResearchGroup/swmmbuilder@eb78010dbec96eaedfa0d8c87e18780f1b01fd9b  # main after PR 171 (corrections, node loading, summaries, pump stations found, schema design rules); a release when one is cut
 pyswmm==2.2.0
 swmm-toolkit==0.17.0
 jax==0.12.0.1

@@ -20,7 +20,7 @@ from rasterio.windows import Window, from_bounds
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import hydraulics.build_greenway as bg  # noqa: E402
+import hydraulics.greenway_data as bg  # noqa: E402
 
 URL = "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/8_1-mosaic-1m-dtm.tif"
 MARGIN_M = 100

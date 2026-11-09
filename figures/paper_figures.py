@@ -16,7 +16,7 @@ Figures:
                          fitted Student-t and a normal with the same typical spread (SI)
 - fig_map_separability.pdf  per zone, how many other zones a single hot spot there is separable from,
                          for three plans (small multiples)
-- fig_map_uncertainty.pdf   per zone, the standard deviation of its log shedding for three plans
+- fig_map_uncertainty.pdf   per zone, the standard deviation of its log shedding factor for three plans
 - fig_localisation.pdf   probability of naming the hot zone against site-days (fixed and adaptive plans),
                          and site-days needed against upstream noise
 - fig_zones_onmarg.pdf   the ON-Marg alternative zoning, its candidate sites and its hot-spot plan
@@ -206,7 +206,7 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
     """The network coloured by zone, pipe width by upstream population: the base of the zone maps.
     label(z) gives a zone's label text (default its name). Returns fig, ax, nodes, the width legend, and
     the zone and plant labels for place_labels."""
-    from hydraulics.build_greenway import OUTLET, load_network
+    from hydraulics.greenway_data import OUTLET, load_network
     net = load_network(lambda msg: None)
     sub = net.catchment(OUTLET)
     G = sub.graph
@@ -479,7 +479,7 @@ NOT_IDENT = "#d9d8d4"
 
 class ZoneMap:
     def __init__(self):
-        from hydraulics.build_greenway import OUTLET, load_network
+        from hydraulics.greenway_data import OUTLET, load_network
         net = load_network(lambda msg: None)
         sub = net.catchment(OUTLET)
         self.G = G = sub.graph
@@ -617,7 +617,7 @@ def fig_zone_maps():
     fig.savefig(OUT / "fig_map_separability.pdf")
     plt.close(fig)
 
-    # Map 2: standard deviation of each zone's log shedding.
+    # Map 2: standard deviation of each zone's log shedding factor.
     sd = pd.read_csv(ROOT / "scenarios" / "greenway" / "zone_sd.csv", index_col="zone")
     full = [c for c in sd.columns if c.startswith("greedy, full rank")][0]
     gr = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy.csv")
@@ -634,7 +634,7 @@ def fig_zone_maps():
     labels = [(ax, *zm.draw(ax, sd[col].to_dict(), cmap2, norm2, plan, title)) for ax, (col, title, plan) in zip(axes, panels)]
     cb = fig.colorbar(ScalarMappable(norm=norm2, cmap=cmap2), ax=axes, orientation="horizontal", fraction=0.05,
                       pad=0.02, aspect=50)
-    cb.set_label("Standard deviation of the zone's log shedding (natural-log units); grey: not identifiable",
+    cb.set_label("Standard deviation of the zone's log shedding factor (natural-log units); grey: not identifiable",
                  fontsize=7)
     cb.outline.set_visible(False)
     for ax, items, obstacles in labels:
