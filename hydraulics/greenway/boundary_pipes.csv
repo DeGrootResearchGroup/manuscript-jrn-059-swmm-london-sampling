@@ -15,22 +15,22 @@ pipe_id,direction,node,other,kind,structure_type,diameter,length,upstream_nodes,
 144322,out,OK791,OK906,split,gravity,0.2,44.1,7,,OK906,maintenance_hole,1,2841.2158388281478
 122291,out,MC94,MC87,split,gravity,0.2,43.6,6,,AD7010,tee,3194,5357.812307482613
 130543,out,DS53,DS54,split,gravity,0.25,132.9,2,,DS7027,tee,59,2922.004962091372
-319092,out,SL449,SL7051,split,gravity,0.2,12.9,2,,SL7051,cap,1,6344.572111461715
-317215,out,OS2281,OS7093,split,gravity,0.2,0.8,2,,OS7093,cap,1,2302.972328305539
-126023,out,WT433,WT1507,split,gravity,0.1,5.3,2,,WT1507,maintenance_hole,1,3529.5555794132106
 123875,out,WD368,WD93,split,gravity,0.25,50.4,2,,VH8000,maintenance_hole,1383,6220.735480511394
-114915,out,BB264,DN658,split,gravity,0.2,10.4,1,,DN658,maintenance_hole,1,5582.939567480723
+319092,out,SL449,SL7051,split,gravity,0.2,12.9,2,,SL7051,cap,1,6344.572111461715
+126023,out,WT433,WT1507,split,gravity,0.1,5.3,2,,WT1507,maintenance_hole,1,3529.5555794132106
+317215,out,OS2281,OS7093,split,gravity,0.2,0.8,2,,OS7093,cap,1,2302.972328305539
 207150,out,5C7016,WT2358,split,gravity,,26.8,1,,WT2358,maintenance_hole,1,1449.1246210043564
+114915,out,BB264,DN658,split,gravity,0.2,10.4,1,,DN658,maintenance_hole,1,5582.939567480723
 319132,out,FH411,FH410,summit,gravity,0.2,19.4,0,,FH355,maintenance_hole,18,6247.748976119544
-128914,out,DS126,DS565,summit,gravity,0.2,61.0,0,,"VH7026, VH8000","DATE, maintenance_hole",1384,5665.157551244445
-319123,out,FH400,FH401,summit,gravity,0.2,52.6,0,,FH355,maintenance_hole,18,6247.748976119544
-136881,out,WM1242,HP267,summit,gravity,0.2,34.5,0,,OX8000,maintenance_hole,2946,5049.5501432576
+236139,out,FH352,FH353,summit,gravity,0.2,88.7,0,,FH355,maintenance_hole,18,6247.748976119544
 123583,out,BB173,BB174,summit,gravity,0.2,69.8,0,,VH8000,maintenance_hole,1383,6220.735480511394
 236142,out,FH356,FH355,summit,gravity,0.2,17.9,0,,FH355,maintenance_hole,18,6247.748976119544
-105339,out,OS1960,OS627,summit,gravity,0.25,48.9,0,,OS627,maintenance_hole,1,2061.744883851416
-120812,out,HP379,HP378,summit,gravity,0.2,96.3,0,,OX8000,maintenance_hole,2946,5049.5501432576
-236139,out,FH352,FH353,summit,gravity,0.2,88.7,0,,FH355,maintenance_hole,18,6247.748976119544
-137900,out,WM1241,HP261,summit,gravity,0.2,53.0,0,,OX8000,maintenance_hole,2946,5049.5501432576
-127887,out,TB53,AD355,summit,gravity,0.2,98.2,0,,AD7010,tee,3194,5357.812307482613
 116146,out,DS28,DS1869,summit,gravity,0.25,34.8,0,,DS7027,tee,59,2922.004962091372
+120812,out,HP379,HP378,summit,gravity,0.2,96.3,0,,OX8000,maintenance_hole,2946,5049.5501432576
+127887,out,TB53,AD355,summit,gravity,0.2,98.2,0,,AD7010,tee,3194,5357.812307482613
+128914,out,DS126,DS565,summit,gravity,0.2,61.0,0,,"VH7026, VH8000","DATE, maintenance_hole",1384,5665.157551244445
+105339,out,OS1960,OS627,summit,gravity,0.25,48.9,0,,OS627,maintenance_hole,1,2061.744883851416
+136881,out,WM1242,HP267,summit,gravity,0.2,34.5,0,,OX8000,maintenance_hole,2946,5049.5501432576
 98005,out,GB84,GB85,summit,gravity,0.2,31.1,0,,GB86,maintenance_hole,4,3614.6185400662466
+137900,out,WM1241,HP261,summit,gravity,0.2,53.0,0,,OX8000,maintenance_hole,2946,5049.5501432576
+319123,out,FH400,FH401,summit,gravity,0.2,52.6,0,,FH355,maintenance_hole,18,6247.748976119544

@@ -8,7 +8,7 @@ grey for context. Model or upstream results are blue, plant-only results orange.
 Figures:
 - fig_hydraulics.pdf     modelled day-3 inflow at the plant against the plant's dry-day range
 - fig_zones_plan.pdf     zones, candidate sites and the hot-spot plan on the city map
-- fig_representation.pdf zone shares at the plant and at its two inlets against population
+- fig_representation.pdf zone shares at the plant and at its two largest arriving sewers against population
 - fig_design.pdf         contrasts identified and zone pairs separated against site-days
 - fig_noise.pdf          composite noise components at the plant and the hospital sewershed, after the
                          April 2023 extraction switch (bars) and over the whole record (ticks)
@@ -24,7 +24,7 @@ Figures:
 - fig_limits.pdf         hot zone named with 95 % confidence against the hot-spot factor and against the plant
                          concentration with the laboratory's limits
 - fig_example_campaign.pdf  one held-composite adaptive campaign day by day: each zone's probability of
-                         being hot, and the composites analysed each lab day
+                         being hot, and the composites analyzed each lab day
 - fig_mismatch.pdf       held campaigns when the truth departs from the analysis model: names right and
                          campaigns named right against the true background, and names right against site bias
 - fig_equity.pdf         zone precision against ON-Marg material resources, and the worst and best zone
@@ -33,6 +33,7 @@ Figures:
 Run: python figures/paper_figures.py [figure function names, to draw only those]
 """
 
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -48,8 +49,10 @@ import pandas as pd
 import yaml
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
+COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 sys.path.insert(0, str(ROOT))
 from figures.basemap import METRIC_CRS, draw_basemap, load_basemap  # noqa: E402
 
@@ -68,7 +71,7 @@ def n_hypothesis_zones() -> int:
 
 def count_sites() -> int:
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    return int(np.isfinite(d["W_flow"]).all(axis=1).sum())
+    return int(np.isfinite(d[f"W_{COMPOSITE}"]).all(axis=1).sum())
 
 
 def plan_named(names, pattern: str) -> str:
@@ -188,18 +191,40 @@ def final_plan() -> dict[str, int]:
     return {site: int(n) for site, n in re.findall(r"(\w+)x(\d+)", full["plan"])}
 
 
-def zone_colours(G, zones: pd.Series) -> dict[str, str]:
-    """Colour zones so that zones joined by a pipe differ: greedy colouring of the zone graph with
-    three hues, grey as the fourth if needed."""
+def zone_colours(hulls: dict) -> dict[str, str]:
+    """Colour zones so that zones whose areas touch on the map differ: an exact colouring of the zone
+    adjacency graph with the three hues, by backtracking (a fourth, yellow, only if three cannot do it).
+    hulls: each zone's area (its pipes buffered), keyed by zone; the residual zone is grey."""
+    zs = [z for z in hulls if z != "rest"]
     Z = nx.Graph()
-    Z.add_nodes_from(z for z in zones.unique() if z != "rest")
-    for u, v in G.edges():
-        a, b = zones.get(u), zones.get(v)
-        if a and b and a != b and "rest" not in (a, b):
+    Z.add_nodes_from(zs)
+    for a, b in itertools.combinations(zs, 2):
+        if hulls[a].intersects(hulls[b]):
             Z.add_edge(a, b)
-    col = nx.coloring.greedy_color(Z, strategy="largest_first")
-    hues = [BLUE, ORANGE, AQUA, GREY]
-    return {z: hues[min(c, 3)] for z, c in col.items()} | {"rest": GREY}
+    hues = [BLUE, ORANGE, AQUA, "#eda100"]
+    order = sorted(zs, key=lambda z: (-Z.degree(z), z))
+    for k in (3, 4):
+        col: dict[str, int] = {}
+
+        def fill(i):
+            if i == len(order):
+                return True
+            z = order[i]
+            for c in range(k):
+                if all(col.get(n) != c for n in Z[z]):
+                    col[z] = c
+                    if fill(i + 1):
+                        return True
+                    del col[z]
+            return False
+
+        if fill(0):
+            return {z: hues[c] for z, c in col.items()} | {"rest": GREY}
+    raise RuntimeError("zone map needs more than four colours")
+
+
+ZONE_HULL_M = 60  # buffer around a zone's pipes for its outline and for map adjacency
+ZONE_CLOSE_M = 250  # closing distance that smooths the outline over gaps between streets
 
 
 def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 7.4)):
@@ -212,8 +237,13 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
     G = sub.graph
     pop = pd.read_csv(ROOT / "hydraulics" / "greenway" / "node_loading.csv", index_col="node")["population"]
     pop = pop.reindex(list(G)).fillna(0.0)
-    colour = zone_colours(G, zones)
     P = net.full_data.set_index("pipe_id").to_crs(METRIC_CRS)
+    geoms: dict[str, list] = {}
+    for u, _, k in G.edges(keys=True):
+        geoms.setdefault(zones.get(u, "rest"), []).append(P.geometry[k])
+    # Closing (grow, then shrink) smooths each zone's area into one outline around its streets.
+    hulls = {z: unary_union(g).buffer(ZONE_HULL_M + ZONE_CLOSE_M).buffer(-ZONE_CLOSE_M) for z, g in geoms.items()}
+    colour = zone_colours(hulls)
     N = net.nodes.to_crs(METRIC_CRS)
     # The population upstream of each pipe sets its width: shared equally at flow splits, so that it
     # adds up to the catchment population at the outlet (swmmbuilder's accumulate; loops solved exactly).
@@ -230,6 +260,14 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
             lines.append(np.asarray(part.coords))
             cols.append(colour.get(zones.get(u, "rest"), GREY))
             widths.append(w)
+    # A faint outline and tint around each zone, so that zones of one colour that meet stay apart.
+    for z, h in hulls.items():
+        if z == "rest":
+            continue
+        for part in getattr(h, "geoms", [h]):
+            x, y = part.exterior.xy
+            ax.fill(x, y, color=colour[z], alpha=0.07, lw=0, zorder=3)
+            ax.plot(x, y, color=colour[z], lw=0.7, alpha=0.8, zorder=4)
     idx = np.argsort(widths, kind="stable")
     ax.add_collection(LineCollection([lines[i] for i in idx], colors=[cols[i] for i in idx],
                                      linewidths=[widths[i] for i in idx], capstyle="round", zorder=5))
@@ -256,6 +294,7 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
         sp.set_visible(False)
     width_legend = [Line2D([], [], color=MUTED, lw=0.25 + 3.5 * np.sqrt(f), label=f"{f:.0%} of population upstream")
                     for f in (0.01, 0.1, 0.5)]
+    width_legend.append(Line2D([], [], color=GREY, lw=2.0, label="residual zone around the plant"))
     return fig, ax, N, width_legend, items
 
 
@@ -365,19 +404,19 @@ def fig_representation():
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     sites = [str(s) for s in d["sites"]]
     zones = [str(z) for z in d["zones"]]
-    W = pd.DataFrame(d["W_flow"], index=sites, columns=zones).drop(columns="rest")
+    W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=sites, columns=zones).drop(columns="rest")
     share = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv").set_index("zone")["share"]
     z = list(W.columns)[::-1]
     y = np.arange(len(z))
     fig, ax = plt.subplots(figsize=(HALF_W * 1.25, 2.8))
     grid(ax, "x")
     for i, zz in enumerate(z):
-        ax.plot([0, max(W.loc[["WT1392", "WT1420"], zz].max(), share[zz]) * 100], [i, i], color="#efeeea", lw=0.6,
+        ax.plot([0, max(W.loc[["WT2203", "WT1420"], zz].max(), share[zz]) * 100], [i, i], color="#efeeea", lw=0.6,
                 zorder=1)
     ax.scatter(share[z] * 100, y, s=42, facecolor="white", edgecolor=MUTED, linewidths=1.2, zorder=3,
                label="Population share")
     ax.scatter(W.loc["WT6011", z] * 100, y, s=14, color=BLUE, zorder=4, label="Plant (WT6011)")
-    ax.scatter(W.loc["WT1392", z] * 100, y, s=16, marker="^", color=ORANGE, zorder=4, label="Inlet WT1392")
+    ax.scatter(W.loc["WT2203", z] * 100, y, s=16, marker="^", color=ORANGE, zorder=4, label="South (Westminster) inlet, WT2203")
     ax.scatter(W.loc["WT1420", z] * 100, y, s=16, marker="s", color=AQUA, zorder=4, label="Inlet WT1420")
     ax.set_yticks(y, z)
     ax.set_xlabel("Share of the 24 h composite or of the population (%)")
@@ -392,37 +431,51 @@ def fig_design():
     plans = pd.read_csv(ROOT / "scenarios" / "greenway" / "plans.csv")
     greedy = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy.csv")
     hot = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy_hotspot.csv")
-    plant = plans[plans["plan"].str.match(r"^(WWTP|inlets)") & ~plans["plan"].str.contains("time")]
+    plant = plans[plans["plan"].str.match(r"^(WWTP|inlets)") & ~plans["plan"].str.contains("-prop.", regex=False)]
     n_sites = count_sites()
-    upstream = plans[plans["plan"].str.startswith(f"all {n_sites} ") & ~plans["plan"].str.contains("time")]
+    upstream = plans[plans["plan"].eq(f"all {n_sites} sites, 1 day")]  # the 7-day plan lies beyond the axis
     ncontr = int(plans["rank"].max())
 
+    def greedy_path(ax, df, y, scale=1.0):
+        """Greedy plan as a line, with a filled dot where a step adds a new site and an open dot where it
+        adds a repeat day at a site already in the plan. The plan starts from one day at the plant."""
+        d = pd.concat([pd.DataFrame({"site_days": [1], "distinct_sites": [1], y: [0.0]}),
+                       df[["site_days", "distinct_sites", y]]], ignore_index=True)
+        new = d["distinct_sites"].diff().fillna(1) > 0
+        ax.plot(d["site_days"], d[y] * scale, color=BLUE, lw=1.0, zorder=3)
+        ax.scatter(d.loc[new, "site_days"], d.loc[new, y] * scale, s=11, color=BLUE, zorder=4)
+        ax.scatter(d.loc[~new, "site_days"], d.loc[~new, y] * scale, s=11, facecolor="white", edgecolor=BLUE,
+                   linewidths=0.8, zorder=4)
+
+    def legend(ax, extra, **kw):
+        ax.legend(handles=[Line2D([], [], color=BLUE, marker="o", ms=3.3, label="Greedy plan, new site"),
+                           Line2D([], [], color=BLUE, marker="o", ms=3.3, mfc="white", mew=0.8,
+                                  label="Greedy plan, repeat day")] + extra, fontsize=6.5, **kw)
+
+    plant_h = Line2D([], [], ls="", marker="D", ms=4.5, color=ORANGE, label="Plant and arriving sewers only")
     fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W, 2.4))
     for ax in (a, b):
         grid(ax)
-    # (a) contrasts identified
-    g = pd.concat([pd.DataFrame({"site_days": [1], "rank": [0]}), greedy[["site_days", "rank"]]])
-    a.plot(g["site_days"], g["rank"], color=BLUE, marker="o", ms=3, label="Greedy upstream plan")
-    a.scatter(plant["site_days"], plant["rank"], s=30, marker="D", color=ORANGE, zorder=5, label="Plant and inlets only")
+    # (a) contrasts identified, greedy plan for precision
+    greedy_path(a, greedy, "rank")
+    a.scatter(plant["site_days"], plant["rank"], s=30, marker="D", color=ORANGE, zorder=5)
     a.axhline(ncontr, color=MUTED, lw=0.5, ls=":")
     a.text(0.5, ncontr + 0.25, f"all {ncontr} contrasts", fontsize=6.5, color=MUTED)
     a.set_xlabel("Site-days")
     a.set_ylabel("Zone contrasts identified (rank)")
     a.set_ylim(-0.5, ncontr + 1.5)
-    a.legend(loc="center right", fontsize=6.5)
+    legend(a, [plant_h], loc="center right")
     panel(a, "a")
-    # (b) hot-spot discrimination
-    h = pd.concat([pd.DataFrame({"site_days": [1], "pairs_separable": [0.0]}), hot[["site_days", "pairs_separable"]]])
-    b.plot(h["site_days"], h["pairs_separable"] * 100, color=BLUE, marker="o", ms=3, label="Greedy upstream plan")
-    b.scatter(plant["site_days"], plant["pairs_separable"] * 100, s=30, marker="D", color=ORANGE, zorder=5,
-              label="Plant and inlets only")
-    b.scatter(upstream["site_days"], upstream["pairs_separable"] * 100, s=30, marker="s", color=AQUA, zorder=5,
-              label=f"All {n_sites} sites, 1 or 7 days")
+    # (b) hot-spot discrimination, greedy plan for separation
+    greedy_path(b, hot, "pairs_separable", 100)
+    b.scatter(plant["site_days"], plant["pairs_separable"] * 100, s=30, marker="D", color=ORANGE, zorder=5)
+    b.scatter(upstream["site_days"], upstream["pairs_separable"] * 100, s=30, marker="s", color=AQUA, zorder=5)
     b.set_xlabel("Site-days")
     b.set_ylabel("Zone pairs separable (%)")
     b.set_ylim(-3, 105)
-    b.set_xlim(0, max(h["site_days"].max(), 25) + 1)
-    b.legend(loc="lower right", fontsize=6.5)
+    b.set_xlim(0, max(hot["site_days"].max(), 25) + 1)
+    legend(b, [plant_h, Line2D([], [], ls="", marker="s", ms=4.5, color=AQUA,
+                               label=f"All {n_sites} sites, 1 day each")], loc="lower right")
     panel(b, "b")
     a.set_xlim(0, plant["site_days"].max() + 2)
     fig.tight_layout(w_pad=2)
@@ -591,12 +644,12 @@ def fig_zone_maps():
     zm = ZoneMap()
     hot_plan = final_plan()
     npz = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    sites = [str(s) for s, ok in zip(npz["sites"], np.isfinite(npz["W_flow"]).all(axis=1)) if ok]
+    sites = [str(s) for s, ok in zip(npz["sites"], np.isfinite(npz[f"W_{COMPOSITE}"]).all(axis=1)) if ok]
     from scenarios.greenway_design import SEPARATION as sep
 
     # Map 1: separability of a single hot spot in each zone.
     panels = [("WWTP_7_days", "(a) Plant only, 7 days", {"WT6011": 7}),
-              ("inlets_7_days_each", "(b) Both inlets, 7 days each", {"WT1392": 7, "WT1420": 7, "OS2272": 7}),
+              ("inlets_7_days_each", "(b) Arriving sewers, 7 days each", {"WT2203": 7, "WT1420": 7, "OS2272": 7}),
               ("greedy_hotspot", f"(c) Greedy plan, {sum(hot_plan.values())} site-days", hot_plan)]
     nz = len(zm.summary) - 1
     cmap = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
@@ -624,7 +677,7 @@ def fig_zone_maps():
     first_full = gr[gr["rank"] == gr["rank"].max()].index[0]
     full_sites = {"WT6011": 1} | {r.plan.split("+")[1]: 1 for r in gr.iloc[:first_full + 1].itertuples()}
     panels = [("WWTP + inlets, 7 days", "(a) Plant and inlets, 7 days each",
-               {"WT6011": 7, "WT1392": 7, "WT1420": 7, "OS2272": 7}),
+               {"WT6011": 7, "WT2203": 7, "WT1420": 7, "OS2272": 7}),
               (full, f"(b) {len(full_sites)} sites, 1 day each", full_sites),
               (f"all {len(sites)} sites, 7 days", f"(c) All {len(sites)} sites, 7 days each", {s: 7 for s in sites})]
     vmax = float(np.nanmax(sd.to_numpy()))
@@ -701,7 +754,7 @@ def fig_equity():
     zs = zs[start_col]
     zi = pd.read_csv(E / "zone_indices.csv", index_col=0)
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    W = pd.DataFrame(d["W_flow"], index=d["sites"], columns=d["zones"])
+    W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=d["sites"], columns=d["zones"])
     cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv", index_col="zone")["cut_node"]
     own = pd.Series({z: W.loc[cut[z], z] > 0.99 for z in zs.index})
     st = pd.read_csv(E / "minimax_steps.csv")
@@ -847,7 +900,7 @@ def fig_example_campaign():
     a1.set_ylabel("Probability that the zone is hot\n(each morning)")
     panel(a1, "a")
     plant = "WT6011"
-    inlets = {"WT1392", "WT1420"}
+    inlets = {"WT2203", "WT1420"}
     first = an.groupby("site").lab_day.min()
     used = [plant] + [s for s in first.sort_values(kind="stable").index if s != plant]
     used = [plant] + sorted(used[1:], key=lambda s: (an.loc[an.site == s, share_col].iloc[0] > 0.01, first[s]))
@@ -868,7 +921,8 @@ def fig_example_campaign():
                                      for s in used])
     a2.invert_yaxis()
     a2.set_xlabel("Day of campaign")
-    a2.set_ylabel("Composites analysed")
+    a2.set_ylabel("Composites analyzed")
+    a2.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     panel(a2, "b")
     for ax in (a1, a2):
         grid(ax, "x")

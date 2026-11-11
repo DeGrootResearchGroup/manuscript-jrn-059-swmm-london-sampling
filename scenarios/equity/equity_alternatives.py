@@ -66,7 +66,7 @@ def zone_scores(case, zones):
 
 def run_case(case, folder):
     gd.OUT = folder
-    sites, zones, W, dk = gd.load("flow")
+    sites, zones, W, dk = gd.load()
     sigma = np.array([gd.NOISE["sigma_ln_plant"] if s in gd.NOISE["plant_sites"] else gd.NOISE["sigma_ln_upstream"]
                       for s in sites])
     J, H = gd.rows(W, dk)

@@ -11,11 +11,13 @@ Method (parameters in config/params.yaml):
   `hydraulics/elevation_fetch.py`) by swmmbuilder's `estimate_rims`, offset by the median recorded rim - ground. Missing
   rims, and rims recorded farther than `network.rims` allows above or below the ground, take the ground plus the
   offset; every one is flagged in `data_gaps.csv`.
-- Loop fixes, provisional pending confirmation from the City: Dingman Creek P.S.
-  passes flow by gravity to the Wonderland Rd P.S. (force main 112216 dropped, and the station's 2020
-  force main to the Wharncliffe Rd trunk, 299074, dropped); the three self-loop pipes dropped (D15). Pond Mills keeps its force main to PM171.
-- The two Ridout St N pipes still marked Proposed in the GIS are taken as built (the Ridout St
-  work is assumed complete, pending confirmation from the City).
+- Dingman Creek P.S. pumps by its 2020 force main 299074 along Dingman Dr to WT2366 on the Wharncliffe Rd trunk,
+  its ends relabelled and its line drawn back to the station; the abandoned force main 112216 and the gravity
+  bypass 141130 are dropped (the City's answers to the Greenway questions, November 2026; D12, D13). The three
+  self-loop pipes are dropped (D15). Pond Mills keeps its force main to PM171 (D14). The 69 Waterloo St station's
+  force main is dropped (D20).
+- The two Ridout St N pipes still marked Proposed in the GIS are taken as built: the City confirms they are in
+  service (D08).
 - Pump stations: an ideal pump at each station with a force main; force mains kept as conduits
   with London's Hazen-Williams C by diameter. Stations fed from outside the data get no inflow.
 - Population: swmmbuilder's `allocate_population` over every Built SAN gravity pipe in the city
@@ -42,14 +44,14 @@ Method (parameters in config/params.yaml):
   pipes by length and lumped at their upstream nodes. A polygon with no pipe midpoint in it, most
   likely a site on private sewers that the data do not show, sends its flow to its nearest gravity
   pipe. The total is scaled to
-  `loading.nonresidential.total_L_s`. Each land use has an hourly pattern, written as a repeating
+  the calibrated non-residential total. Each land use has an hourly pattern, written as a repeating
   [TIMESERIES] (one per land use, or one per node where land uses mix) and applied as the
   time-series part of the node's [INFLOWS] row. No biomarker.
-- Infiltration (swmmbuilder's `distribute_flow`): `loading.infiltration_L_s`, steady, shared over the
+- Infiltration (swmmbuilder's `distribute_flow`): the calibrated infiltration total, steady, shared over the
   gravity pipes by length and lumped at their upstream nodes, written as the baseline of the node's
   [INFLOWS] row (a node can
   carry only one hourly [DWF] pattern, so neither can share the sanitary row). The two totals are
-  set by hydraulics/calibrate_loading.py.
+  set by hydraulics/calibrate_loading.py and read from hydraulics/greenway/calibration.json.
 
 The corrections to the City's data, the census blocks, and the population allocation are in
 hydraulics/greenway_data.py, shared with the scenario and figure scripts.
@@ -83,6 +85,14 @@ from hydraulics.greenway_data import (  # noqa: E402
 )
 
 OUT = ROOT / "hydraulics" / "greenway"
+CALIBRATION = OUT / "calibration.json"  # written by hydraulics/calibrate_loading.py --save
+
+
+def calibrated_totals() -> tuple[float, float]:
+    """Infiltration and non-residential totals (L/s) of the saved calibration."""
+    import json
+    c = json.loads(CALIBRATION.read_text())
+    return c["infiltration_L_s"], c["nonresidential_L_s"]
 # The schema's design rules applied: the force-main discharge height, the Hazen-Williams C by diameter, and
 # an ideal pump at each station (City of London Design Specifications & Requirements Manual).
 DESIGN_RULES = ["force_main_discharge", "force_main_roughness", "default_pump"]
@@ -160,12 +170,13 @@ def log_pump_stations(net: Network, found, log) -> None:
 
 
 def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_L_s: float | None = None) -> None:
-    """Build into ``out``; the two totals default to config/params.yaml (calibrate_loading.py overrides them)."""
+    """Build into ``out``; the two totals default to the saved calibration (calibrate_loading.py overrides them)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     L, N = PARAMS["loading"], PARAMS["network"]
-    q_inf = L["infiltration_L_s"] if infiltration_L_s is None else infiltration_L_s
-    q_nonres = L["nonresidential"]["total_L_s"] if nonresidential_L_s is None else nonresidential_L_s
+    g_cal, n_cal = calibrated_totals() if infiltration_L_s is None or nonresidential_L_s is None else (None, None)
+    q_inf = g_cal if infiltration_L_s is None else infiltration_L_s
+    q_nonres = n_cal if nonresidential_L_s is None else nonresidential_L_s
     lines = []
 
     def log(msg):

@@ -56,8 +56,8 @@ RNG = np.random.default_rng(20261103)
 CUR, CURRENT_SITES = zc.CUR, zc.CURRENT_SITES  # names that carry the current counts
 N_CUR, N_CURRENT_SITES = int(CUR[3:]), int(CURRENT_SITES[7:])
 ZONINGS = ["n4", "n8", CUR, "da13", "ct13", "onm14", "n20", "n26"]
-LABEL = {"n4": "4 zones (rule)", "n8": "8 zones (rule)", CUR: f"{N_CUR} current zones", "da13": "13 zones, DA re-cut",
-         "ct13": "13 census-tract zones", "onm14": "14 ON-Marg zones", "n20": "20 zones (rule)", "n26": "26 zones (rule)"}
+LABEL = {"n4": "4 zones (one per arriving sewer)", "n8": "8 zones (rule)", CUR: f"{N_CUR} current zones", "da13": "13 zones (rule)",
+         "ct13": "13 census-tract zones", "onm14": "ON-Marg zones", "n20": "20 zones (rule)", "n26": "26 zones (rule)"}
 COLOUR = dict(zip(ZONINGS, ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]))
 MARKER = dict(zip(ZONINGS, ["o", "s", "^", "v", "D", "P", "X", "*"]))
 SETS = {CURRENT_SITES: f"{N_CURRENT_SITES} current sites (cut nodes + plant + inlets)", "large": "100 decoupled candidates"}
@@ -325,7 +325,7 @@ def figures(cur, res, sub):
                         facecolor="white", edgecolor="#eb6834", zorder=5, s=28)
     axes[0].text(26, 0.03, f"open markers: {CUR} ({N_CUR}), ct13 (13) and onm14 (14) at 30 site-days", fontsize=7,
                  color="0.3", ha="right")
-    axes[0].set_xlabel("number of zones (propose_zones rule, target 1/n)")
+    axes[0].set_xlabel("number of zones (propose_zones rule)")
     axes[0].set_ylabel("P(correct zone), greedy plan")
     axes[0].set_ylim(0, 1.03); axes[0].legend(frameon=False, fontsize=7, loc="lower left")
     axes[0].set_title("Resolution against budget", loc="left", fontsize=10)

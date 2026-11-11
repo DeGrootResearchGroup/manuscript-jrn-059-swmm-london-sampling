@@ -1,10 +1,10 @@
 plan,site_days,distinct_sites,rank,Ds,median_zone_sd,max_zone_sd,min_separation,pairs_separable
 "WWTP, 1 day",1,1,0,-inf,,,0.0000,0.0000
 "WWTP, 7 days",7,1,0,-inf,,,0.0000,0.0000
-"inlets, 1 day each",3,3,2,-inf,,,0.0009,0.1282
-"inlets, 7 days each",21,3,2,-inf,,,0.0024,0.5641
-"WWTP + inlets, 7 days",28,4,3,-inf,,,0.0024,0.5641
-"all 16 sites, 1 day",16,16,12,-9.5529,1.2093,4.9460,0.7395,0.8077
-"all 16 sites, 7 days",112,16,12,13.7685,0.4571,1.8694,1.9565,0.9872
-"inlets, 7 days each (time-prop.)",21,3,2,-inf,,,0.0059,0.5641
-"all 16 sites, 7 days (time-prop.)",112,16,12,13.4901,0.4589,1.8983,1.9359,0.9872
+"inlets, 1 day each",3,3,2,-inf,,,0.0000,0.1099
+"inlets, 7 days each",21,3,2,-inf,,,0.0000,0.5385
+"WWTP + inlets, 7 days",28,4,3,-inf,,,0.0062,0.5385
+"all 15 sites, 1 day",15,15,13,-12.0478,1.5914,6.3398,0.8918,0.7473
+"all 15 sites, 7 days",105,15,13,13.2109,0.6016,2.3963,2.3594,1.0000
+"inlets, 7 days each (flow-prop.)",21,3,2,-inf,,,0.0000,0.5385
+"all 15 sites, 7 days (flow-prop.)",105,15,13,13.4676,0.6004,2.3681,2.3793,1.0000

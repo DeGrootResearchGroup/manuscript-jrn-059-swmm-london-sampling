@@ -20,9 +20,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
+COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 OUT = ROOT / "scenarios" / "equity"
 IDX = OUT / "indices"
 
@@ -52,7 +54,8 @@ def load_indices() -> tuple[pd.DataFrame, pd.DataFrame]:
 def main() -> None:
     t = pd.read_csv(OUT / "da_zone_population.csv", index_col=0)
     t.index = t.index.astype(str)
-    zcols = [c for c in t.columns if c != "da_pop"]  # the trunk zones and "rest"
+    # The trunk zones; "rest" (the pipes between the arriving sewers and the plant) holds no people.
+    zcols = [c for c in t.columns if c != "da_pop" and t[c].sum() > 0]
     scores, quint = load_indices()
     s, q = scores.reindex(t.index), quint.reindex(t.index)
     people = t[zcols].sum(axis=1)
@@ -94,7 +97,7 @@ def main() -> None:
         r = spearmanr(sd, zi.loc[sd.index, c])
         print(f"  {c}: rho {r.statistic:+.2f}, p {r.pvalue:.3f}")
     g = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    W = pd.DataFrame(g["W_flow"], index=g["sites"], columns=g["zones"]).dropna()
+    W = pd.DataFrame(g[f"W_{COMPOSITE}"], index=g["sites"], columns=g["zones"]).dropna()
     own = [z for z in sd.index if (W[z] > 0.99).any()]  # zones with a site of their own (W = 1)
     diff = [z for z in sd.index if z not in own]
     print("\nMean zone score, zones with their own site vs zones resolved by differencing:")

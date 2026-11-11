@@ -1,49 +1,46 @@
 mode,site,max_abs_diff_vs_W_flow
-split,WT6011,0.0028
-split,WT1392,0.0063
-split,WT1420,0.0217
-split,OS2272,0.1247
-split,CV114,0.0000
-split,OS739,0.0000
-split,OS1134,0.0041
-split,WO582,0.0000
+split,WT6011,0.0055
+split,WT2203,0.0115
+split,WT1420,0.0209
+split,OS2272,0.1223
+split,DS428,0.0069
+split,WM1172,0.0000
+split,OS2220,0.0000
+split,WM6002,0.0006
+split,OK48,0.0026
+split,OK332,0.0033
+split,WO605,0.0098
 split,WO635,0.0000
-split,WT7027,0.0031
-split,WT277,0.0075
-split,WM1369,0.0000
-split,WM594,0.0003
-split,CH70,0.0027
-split,OK78,0.0029
-split,WT1769,0.0022
-full,WT6011,0.0028
-full,WT1392,0.0233
-full,WT1420,0.1389
-full,OS2272,0.1999
-full,CV114,0.0000
-full,OS739,0.0000
-full,OS1134,0.0704
-full,WO582,0.0000
+split,WT160,0.0105
+split,WT1863,0.0000
+split,WT6005,0.0034
+full,WT6011,0.0055
+full,WT2203,0.0289
+full,WT1420,0.1472
+full,OS2272,0.2038
+full,DS428,0.1239
+full,WM1172,0.0061
+full,OS2220,0.0047
+full,WM6002,0.0006
+full,OK48,0.0026
+full,OK332,0.0033
+full,WO605,0.1310
 full,WO635,0.0000
-full,WT7027,0.0031
-full,WT277,0.0029
-full,WM1369,0.0000
-full,WM594,0.0003
-full,CH70,0.0027
-full,OK78,0.0029
-full,WT1769,0.0022
-p_share (sensitivities.npz),WT6011,0.0028
-p_share (sensitivities.npz),WT1392,0.0064
-p_share (sensitivities.npz),WT1420,0.0229
-p_share (sensitivities.npz),OS2272,0.2590
-p_share (sensitivities.npz),CV114,0.0000
-p_share (sensitivities.npz),OS739,0.0000
-p_share (sensitivities.npz),OS1134,0.0582
-p_share (sensitivities.npz),WO582,0.0000
+full,WT160,0.0105
+full,WT1863,0.0000
+full,WT6005,0.0086
+p_share (sensitivities.npz),WT6011,0.0054
+p_share (sensitivities.npz),WT2203,0.0117
+p_share (sensitivities.npz),WT1420,0.0224
+p_share (sensitivities.npz),OS2272,0.2644
+p_share (sensitivities.npz),DS428,0.1069
+p_share (sensitivities.npz),WM1172,0.0000
+p_share (sensitivities.npz),OS2220,0.0017
+p_share (sensitivities.npz),WM6002,0.0006
+p_share (sensitivities.npz),OK48,0.0026
+p_share (sensitivities.npz),OK332,0.0033
+p_share (sensitivities.npz),WO605,0.1292
 p_share (sensitivities.npz),WO635,0.0000
-p_share (sensitivities.npz),WT7027,0.0033
-p_share (sensitivities.npz),WT277,0.0075
-p_share (sensitivities.npz),WM1369,0.0000
-p_share (sensitivities.npz),WM594,0.0003
-p_share (sensitivities.npz),CH70,0.0027
-p_share (sensitivities.npz),OK78,0.0029
-p_share (sensitivities.npz),WT1769,0.0022
+p_share (sensitivities.npz),WT160,0.0103
+p_share (sensitivities.npz),WT1863,0.0000
+p_share (sensitivities.npz),WT6005,0.0034

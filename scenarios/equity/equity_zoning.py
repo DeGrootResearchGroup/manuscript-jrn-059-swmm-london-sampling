@@ -4,16 +4,19 @@ trunk connection and population alone. The main trunk zoning is unchanged; this 
 alternative beside it. The onm_material zoning, with its smallest zone merged by
 equity_zoning_merge.py, is the alternative zoning compared in equity_alternatives.py.
 
-Cut rule (the zone-membership rule of scenarios/propose_zones.py, with a different choice of cut):
-a zone is a cut node plus everything upstream of it not already in a zone, so each zone drains out
-through its one cut node. Repeatedly, among unassigned nodes whose unassigned upstream population is
-LO to HI of the catchment total, cut at the node that maximizes the between-zone sum of squares it
-would add, P_z (m_z - M)^2, where P_z and m_z are the candidate zone's population and its
-population-weighted mean indicator and M the catchment mean (Ward's criterion). Stop when no node
-qualifies; what is left forms the 'rest' zone around the plant, as in scenarios/propose_zones.py.
-'rest' is a hypothesis zone like the others (greenway_design.py keeps it when it carries at least
-REST_MIN of the plant composite). Indicator per node: the population-weighted mean of the DA values
-of the people loaded there (the model's block allocation, hydraulics/greenway_data.py:
+Cut rule (the drainage trees, eligible cut nodes, and zone membership of scenarios/propose_zones.py,
+with a different objective): each sampled sewer arriving at the plant is cut on its own, and a zone
+is a cut node plus everything upstream of it down to the next cut, so each zone drains out through
+its one cut node; what the cuts leave of each arriving sewer is its own zone, cut at the sewer's
+sampled site. The cuts solve the p-regions problem (Duque, Church and Middleton, 2011) exactly, as a
+mixed-integer linear programme (scipy's HiGHS): ZONE_COUNT zones, each LO to HI of the catchment
+population, that minimize the within-zone heterogeneity sum_{i<j same zone} p_i p_j (x_i - x_j)^2 over the
+units i of the tree contracted to the candidate cuts (each unit: the people that drain to it first,
+p_i, and their mean indicator x_i). On a tree, units i and j share a zone exactly when no cut lies on
+the paths from each down to where they meet (that node excluded), so t_ij >= 1 - (sum of those
+cuts' x) makes t_ij their co-membership. The nodes below the sampled sites hold no people and are
+'rest', as in scenarios/propose_zones.py. Indicator per node: the population-weighted mean of the DA
+values of the people loaded there (the model's block allocation, hydraulics/greenway_data.py:
 pipe_population, with each block taking its DA's value).
 
 Score of a zoning: R^2, the share of the person-level variance of the DA indicator that lies between
@@ -23,7 +26,7 @@ Outputs in scenarios/equity/zoning_<indicator>/: zones_proposed.csv and zones_su
 format as scenarios/zones/ (so the design scripts can read them), and comparison.txt.
 
 Run: python scenarios/equity/equity_zoning.py [lim_at|onm_material] [LO]
-(LO: smallest zone as a share of the catchment population, default 0.05; smaller gives more zones)
+(LO: smallest zone as a share of the catchment population, default 0.05)
 """
 
 import sys
@@ -32,13 +35,18 @@ from pathlib import Path
 import networkx as nx
 import numpy as np
 import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import lil_matrix
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
+import scenarios.propose_zones as pz  # noqa: E402
+from scenarios.propose_zones import eligible  # noqa: E402
 
 EQ = ROOT / "scenarios" / "equity"
-LO, HI = 0.05, 0.20  # as propose_zones.py
+ZONE_COUNT = 14  # as the main zoning (propose_zones.ZONE_COUNT)
+LO, HI = 0.05, 0.15
 
 
 def da_values(name: str) -> pd.Series:
@@ -72,33 +80,84 @@ def r2(zone_of: dict, m: pd.DataFrame) -> float:
     return between / (S2 - S1 ** 2 / P)
 
 
-def search(G, m: pd.DataFrame, lo: float = LO) -> tuple[dict, list]:
-    total = m["P"].sum()
-    M = m["S1"].sum() / total
-    unassigned = set(G)
-    zone_of, cuts = {}, []
-    up = {n: nx.ancestors(G, n) | {n} for n in G}
-    while True:
-        best, best_key = None, None
-        for n in unassigned:
-            if n == OUTLET:
-                continue
-            s = m.loc[list(up[n] & unassigned)].sum()
-            if not (lo * total <= s["P"] <= HI * total):
-                continue
-            key = (-s["P"] * (s["S1"] / s["P"] - M) ** 2, n)
-            if best_key is None or key < best_key:
-                best, best_key = n, key
-        if best is None:
-            break
-        name = f"E{len(cuts) + 1:02d}"
-        members = up[best] & unassigned
-        zone_of.update({k: name for k in members})
-        unassigned -= members
-        cuts.append((name, best))
-    zone_of.update({k: "rest" for k in unassigned})
-    cuts.append(("rest", OUTLET))
-    return zone_of, cuts
+def search(G, m: pd.DataFrame, pop: pd.Series, ok: set, lo: float = LO) -> tuple[dict, list]:
+    """The p-regions cuts (see the docstring). m: people with an indicator value and their moments per node;
+    pop: all people per node (for the zone sizes)."""
+    T = pz.drainage_tree(G)
+    w = pop / pop.sum()
+    V, par, _, up = pz.contract(T, w, ok, lo)
+    keep = set(V)
+    inside = set().union(*({r} | nx.ancestors(T, r) for r in pz.ROOTS))
+    order = [v for v in nx.topological_sort(T) if v in inside]
+    near = {}
+    for v in reversed(order):
+        near[v] = v if v in keep else near[next(T.successors(v))]
+    unit = pd.Series(near)
+    own_w = w.reindex(unit.index).groupby(unit).sum().reindex(V).fillna(0.0).to_numpy()
+    mu = m.reindex(unit.index).groupby(unit).sum().reindex(V).fillna(0.0)
+    pP = (mu["P"] / m["P"].sum()).to_numpy()
+    xbar = (mu["S1"] / mu["P"].replace(0, np.nan)).fillna(0.0).to_numpy()
+    ix = {v: i for i, v in enumerate(V)}
+    n = len(V)
+    upk = np.array([up[v] for v in V])
+    # Path from each unit down to its root, on the contracted tree.
+    down = {}
+    for v in V:
+        path, d = [v], v
+        while d in par:
+            d = par[d]
+            path.append(d)
+        down[v] = path
+    pairs = []
+    for a_ in range(n):
+        for b_ in range(a_ + 1, n):
+            pa, pb = down[V[a_]], down[V[b_]]
+            if pa[-1] != pb[-1]:
+                continue  # different arriving sewers: never one zone
+            sb = set(pb)
+            meet = next(u for u in pa if u in sb)
+            on = pa[:pa.index(meet)] + pb[:pb.index(meet)]
+            d_ab = pP[a_] * pP[b_] * (xbar[a_] - xbar[b_]) ** 2
+            if d_ab > 0:
+                pairs.append((a_, b_, [ix[u] for u in on], d_ab))
+    X, Z, Y, Tt = 0, n, 2 * n, 3 * n
+    N = 3 * n + len(pairs)
+    A = lil_matrix((5 * n + 1 + len(pairs), N))
+    lo_, hi_ = [], []
+    for v in V:
+        i, r = ix[v], 5 * ix[v]
+        A[r, Y + i] = A[r, Z + i] = 1
+        if v in par:
+            A[5 * ix[par[v]], Y + i] = -1
+        A[r + 1, Z + i], A[r + 1, X + i] = 1, -upk[i]      # z <= up x
+        A[r + 2, Y + i], A[r + 2, X + i] = 1, upk[i]       # y <= up (1 - x)
+        A[r + 3, Z + i], A[r + 3, X + i] = 1, -lo          # z >= LO x
+        A[r + 4, Z + i], A[r + 4, X + i] = 1, -HI          # z <= HI x
+        lo_ += [own_w[i], -np.inf, -np.inf, 0, -np.inf]
+        hi_ += [own_w[i], 0, upk[i], np.inf, 0]
+    A[5 * n, X:X + n] = 1
+    lo_ += [ZONE_COUNT]; hi_ += [ZONE_COUNT]
+    for q, (_, _, on, _) in enumerate(pairs):    # t >= 1 - sum of the cuts between
+        r = 5 * n + 1 + q
+        A[r, Tt + q] = 1
+        for u in on:
+            A[r, X + u] = 1
+        lo_ += [1]; hi_ += [np.inf]
+    lb, ub = np.zeros(N), np.r_[np.ones(n), upk, upk, np.ones(len(pairs))]
+    lb[[X + ix[r] for r in pz.ROOTS]] = 1
+    c = np.zeros(N)
+    c[Tt:] = [d for *_, d in pairs]
+    integ = np.r_[np.ones(n), np.zeros(2 * n + len(pairs))]
+    sol = milp(c, constraints=[LinearConstraint(A.tocsr(), lo_, hi_)], integrality=integ,
+               bounds=Bounds(lb, ub), options=dict(disp=False, mip_rel_gap=0))
+    assert sol.status == 0, sol.message
+    cuts = [v for v in V if sol.x[X + ix[v]] > 0.5]
+    print(f"p-regions: {n} candidate cuts, {len(pairs)} pairs; zones "
+          f"{sol.x[Z:Z + n][sol.x[X:X + n] > 0.5].min():.1%} to {sol.x[Z:Z + n][sol.x[X:X + n] > 0.5].max():.1%}")
+    zone_of, out = pz.assign(T, pop, cuts)
+    name = {z: f"E{i + 1:02d}" for i, (z, _, _) in enumerate(out[:-1])}
+    name["rest"] = "rest"
+    return {k: name[v] for k, v in zone_of.items()}, [(name[z], c_) for z, c_, _ in out]
 
 
 def main(name: str, lo: float = LO) -> None:
@@ -111,7 +170,7 @@ def main(name: str, lo: float = LO) -> None:
     pop = pop.reindex(list(G)).fillna(0.0)
 
     main_zones = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_proposed.csv", index_col="node")["zone"]
-    zone_of, cuts = search(G, m, lo)
+    zone_of, cuts = search(G, m, pop, eligible(net, G), lo)
     zones = pd.Series(zone_of, name="zone").rename_axis("node").sort_index()
     zones.to_csv(out / "zones_proposed.csv")
     s = pd.DataFrame(cuts, columns=["zone", "cut_node"])

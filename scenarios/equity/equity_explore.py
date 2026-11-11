@@ -29,10 +29,12 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import yaml
 import pycancensus as pc
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
+COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 sys.path.insert(0, str(ROOT))
 from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
 
@@ -139,7 +141,7 @@ def main() -> None:
 
     # Site profiles through the flow-weighted representation fractions.
     s = np.load(GREENWAY / "sensitivities.npz")
-    W = pd.DataFrame(s["W_flow"], index=s["sites"], columns=s["zones"]).dropna()[zcols]
+    W = pd.DataFrame(s[f"W_{COMPOSITE}"], index=s["sites"], columns=s["zones"]).dropna()[zcols]
     W = W.div(W.sum(axis=1), axis=0)
     site = W @ zr.drop(columns="population_da")
     site.to_csv(OUT / "site_indicators.csv", float_format="%.4f")

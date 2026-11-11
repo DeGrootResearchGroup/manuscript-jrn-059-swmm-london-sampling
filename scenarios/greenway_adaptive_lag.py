@@ -113,7 +113,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, mode, noise="t", level_sd
             if g is not None:
                 return "localised", g, sum(1 for a, _, _ in started if a < t), t - 1
         post = np.exp(lp)
-        pw = post[:, None] * post[None, :] * model.mask
+        pw = model.pair_weights(post)
         if mode == "lag":
             if t > ga.MAX_DAYS:
                 continue
@@ -174,7 +174,7 @@ def main(analysis: str = "robust", tag: str = "") -> None:
     """analysis: a key of ga.ANALYSES; tag is appended to the output name. With an analysis that allows
     two hot zones, campaigns with two hot zones (the zone and one other at random) are added."""
     two = ga.ANALYSES[analysis].get("max_hot", 1) >= 2
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]
@@ -221,7 +221,7 @@ def kappa_sweep(analysis: str = "robust", tag: str = "") -> None:
     two = ga.ANALYSES[analysis].get("max_hot", 1) >= 2
     import re
     import time
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]
@@ -278,7 +278,7 @@ def mismatch_sweep(analysis: str = "robust", tag: str = "") -> None:
     python -u scenarios/greenway_adaptive_lag.py --mismatch-cautious"""
     import time
     from concurrent.futures import as_completed
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]
@@ -339,7 +339,7 @@ def example_campaign(analysis: str = "robust", tag: str = "") -> None:
     localisation_adaptive_lag<tag>.csv. With two hot zones allowed, the probs file gives each zone's
     probability of being hot and example_campaign_sets<tag>.csv each set's probability.
     Run: python -u scenarios/greenway_adaptive_lag.py --example"""
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]

@@ -48,7 +48,7 @@ N_MC = 150
 S_RNA = float(gd.PARAMS["shedding"]["s_rna_gc_per_infected_day"])
 PREV = [1e-4, 5e-4, 2e-3, 1e-2]  # background prevalence scenarios
 Q = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-Q_MEAN = Q["Q_mean"][np.isfinite(Q["W_flow"]).all(axis=1)]  # same site filter as greenway_design.load
+Q_MEAN = Q["Q_mean"][np.isfinite(Q[f"W_{gd.COMPOSITE}"]).all(axis=1)]  # same site filter as greenway_design.load
 
 
 def loq_values():

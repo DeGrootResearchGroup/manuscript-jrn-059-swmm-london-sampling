@@ -63,7 +63,7 @@ def terms(model, idx, y):
 def main() -> None:
     info = pd.read_csv(gd.OUT / "example_campaign.csv", index_col=0)["value"]
     seed, ex_zone = int(info["seed"]), info["zone"]
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     zones = list(zones)
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])

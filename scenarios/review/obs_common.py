@@ -27,14 +27,14 @@ from scenarios import greenway_design as gd  # noqa: E402
 OUT = Path(__file__).resolve().parent
 GW = ROOT / "scenarios" / "greenway"
 NOISE = gd.NOISE
-SITES, ZONES, W, DK = gd.load("flow")
+SITES, ZONES, W, DK = gd.load()
 J, H = gd.rows(W, DK)
 NZ = len(ZONES) - 1  # contrasts
 CONTRASTS = [f"d{i + 1:02d}" for i in range(NZ)]
 NAMES = CONTRASTS + ["m", "log_k"]
 IX = {s: i for i, s in enumerate(SITES)}
 OUTLET = SITES[0]
-INLETS = [s for s in ("WT1392", "WT1420", "OS2272") if s in IX]
+INLETS = [s for s in ("WT2203", "WT1420", "OS2272") if s in IX]
 REFS = [OUTLET] + INLETS  # plant and inlets (samples taken at the plant)
 
 

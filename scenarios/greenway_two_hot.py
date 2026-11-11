@@ -42,7 +42,7 @@ ANALYSIS, TAG = "robust, two hot zones", "_multi"
 
 
 def setup():
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]

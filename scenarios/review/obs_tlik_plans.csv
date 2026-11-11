@@ -1,11 +1,11 @@
 case,sigma_factor,plan,median_zone_sd,max_zone_sd,min_separation,pairs_separable,greedy_site_days_all_pairs
-Gaussian at sigma_r 0.61/0.83 (design),1.0,all 16 x 7 d,0.4571,1.8694,1.9565,0.9872,40
-Gaussian at sigma_r 0.61/0.83 (design),1.0,greedy hot-spot (40 site-days),0.9130,3.4071,2.0310,1.0000,40
-t3-likelihood analysis,1.08,all 16 x 7 d,0.4936,2.0190,1.8116,0.9872,46
-t3-likelihood analysis,1.08,greedy hot-spot (40 site-days),0.9861,3.6797,1.8806,0.9487,46
-Gaussian LS analysis of t3 errors,1.5273,all 16 x 7 d,0.6981,2.8552,1.2810,0.9615,85
-Gaussian LS analysis of t3 errors,1.5273,greedy hot-spot (40 site-days),1.3945,5.2039,1.3298,0.7436,85
-"t-likelihood, fitted nu (5.4 plant/inlets, 3.0 upstream)",1.069/1.080,all 16 x 7 d,0.4936,2.0157,1.8120,0.9872,46
-"t-likelihood, fitted nu (5.4 plant/inlets, 3.0 upstream)",1.069/1.080,greedy hot-spot (40 site-days),0.9857,3.6667,1.8866,0.9487,46
-"Gaussian LS, fitted nu (5.4 / 3.0)",1.176/1.527,all 16 x 7 d,0.6953,2.7599,1.2883,0.9615,77
-"Gaussian LS, fitted nu (5.4 / 3.0)",1.176/1.527,greedy hot-spot (40 site-days),1.3838,4.7022,1.3350,0.8077,77
+Gaussian at sigma_r 0.61/0.83 (design),1.0,all 15 x 7 d,0.6016,2.3963,2.3594,1.0000,38
+Gaussian at sigma_r 0.61/0.83 (design),1.0,greedy hot-spot (38 site-days),1.1091,5.0281,2.0135,1.0000,38
+t3-likelihood analysis,1.08,all 15 x 7 d,0.6497,2.5880,2.1846,1.0000,46
+t3-likelihood analysis,1.08,greedy hot-spot (38 site-days),1.1978,5.4303,1.8644,0.9341,46
+Gaussian LS analysis of t3 errors,1.5273,all 15 x 7 d,0.9187,3.6599,1.5447,0.9670,85
+Gaussian LS analysis of t3 errors,1.5273,greedy hot-spot (38 site-days),1.6939,7.6796,1.3183,0.7253,85
+"t-likelihood, fitted nu (5.4 plant/inlets, 3.0 upstream)",1.069/1.080,all 15 x 7 d,0.6475,2.5753,2.1851,1.0000,46
+"t-likelihood, fitted nu (5.4 plant/inlets, 3.0 upstream)",1.069/1.080,greedy hot-spot (38 site-days),1.1922,5.3889,1.8683,0.9341,46
+"Gaussian LS, fitted nu (5.4 / 3.0)",1.176/1.527,all 15 x 7 d,0.8964,3.2691,1.5539,0.9670,77
+"Gaussian LS, fitted nu (5.4 / 3.0)",1.176/1.527,greedy hot-spot (38 site-days),1.5906,6.3565,1.3596,0.7802,77

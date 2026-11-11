@@ -64,7 +64,7 @@ def main() -> None:
     M, tot, share = upstream([n for n in CURRENT if n in G])
 
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    dk0 = float(np.nanmean(d["dk_flow"]))
+    dk0 = float(np.nanmean(d[f"dk_{gd.COMPOSITE}"]))
     contrasts = [f"d{i + 1:02d}" for i in range(len(zones) - 1)]
     names = contrasts + ["m", "log_k"]
 

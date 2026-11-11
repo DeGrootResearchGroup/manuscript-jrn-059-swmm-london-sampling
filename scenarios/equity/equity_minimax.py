@@ -58,7 +58,7 @@ def concentration_index(v: np.ndarray, x: np.ndarray, w: np.ndarray) -> float:
 
 
 def main() -> None:
-    sites, zones, W, dk = gd.load("flow")
+    sites, zones, W, dk = gd.load()
     sigma = np.array([gd.NOISE["sigma_ln_plant"] if s in gd.NOISE["plant_sites"] else gd.NOISE["sigma_ln_upstream"]
                       for s in sites])
     J, H = gd.rows(W, dk)

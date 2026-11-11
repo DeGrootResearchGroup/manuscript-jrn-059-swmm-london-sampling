@@ -1,8 +1,8 @@
-case,max_abs_dW_any_site,max_abs_dW_plant,max_abs_dW_WT1392,max_abs_dW_WT1420,OS2272_has_signal,OS2272_W_Z02,max_abs_dW_OS739
-base (k=0.247),0.0000,0.0000,0.0000,0.0000,True,0.1247,0.0000
-split_plus20,0.0208,0.0000,0.0000,0.0072,True,0.0902,0.0000
-split_minus20,0.0239,0.0000,0.0000,0.0064,True,0.1514,0.0000
-split_random20,0.0326,0.0000,0.0000,0.0073,True,0.1485,0.0000
-OS2272_active_alpha0.5,0.0315,0.0000,0.0000,0.0315,True,0.2443,0.0000
-OS2272_active_alpha0.68,0.0434,0.0000,0.0000,0.0434,True,0.2797,0.0000
-OS2272_active_alpha1,0.0653,0.0000,0.0000,0.0653,True,0.3351,0.0000
+case,max_abs_dW_any_site,max_abs_dW_plant,max_abs_dW_WT2203,max_abs_dW_WT1420,OS2272_has_signal,OS2272_W_Z07
+base (k=0.247),0.0000,0.0000,0.0000,0.0000,True,0.1250
+split_plus20,0.0312,0.0000,0.0001,0.0069,True,0.0904
+split_minus20,0.0291,0.0000,0.0001,0.0061,True,0.1517
+split_random20,0.0312,0.0000,0.0001,0.0065,True,0.1488
+OS2272_active_alpha0.5,0.0304,0.0000,0.0000,0.0304,True,0.2446
+OS2272_active_alpha0.68,0.0419,0.0000,0.0000,0.0419,True,0.2800
+OS2272_active_alpha1,0.0630,0.0000,0.0000,0.0630,True,0.3354

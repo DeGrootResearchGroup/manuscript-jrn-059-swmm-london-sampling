@@ -32,7 +32,11 @@ data/plant/greenway_daily_2024-07.csv
 
 # Internal correspondence with the City about the open data (not part of the release)
 data/City_questions_Greenway.xlsx
+data/City_questions_Greenway - Answers.xlsx
+data/City_followup_questions.md
+data/City_followup_questions_Greenway.xlsx
 data/City_request_missing_inverts.csv
+data/~$*
 
 # Third-party data, obtained from the providers (see data/README.md)
 data/Sewer_*.geojson

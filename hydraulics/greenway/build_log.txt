@@ -1,7 +1,9 @@
-added pipe 900001: WT1560 -> WT6011, 1200 mm, 25.1 m, inverts 224.367 -> 224.342 m: joins the plant's second inlet WT1560 (force main 112045 from WT7021; WIB in the plant summaries) to WT6011, so that WT6011 carries the combined influent
+pipe 299074: drawn back 142.6 m along pipe 128207 to its upstream end, length 2816.2 m (Dingman Creek P.S. 750 mm force main, drawn from 142.6 m along the abandoned 1968 main 128207 from the station; extended back to the station along 128207 (data issue D13))
+added pipe 900001: WT1560 -> WT6011, 1200 mm, 25.1 m, inverts 224.367 -> 224.342 m: joins WT1560, where the Berkshire Village P.S. force main 112045 from WT7021 discharges to the main headworks, to WT6011, so that WT6011 carries the combined influent
 added pipe 900002: DN457 -> DN921, 790 mm, 11.8 m, inverts 237.760 -> 237.748 m: joins the end of the 790 mm downtown trunk on Ridout St (DN457, not in the maintenance-hole layer) to DN921, the head of the 1,050 mm trunk built in 2023 (data issue D32)
-dropped pipe 112216: Dingman Creek P.S. force main to WO893: station taken as gravity pass-through via the 2011 outlet
-dropped pipe 299074: Dingman P.S. force main on Dingman Dr (2020, no inverts; drawn from the station, but its ends recorded as WT7026 -> WT7025 on the Wonderland main, which makes a loop): station taken to send its flow by gravity to the Wonderland Rd P.S. instead, whose main reaches the same Wharncliffe Rd trunk (data issue D13)
+dropped pipe 112216: Dingman Creek P.S. 600 mm force main to WO893 (2005): abandoned, replaced by the 750 mm force main 299074 (the City's answers, November 2026; data issue D12)
+dropped pipe 141130: Dingman Creek P.S. 1,200 mm gravity outlet to WO864 (2011): a bypass; the station pumps by the 750 mm force main 299074 (the City's answers, November 2026; data issue D13)
+dropped pipe 142943: 69 Waterloo St station force main to DS1758 (150 mm): a small station serving one house, which the City advises is not worth modelling, and with no inflow in the data (the City's answers, November 2026; data issue D20)
 dropped pipe 144575: self-loop CV364 -> CV364 (0.1 m)
 dropped pipe 144194: self-loop WT2265 -> WT2265 (0.3 m)
 dropped pipe 279038: self-loop DN897 -> DN897 (0.2 m): a stub inside maintenance hole DN897 on Fullarton St (2016) bridging its point and the drawn start of its outlet 279040; flow arrives by 279041 and leaves by 279040 without it (data issue D15)
@@ -9,9 +11,21 @@ pipe 328065 taken as built: Ridout St N 900 mm DS1893 -> DS1894 (Proposed in GIS
 pipe 328066 taken as built: Ridout St N 900 mm DS1894 -> DS1895 (Proposed in GIS)
 pipe 131564: from_node OS1050 -> OS1501 (Horton St 1,200 mm trunk, recorded from OS1050 but drawn from maintenance hole OS1501, 104 m from OS1050, where the 1,200 mm pipe 136667 from OS1048 ends at the same invert, 235.337 m)
 pipe 128103: to_node OS1437 -> OS7035 (Horton St 1,200 mm trunk, recorded to OS1437 but drawn to the point where the 1,200 mm OS2272 trunk into the plant starts from OS7035)
+pipe 299074: from_node WT7026 -> WO6001 (Dingman Creek P.S. 750 mm force main on Dingman Dr (2020), recorded as WT7026 -> WT7025 on the Wonderland Rd main; drawn over the route of the abandoned 1968 Dingman main from the station to WO7026, the start of 299075 to WT2366 (the City's answers, November 2026; data issue D13))
+pipe 299074: to_node WT7025 -> WO7026 (Dingman Creek P.S. 750 mm force main on Dingman Dr (2020), recorded as WT7026 -> WT7025 on the Wonderland Rd main; drawn over the route of the abandoned 1968 Dingman main from the station to WO7026, the start of 299075 to WT2366 (the City's answers, November 2026; data issue D13))
+pipe 283435: ds_invert nan -> 233.945 (1,200 mm trunk OS7035 -> OS2270; OS2270 invert from the City)
+pipe 128725: us_invert nan -> 233.945 (1,200 mm trunk OS2270 -> OS2271; inverts from the City)
+pipe 128725: ds_invert nan -> 233.582 (1,200 mm trunk OS2270 -> OS2271; inverts from the City)
+pipe 283434: us_invert nan -> 233.582 (1,200 mm trunk OS2271 -> OS2272; inverts from the City)
+pipe 283434: ds_invert nan -> 233.116 (1,200 mm trunk OS2271 -> OS2272; inverts from the City)
+pipe 283433: us_invert nan -> 233.116 (1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City; the downstream end continues the trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 and dropping into it, as the south (Westminster) inlet pipe 131179 does (recorded at 232.937 m))
+pipe 283433: ds_invert nan -> 232.683 (1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City; the downstream end continues the trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 and dropping into it, as the south (Westminster) inlet pipe 131179 does (recorded at 232.937 m))
+pipe 142170: ds_invert nan -> 250.89 (900 mm Wonderland trunk SL178 -> SL179, recorded downstream invert 25,089.0 m; 250.89 m from the City (data issue D05))
+pipe 319968: diameter nan -> 0.2 (WM1727 -> WM847, no size recorded; 200 mm from the City (size of the pipe downstream: 250 mm))
+pipe 360080: diameter nan -> 0.2 (private pipe OK913 -> OK7013, no size or shape recorded; the City suggests 200 mm (size of the pipe downstream: 1,050 mm))
 pipe 144019: node IDs swapped (Heardcreek Trail, recorded FH212 -> FH213 but drawn and graded from FH213 (FH240 in the maintenance-hole layer) to FH212 (FH239), where 144025 leaves at its downstream invert, 269.93 m)
 Medway P.S. (WM6002): all flow to Greenway by force main 139920; force main 138271 toward Adelaide left out (provisional, data issue D29)
-catchment WT6011: 12757 nodes, 13088 pipes, 329 splits, 2 cycles, 57 force-main pipes
+catchment WT6011: 12756 nodes, 13087 pipes, 329 splits, 2 cycles, 57 force-main pipes
 cycles: [['OS1013', 'OS1301', 'OS770', 'OS771', 'OS772'], ['PM139', 'PM140', 'PM6002', 'PM171', 'PM28', 'PM29', 'PM40', 'PM41', 'PM52', 'PM85', 'PM86', 'PM90', 'PM91']]
 pipes leaving the catchment: 35 (22 from nodes with area upstream, whose flow the model sends down the nodes' other outlets); entering: 0 (see boundary_pipes.csv)
 node IDs within 0.5 m: 118 pairs, 107 merged; 7 touching the catchment not merged (see node_merges.csv)
@@ -73,34 +87,36 @@ reused node IDs: 41 split into 82 nodes (25 IDs in the catchment)
   WT2265 -> WT2265b: pipes 144195; 1,311 m from the other structures; attributes from its pipes, merged into WT2315
   WT2325 -> WT2325a: pipes 144293; 1,077 m from the other structures; attributes from maintenance_holes
   WT2325 -> WT2325b: pipes 147520; 1,077 m from the other structures; attributes from its pipes, merged into WT2370
-rims from the lidar ground: 11862 recorded compared, median recorded - ground +0.491 m, IQR 0.150 m, 5-95% +0.101 to +0.860 m; 891 missing filled; 423 more than 1 m off flagged, 319 replaced (117 above the ground, 202 below)
+rims from the lidar ground: 11862 recorded compared, median recorded - ground +0.491 m, IQR 0.150 m, 5-95% +0.101 to +0.860 m; 890 missing filled; 423 more than 1 m off flagged, 319 replaced (117 above the ground, 202 below)
 population: 234,261 (8937 nodes), connections 53,070; city 420,342; blocks: 2669 served by pipes within 30 m; 30 residential ones with none given their nearest pipe (1,478 people, up to 473 m); 20 others with people and none (890 people, not allocated); 122 given the one-connection fallback
-footprint 9,448 ha (d = 122 m); infiltration 613.3 L/s (53.0 x 10^3 m3/d), 0.0649 L/s/ha; City design allowance 944.8 L/s
+footprint 9,448 ha (d = 122 m); infiltration 621.3 L/s (53.7 x 10^3 m3/d), 0.0658 L/s/ha; City design allowance 944.8 L/s
 non-residential zones with no pipe of their own given their nearest pipe: 604 (median 1 m, max 119 m away)
-non-residential commercial: 858 zoning polygons, 949 ha in the footprint, 101.2 L/s at 1355 nodes
-non-residential institutional: 245 zoning polygons, 617 ha in the footprint, 65.8 L/s at 570 nodes
-non-residential industrial: 142 zoning polygons, 705 ha in the footprint, 65.4 L/s at 506 nodes
-non-residential total 232.4 L/s (20.1 x 10^3 m3/d)
+non-residential commercial: 858 zoning polygons, 949 ha in the footprint, 97.7 L/s at 1355 nodes
+non-residential institutional: 245 zoning polygons, 617 ha in the footprint, 63.5 L/s at 570 nodes
+non-residential industrial: 142 zoning polygons, 705 ha in the footprint, 63.1 L/s at 506 nodes
+non-residential total 224.3 L/s (19.4 x 10^3 m3/d)
 sanitary 498.9 L/s (43.1 x 10^3 m3/d) at 184 L/cap/d
-[INFLOWS] rows 12699; non-residential time series 70 (67 nodes with mixed land use)
+[INFLOWS] rows 12698; non-residential time series 70 (67 nodes with mixed land use)
 pump station WO6012 (Dingman Creek Transfer) has no force main: junction
 force main 126757 climbs 2.6 m from OS6007, not in the station layer: ideal pump added (EXTRA_STATIONS)
 force main 135454, 136010, 112197 climbs 16.5 m from SH93, not in the station layer: ideal pump added (EXTRA_STATIONS)
-ideal pump at SH93: force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer
+ideal pump at SH93: Sunninghill P.S., 50 L/s (the City's answers, November 2026; data issue D16): force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer
 ideal pump at OS6007: force main 126757 climbs 2.6 m (234.2 -> 236.8 m) from OS6007 to OS950; no station in the layer, taken as a lift station (data issue D27)
 ideal pump at WT7021: force main 112045 (600 mm, 1,164 m) leaves the chamber WT7021 for the plant's second inlet WT1560; no station in the layer
 pipe 207149: size set by hand: rectangular (REC) with no height or width, WT2359 -> 5C7016; taken as 300 mm round, the size of 5C7016's other outlet 207151
-ideal pumps at 21 stations: 6K6001 (69 Waterloo St.), BD6001 (BROUGHDALE P.S.), GB6002 (Victoria St Pumping Station), LA6001 (Southland Lift Station), MC6004 (ARVA P.S.), OS6001 (CHELSEA GREEN P.S.), OS6003 (BROOKDALE P.S.), OS6007 (nan), OS6009 (Wellington Heights Private), OS6010 (Coves Mobile Home Park), OS6011 (Stanley St. PS), PM6002 (PONDMILLS P.S.), SH93 (nan), SL6001 (WONDERLAND RD. P.S.), SL6002 (A.E. Duffield PS), WL6001 (W12A), WM6002 (MEDWAY P.S.), WM6003 (PITCARNIE P.S.), WT6005 (BERKSHIRE VILLAGE P.S.), WT6007 (WESTMOUNT P.S.), WT7021 (nan)
+ideal pumps at 21 stations: BD6001 (BROUGHDALE P.S.), GB6002 (Victoria St Pumping Station), LA6001 (Southland Lift Station), MC6004 (ARVA P.S.), OS6001 (CHELSEA GREEN P.S.), OS6003 (BROOKDALE P.S.), OS6007 (nan), OS6009 (Wellington Heights Private), OS6010 (Coves Mobile Home Park), OS6011 (Stanley St. PS), PM6002 (PONDMILLS P.S.), SH93 (nan), SL6001 (WONDERLAND RD. P.S.), SL6002 (A.E. Duffield PS), WL6001 (W12A), WM6002 (MEDWAY P.S.), WM6003 (PITCARNIE P.S.), WO6001 (DINGMAN CREEK P.S.), WT6005 (BERKSHIRE VILLAGE P.S.), WT6007 (WESTMOUNT P.S.), WT7021 (nan)
 station GB6002: invert -> 233.690 (lowest arriving pipe; pipe 319380 (upstream invert - 0.005 x length); invert from its pipes 236.300)
 station WL6001: invert -> 267.880 (lowest arriving pipe; pipe 141275 (upstream invert - 0.005 x length); invert from its pipes none)
 station WM6002: invert -> 234.630 (lowest arriving pipe; pipe 137289 (upstream invert - 0.005 x length); invert from its pipes 238.354)
 junctions with no usable rim: 30, given the median recorded depth 3.56 m
-data gaps: 2160 (1484 filled); see data_gaps.csv
+data gaps: 2148 (1478 filled); see data_gaps.csv
 WT6011 written as a junction draining to the free outfall WT6011_OUT through the dummy conduit WT6011_DUMMY (swmmbuilder's outfall_link; DYNWAVE allows one link per outfall)
 
 --- swmmbuilder log ---
-INFO:swmmbuilder.network:Pipe 112216 dropped by corrections: Dingman Creek P.S. force main to WO893: station taken as gravity pass-through via the 2011 outlet
-INFO:swmmbuilder.network:Pipe 299074 dropped by corrections: Dingman P.S. force main on Dingman Dr (2020, no inverts; drawn from the station, but its ends recorded as WT7026 -> WT7025 on the Wonderland main, which makes a loop): station taken to send its flow by gravity to the Wonderland Rd P.S. instead, whose main reaches the same Wharncliffe Rd trunk (data issue D13)
+WARNING:DataWarning:Shape codes not in schema 'London, ON' (pipes with them cannot be written to .inp): {'S': 36}. Known codes: ['R', 'Round', 'REC', 'EGG', 'ARC', 'ELH', 'ELV'].
+INFO:swmmbuilder.network:Pipe 112216 dropped by corrections: Dingman Creek P.S. 600 mm force main to WO893 (2005): abandoned, replaced by the 750 mm force main 299074 (the City's answers, November 2026; data issue D12)
+INFO:swmmbuilder.network:Pipe 141130 dropped by corrections: Dingman Creek P.S. 1,200 mm gravity outlet to WO864 (2011): a bypass; the station pumps by the 750 mm force main 299074 (the City's answers, November 2026; data issue D13)
+INFO:swmmbuilder.network:Pipe 142943 dropped by corrections: 69 Waterloo St station force main to DS1758 (150 mm): a small station serving one house, which the City advises is not worth modelling, and with no inflow in the data (the City's answers, November 2026; data issue D20)
 INFO:swmmbuilder.network:Pipe 144575 dropped by corrections: self-loop CV364 -> CV364 (0.1 m)
 INFO:swmmbuilder.network:Pipe 144194 dropped by corrections: self-loop WT2265 -> WT2265 (0.3 m)
 INFO:swmmbuilder.network:Pipe 279038 dropped by corrections: self-loop DN897 -> DN897 (0.2 m): a stub inside maintenance hole DN897 on Fullarton St (2016) bridging its point and the drawn start of its outlet 279040; flow arrives by 279041 and leaves by 279040 without it (data issue D15)
@@ -108,6 +124,18 @@ INFO:swmmbuilder.network:Pipe 328065: status set from 'proposed' to 'built' by c
 INFO:swmmbuilder.network:Pipe 328066: status set from 'proposed' to 'built' by corrections: Ridout St N 900 mm DS1894 -> DS1895 (Proposed in GIS)
 INFO:swmmbuilder.network:Pipe 131564: from_node set from 'OS1050' to 'OS1501' by corrections: Horton St 1,200 mm trunk, recorded from OS1050 but drawn from maintenance hole OS1501, 104 m from OS1050, where the 1,200 mm pipe 136667 from OS1048 ends at the same invert, 235.337 m
 INFO:swmmbuilder.network:Pipe 128103: to_node set from 'OS1437' to 'OS7035' by corrections: Horton St 1,200 mm trunk, recorded to OS1437 but drawn to the point where the 1,200 mm OS2272 trunk into the plant starts from OS7035
+INFO:swmmbuilder.network:Pipe 299074: from_node set from 'WT7026' to 'WO6001' by corrections: Dingman Creek P.S. 750 mm force main on Dingman Dr (2020), recorded as WT7026 -> WT7025 on the Wonderland Rd main; drawn over the route of the abandoned 1968 Dingman main from the station to WO7026, the start of 299075 to WT2366 (the City's answers, November 2026; data issue D13)
+INFO:swmmbuilder.network:Pipe 299074: to_node set from 'WT7025' to 'WO7026' by corrections: Dingman Creek P.S. 750 mm force main on Dingman Dr (2020), recorded as WT7026 -> WT7025 on the Wonderland Rd main; drawn over the route of the abandoned 1968 Dingman main from the station to WO7026, the start of 299075 to WT2366 (the City's answers, November 2026; data issue D13)
+INFO:swmmbuilder.network:Pipe 283435: ds_invert set from np.float64(nan) to 233.945 by corrections: 1,200 mm trunk OS7035 -> OS2270; OS2270 invert from the City
+INFO:swmmbuilder.network:Pipe 128725: us_invert set from np.float64(nan) to 233.945 by corrections: 1,200 mm trunk OS2270 -> OS2271; inverts from the City
+INFO:swmmbuilder.network:Pipe 128725: ds_invert set from np.float64(nan) to 233.582 by corrections: 1,200 mm trunk OS2270 -> OS2271; inverts from the City
+INFO:swmmbuilder.network:Pipe 283434: us_invert set from np.float64(nan) to 233.582 by corrections: 1,200 mm trunk OS2271 -> OS2272; inverts from the City
+INFO:swmmbuilder.network:Pipe 283434: ds_invert set from np.float64(nan) to 233.116 by corrections: 1,200 mm trunk OS2271 -> OS2272; inverts from the City
+INFO:swmmbuilder.network:Pipe 283433: us_invert set from np.float64(nan) to 233.116 by corrections: 1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City; the downstream end continues the trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 and dropping into it, as the south (Westminster) inlet pipe 131179 does (recorded at 232.937 m)
+INFO:swmmbuilder.network:Pipe 283433: ds_invert set from np.float64(nan) to 232.683 by corrections: 1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City; the downstream end continues the trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 and dropping into it, as the south (Westminster) inlet pipe 131179 does (recorded at 232.937 m)
+INFO:swmmbuilder.network:Pipe 142170: ds_invert set from np.float64(nan) to 250.89 by corrections: 900 mm Wonderland trunk SL178 -> SL179, recorded downstream invert 25,089.0 m; 250.89 m from the City (data issue D05)
+INFO:swmmbuilder.network:Pipe 319968: diameter set from np.float64(nan) to 0.2 by corrections: WM1727 -> WM847, no size recorded; 200 mm from the City (size of the pipe downstream: 250 mm)
+INFO:swmmbuilder.network:Pipe 360080: diameter set from np.float64(nan) to 0.2 by corrections: private pipe OK913 -> OK7013, no size or shape recorded; the City suggests 200 mm (size of the pipe downstream: 1,050 mm)
 INFO:swmmbuilder.network:Pipe 144019: node IDs swapped by corrections, FH212 -> FH213 is now FH213 -> FH212: Heardcreek Trail, recorded FH212 -> FH213 but drawn and graded from FH213 (FH240 in the maintenance-hole layer) to FH212 (FH239), where 144025 leaves at its downstream invert, 269.93 m
 WARNING:swmmbuilder.network:1 pipes have no geometry; they are kept (their length is from the data), but they give no node positions or vertices: 100611
 WARNING:swmmbuilder.network:1 pipes are MultiLineStrings whose parts do not join; their parts are joined in order, with a straight segment across each gap: 112580
@@ -120,7 +148,6 @@ INFO:swmmbuilder.network:Removed 215 pipes with structure type overflow (include
 INFO:swmmbuilder.network:Pipe 136205: UpstreamInvert 266008.0 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 298672: UpstreamInvert 2586.32 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 107520: DownstreamInvert 25.76 outside 150-350 m, treated as missing
-INFO:swmmbuilder.network:Pipe 142170: DownstreamInvert 25089.0 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 99538: DropStructureInvert 2.5 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 132529: DropStructureInvert 4.6 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 138550: DropStructureInvert 1.0 outside 150-350 m, treated as missing
@@ -128,6 +155,7 @@ INFO:swmmbuilder.network:Pipe 142596: DropStructureInvert 11.0 outside 150-350 m
 INFO:swmmbuilder.network:Pipe 142901: DropStructureInvert 3.0 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 144238: DropStructureInvert 277862.0 outside 150-350 m, treated as missing
 INFO:swmmbuilder.network:Pipe 202732: DropStructureInvert 0.4 outside 150-350 m, treated as missing
+WARNING:DataWarning:10 pipe inverts outside 150-350 m treated as missing (see Network.invert_report)
 INFO:swmmbuilder.network:Read 23763 nodes from the maintenance_holes layer
 INFO:swmmbuilder.network:Read 50 nodes from the pump_stations layer
 INFO:swmmbuilder.network:Read 1117 nodes from the outfalls layer
@@ -179,25 +207,28 @@ INFO:swmmbuilder.network:2 node IDs are in more than one node layer (or were mer
 INFO:swmmbuilder.network:7 node IDs are in more than one node layer (or were merged); the first layer's record is kept
 INFO:swmmbuilder.network:Snapped 107 node IDs within 0.5 m into 107 nodes
 INFO:swmmbuilder.network:13 pipes leave the catchment of WT6011 from summit nodes (nothing upstream)
+WARNING:DataWarning:22 pipes leave the catchment of WT6011 from nodes with area upstream (3 force mains), so the written model sends their flow down the nodes' other outlets: 138271 (force_main, from WM6002, 2521 nodes upstream), 99433 (force_main, from WO6001, 2242 nodes upstream), 106375 (force_main, from WO6012, 1058 nodes upstream), 126871 (split, from WT262, 3238 nodes upstream), 140265 (split, from OS738, 684 nodes upstream), .... See Subnetwork.boundary_pipes().
 INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
 INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
 INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
-INFO:swmmbuilder.network:{'nodes': 12757, 'compared': 11862, 'implausible': 423, 'replaced': 319, 'estimated': 891, 'no_dem_value': 0, 'dem_not_above_invert': 4, 'offset': 0.49064135742186465, 'difference_median': 0.49064135742186465, 'difference_mean': 0.6678782125012186, 'difference_std': 2.4601456463319082, 'difference_iqr': 0.1502753601074147, 'difference_p05': 0.1005656982421869, 'difference_p95': 0.8596102050781307, 'difference_max_abs': 46.41485290527345}
-INFO:swmmbuilder.population:pipes within 30 of a polygon: 24485, of which 21106 serve more than one
+INFO:swmmbuilder.network:{'nodes': 12756, 'compared': 11862, 'implausible': 423, 'replaced': 319, 'estimated': 890, 'no_dem_value': 0, 'dem_not_above_invert': 4, 'offset': 0.49064135742186465, 'difference_median': 0.49064135742186465, 'difference_mean': 0.6678782125012186, 'difference_std': 2.4601456463319082, 'difference_iqr': 0.1502753601074147, 'difference_p05': 0.1005656982421869, 'difference_p95': 0.8596102050781307, 'difference_max_abs': 46.41485290527345}
+WARNING:DataWarning:4 rims from the DEM are at or below the invert and are not used (status 'dem_not_above_invert' in RimEstimate.samples)
+WARNING:DataWarning:423 recorded rims are implausible against the DEM (319 replaced); see RimEstimate.implausible
+INFO:swmmbuilder.population:pipes within 30 of a polygon: 24484, of which 21106 serve more than one
 INFO:swmmbuilder.population:30 polygons flagged sewered had no pipe; given their nearest (median 127, max 473 away)
-INFO:swmmbuilder.population:491 of 62059 pipe weights invalid; imputed (per_length); 623 pipes given the fallback weight
+WARNING:DataWarning:290 pipes have no valid weight (PDC_Count); imputed from their polygon's median weight per metre, or given the fallback weight 1: [104614, 142573, 142900, 178273, 179495, 179496, 316802, 316805, 317203, 317204, 317215, 318940, 318941, 318954, 318971, 319127, 319129, 319131, 319136, 319140]
+INFO:swmmbuilder.population:491 of 62058 pipe weights invalid; imputed (per_length); 623 pipes given the fallback weight
 WARNING:swmmbuilder.population:20 polygons with no pipe and 0 whose pipes all weigh 0 are not allocated
 INFO:swmmbuilder.population:population: 420342 of 421232 placed at 16777 nodes; 890 not allocated
 WARNING:swmmbuilder.population:17 pipes (332 m) have a missing from_node or to_node and are left out; with them they would take 18 people, in no catchment (not allocated: 896 with them, 890 without): [111592, 115331, 140790, 143556, 143776, 143777, 144516, 144517, 149697, 151694, 178676, 186715, 187115, 228899, 317205, 317206, 317207]
-INFO:swmmbuilder.distribute:distributed flow: 613.3 at 12699 nodes over 13031 pipes (weight length)
+INFO:swmmbuilder.distribute:distributed flow: 621.3 at 12698 nodes over 13030 pipes (weight length)
 INFO:swmmbuilder.land_use:604 polygons with a land-use rate had no pipe; given their nearest (median 1, max 119 away)
-INFO:swmmbuilder.land_use:land-use flow: 232.4 LPS placed at 2364 nodes from 1245 polygons (scaled by 0.400745 to the total)
+INFO:swmmbuilder.land_use:land-use flow: 224.3 LPS placed at 2364 nodes from 1245 polygons (scaled by 0.386768 to the total)
 WARNING:swmmbuilder.subnetwork:2 force mains climb from nodes that are not pump stations (likely lift stations missing from the station layer): OS6007 (2.6 m), SH93 (16.5 m)
 INFO:swmmbuilder.swmm.build:Design rules from schema London, ON: force_main_discharge, force_main_roughness, default_pump
 INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
 INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
 INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
-INFO:swmmbuilder.swmm.build:Pump station 6K6001: found
 INFO:swmmbuilder.swmm.build:Pump station BD6001: found
 INFO:swmmbuilder.swmm.build:Pump station GB6002: found
 INFO:swmmbuilder.swmm.build:Pump station LA6001: found
@@ -213,12 +244,12 @@ INFO:swmmbuilder.swmm.build:Pump station SL6002: found
 INFO:swmmbuilder.swmm.build:Pump station WL6001: found
 INFO:swmmbuilder.swmm.build:Pump station WM6002: found
 INFO:swmmbuilder.swmm.build:Pump station WM6003: found
+INFO:swmmbuilder.swmm.build:Pump station WO6001: found
 INFO:swmmbuilder.swmm.build:Pump station WT6005: found
 INFO:swmmbuilder.swmm.build:Pump station WT6007: found
-INFO:swmmbuilder.swmm.build:Pump station SH93: extra (force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer)
+INFO:swmmbuilder.swmm.build:Pump station SH93: extra (Sunninghill P.S., 50 L/s (the City's answers, November 2026; data issue D16): force main 135454 climbs 20 m (232.2 -> 252.6 m) from SH93; no station in the layer)
 INFO:swmmbuilder.swmm.build:Pump station OS6007: extra (force main 126757 climbs 2.6 m (234.2 -> 236.8 m) from OS6007 to OS950; no station in the layer, taken as a lift station (data issue D27))
 INFO:swmmbuilder.swmm.build:Pump station WT7021: extra (force main 112045 (600 mm, 1,164 m) leaves the chamber WT7021 for the plant's second inlet WT1560; no station in the layer)
-INFO:swmmbuilder.swmm.build:Pump station WO6001: excluded (gravity pass-through (see DROPPED_PIPES))
 INFO:swmmbuilder.swmm.build:Pump station WT6011: excluded (outlet)
 INFO:swmmbuilder.swmm.build:Pump station WO6012 has no force main: written as a junction
 INFO:swmmbuilder.swmm.build:Station GB6002: invert 236.3 -> 233.690 (pipe 319380 (upstream invert - 0.005 x length); invert from its pipes 236.300)
@@ -237,8 +268,6 @@ INFO:swmmbuilder.gaps:Pipe 299478: no_size filled by height_width with ('CIRCULA
 INFO:swmmbuilder.gaps:Pipe 315992: no_size filled by height_width with ('CIRCULAR', np.float64(0.15), 0.0) (height = width)
 INFO:swmmbuilder.gaps:Pipe 273054: no_size filled by size_fill with ('CIRCULAR', np.float64(0.2), 0.0) (downstream pipe 273055)
 INFO:swmmbuilder.gaps:Pipe 319155: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 126027)
-INFO:swmmbuilder.gaps:Pipe 319968: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 134616)
-INFO:swmmbuilder.gaps:Pipe 360080: no_size filled by size_fill with ('CIRCULAR', np.float64(1.05), 0.0) (downstream pipe 131476)
 INFO:swmmbuilder.gaps:Pipe 363499: no_size filled by size_fill with ('CIRCULAR', np.float64(0.3), 0.0) (downstream pipe 120928)
 INFO:swmmbuilder.gaps:Pipe 319154: no_size filled by size_fill with ('CIRCULAR', np.float64(0.25), 0.0) (downstream pipe 319155)
 INFO:swmmbuilder.gaps:Pipe 363498: no_size filled by size_fill with ('CIRCULAR', np.float64(0.3), 0.0) (downstream pipe 363499)
@@ -340,9 +369,6 @@ INFO:swmmbuilder.gaps:Node OS1891: no_node_invert filled by interpolate with 272
 INFO:swmmbuilder.gaps:Node OS1892: no_node_invert filled by interpolate with 274.7087 (nodes OS1893 (129.5 m up) and OS890 (853.6 m down))
 INFO:swmmbuilder.gaps:Node OS1900: no_node_invert filled by interpolate with 271.463 (nodes OS1893 (358.4 m up) and OS890 (624.7 m down))
 INFO:swmmbuilder.gaps:Node OS2235: no_node_invert filled by headwater_slope with 245.485 (node OS2234 (15.0 m down) at slope 0.005)
-INFO:swmmbuilder.gaps:Node OS2270: no_node_invert filled by interpolate with 232.1582 (nodes OS7035 (211.5 m up) and WT6011 (1029.5 m down))
-INFO:swmmbuilder.gaps:Node OS2271: no_node_invert filled by interpolate with 229.406 (nodes OS7035 (574.0 m up) and WT6011 (667.0 m down))
-INFO:swmmbuilder.gaps:Node OS2272: no_node_invert filled by interpolate with 227.0221 (nodes OS7035 (888.0 m up) and WT6011 (353.0 m down))
 INFO:swmmbuilder.gaps:Node OS2300: no_node_invert filled by interpolate with 231.4609 (nodes DS630 (61.0 m up) and OS1303 (86.7 m down))
 INFO:swmmbuilder.gaps:Node OS2319: no_node_invert filled by interpolate with 235.8844 (nodes OS1395 (92.0 m up) and OS1394 (2.5 m down))
 INFO:swmmbuilder.gaps:Node OS3005: no_node_invert filled by headwater_slope with 242.6155 (node OS1153 (51.3 m down) at slope 0.005)
@@ -427,7 +453,7 @@ INFO:swmmbuilder.gaps:Node WO2163: no_node_invert filled by headwater_slope with
 INFO:swmmbuilder.gaps:Node WO2164: no_node_invert filled by headwater_slope with 254.366 (node WO612 (186.8 m down) at slope 0.005)
 INFO:swmmbuilder.gaps:Node WO3003: no_node_invert filled by headwater_slope with 266.5055 (node SL3036 (27.1 m down) at slope 0.005)
 INFO:swmmbuilder.gaps:Node WO3004: no_node_invert filled by headwater_slope with 266.4585 (node SL3036 (17.7 m down) at slope 0.005)
-INFO:swmmbuilder.gaps:Node WO7026: no_node_invert filled by headwater_slope with 282.037 (node WT2366 (2570.0 m down) at slope 0.005)
+INFO:swmmbuilder.gaps:Node WO7026: no_node_invert filled by interpolate with 259.9581 (nodes WO6001 (2816.2 m up) and WT2366 (2570.0 m down))
 INFO:swmmbuilder.gaps:Node WO820: no_node_invert filled by headwater_slope with 262.904 (node WO816 (46.8 m down) at slope 0.005)
 INFO:swmmbuilder.gaps:Node WR1075: no_node_invert filled by interpolate with 256.465 (nodes WR748 (26.3 m up) and WR749 (74.9 m down))
 INFO:swmmbuilder.gaps:Node WR3017: no_node_invert filled by interpolate with 254.161 (nodes WR773 (268.2 m up) and WR928 (14.1 m down))
@@ -505,7 +531,6 @@ INFO:swmmbuilder.gaps:Pipe 299075: no_ds_invert filled by force_main_discharge w
 INFO:swmmbuilder.gaps:Pipe 315992: no_ds_invert filled by force_main_discharge with 252.103 (node SL170 invert 251.903)
 INFO:swmmbuilder.gaps:Node 5C7016: no_rim filled by estimate_rims with 244.4907 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node 6G7005: no_rim filled by estimate_rims with 248.8399 (DEM greenway_dtm.tif, offset +0.491 m)
-INFO:swmmbuilder.gaps:Node 6K6001: no_rim filled by estimate_rims with 241.2655 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node AS298: no_rim filled by estimate_rims with 249.9473 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node BB360: no_rim filled by estimate_rims with 252.9092 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node BB7020: no_rim filled by estimate_rims with 250.5485 (DEM greenway_dtm.tif, offset +0.491 m)
@@ -1708,11 +1733,16 @@ INFO:swmmbuilder.gaps:Node WT906: no_rim filled by estimate_rims with 300.0057 (
 INFO:swmmbuilder.gaps:Node WT907: no_rim filled by estimate_rims with 299.4335 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node WT998: no_rim filled by estimate_rims with 275.8369 (DEM greenway_dtm.tif, offset +0.491 m)
 INFO:swmmbuilder.gaps:Node cv3001: no_rim filled by estimate_rims with 234.1003 (DEM greenway_dtm.tif, offset +0.491 m)
-INFO:swmmbuilder.swmm.build:max_depth median: 3.563 m, given to 9 junctions with no usable rim
+WARNING:DataWarning:rims at or below the node invert, not used: MC6004 (267.118 m, invert 286.728 m), OS6009 (268.314 m, invert 273.211 m), WO7026 (259.798 m, invert 259.958 m), WT1370 (244.97 m, invert 247.596 m), WT1371 (244.752 m, invert 247.489 m)
+INFO:swmmbuilder.swmm.build:max_depth median: 3.562 m, given to 9 junctions with no usable rim
+WARNING:DataWarning:Node DS202: rim elevation 262.015 is not above the invert 262.015; max depth 3.5621 is used.
+WARNING:DataWarning:Node DS203: rim elevation 261.61 is not above the invert 261.61; max depth 3.5621 is used.
 INFO:swmmbuilder.swmm.build:Node GB6002: invert set to 233.6905 by height_correction
 INFO:swmmbuilder.swmm.build:Node WL6001: invert set to 267.88 by height_correction
 INFO:swmmbuilder.swmm.build:Node WM6002: invert set to 234.63 by height_correction
+WARNING:DataWarning:Node WR784: rim elevation 263.622 is not above the invert 263.622; max depth 3.5621 is used.
 INFO:swmmbuilder.swmm.build:Outfall WT6011 (4 links) written as a junction draining through WT6011_DUMMY (30 m) to WT6011_OUT
+WARNING:DataWarning:Conduits with an adverse slope (outlet invert above inlet invert): 97908 (WT1359 241.815 -> WT1360 242.076), 99832 (WT422 269.922 -> WT423 269.979), 100186 (LA22 253.307 -> LA54 253.307), 112245 (BD140 239.422 -> BD76 240.213), 112540 (OS1535 274.822 -> OS1532 275.043), 115356 (BD12 237.284 -> BD86 237.333), 116485 (CV7027 230.606 -> CV184 232.163), 117908 (OS1079 226.509 -> OS1135 228.210), 118279 (PC22 244.089 -> PC23 245.105), 118556 (CH109 244.663 -> CH110 244.754), 119995 (OS1237 245.840 -> OS1699 245.903), 126537 (DS7026 237.196 -> DS492 237.720), 126579 (PC7001 251.489 -> PC87 252.737), 127079 (WT2022 231.807 -> WT1147 231.912), 127080 (DN564 247.268 -> DN563 247.285), 129191 (OK323 241.364 -> OK324 241.437), 129919 (WT1347 239.292 -> WT1344 239.830), 130231 (WR753 255.460 -> WR754 255.630), 130891 (OS1816 246.141 -> OS1233 246.200), 132044 (DS428 231.832 -> DS429 231.960), 132271 (DN849 241.782 -> DN309 241.800), 132668 (DS7008 237.779 -> DS1785 237.910), 133965 (SL513 251.080 -> SL511 251.260), 140931 (DS1701 237.236 -> DS1788 237.540), 142384 (OS2131 245.050 -> OS2130 245.100), 143084 (GB222 249.731 -> GB186 250.015), 143510 (GB230 237.180 -> GB229 237.600), 144894 (SL284 258.840 -> SL285 259.023), 144935 (SL7028 258.107 -> SL304 259.178), 147121 (CV366 234.049 -> CV348 234.099), 147521 (WT2371 264.041 -> SL26 269.973), 149189 (FH248b 271.079 -> FH7003b 272.722), 163452 (OS7047 249.988 -> OS2237 250.419), 166635 (BD69 235.031 -> BD7005 235.190), 166637 (BD7006 235.110 -> BD69 235.120), 170672 (SL305 254.230 -> SL363 255.862), 170673 (SL363 255.862 -> SL292 257.478), 224845 (SL436 265.035 -> SL435 265.153), 269824 (DN7031 244.604 -> DN270 244.618), 275435 (DS7064 243.909 -> DS1837 243.913), 283435 (OS7035 233.764 -> OS2270 233.945), 300682 (WR1072 264.520 -> WR1071 264.520), 317208 (WM7020 267.370 -> WM1585 267.402), 318526 (GB239 235.546 -> GB7023 235.547), 318951 (TB7030 249.851 -> TB840 249.900), 319152 (DS1881 249.364 -> DS211 250.090), 319153 (DS1882 249.342 -> DS211 250.100), 319176 (WT7061 285.778 -> WT2131 285.924), 319494 (DN925 244.303 -> DN924 244.350), 319507 (DN753 246.090 -> DN927 246.190), 321739 (CV387 235.280 -> CV388 235.630), 329305 (CV397 230.996 -> CV226 231.390), 329306 (CV7025 230.970 -> CV397 230.996), 333481 (OS2305 243.440 -> OS2304 243.680), 339689 (CV3015 232.620 -> CV3014 262.410), 343354 (SL7501 256.981 -> SL3017 259.775), 343357 (SL7502 256.592 -> SL3015 259.422), 343487 (DN921 237.748 -> DN919 242.232), 348414 (FH7502 271.260 -> FH3025 271.308), 348421 (FH7501 271.634 -> FH3007 271.684), 348490 (DN3008 237.400 -> DN757 240.450).
 INFO:swmmbuilder.swmm.build:Dry-weather flow: total base flow 498.888 LPS at 8937 nodes
-INFO:swmmbuilder.swmm.build:External inflows: total baseline 613.3 LPS at 12699 nodes, 70 time series
+INFO:swmmbuilder.swmm.build:External inflows: total baseline 621.3 LPS at 12698 nodes, 70 time series
 INFO:swmmbuilder.swmm.build:Writing hydraulics/greenway/greenway.inp

@@ -141,12 +141,21 @@ class Model:
         tot = mix.sum(axis=2)
         self.Y = np.log(tot)                                  # (sites, H); the null row is 0
         self.What = mix / tot[:, :, None]                     # (sites, H, zones)
-        D = self.Y[:, :, None] - self.Y[:, None, :]           # (sites, H, H)
-        self.Dsite, self.var_sel = D, sigma**2
+        # Pairs of hypotheses for the site choice of the adaptive campaigns, each pair i < j once: the
+        # gain sums a term that is symmetric in i and j and zero for i = j, so each pair is counted twice
+        # (the weight 2 in mask). Dsite holds Y_i - Y_j at each site for each pair.
+        self.pair_i, self.pair_j = np.triu_indices(H, 1)
+        self.Dsite = self.Y[:, self.pair_i] - self.Y[:, self.pair_j]   # (sites, pairs)
+        self.var_sel = sigma**2
         # Background variance a site's composites share on every day (persistent, so repeat days
         # don't average it out): tau^2 sum_z W_s,z^2.
         self.var_bg = self.tau**2 * (W**2).sum(axis=1)
-        self.mask = (self.label[:, None] != self.label[None, :]).astype(float)
+        self.mask = 2.0 * (self.label[self.pair_i] != self.label[self.pair_j])
+
+    def pair_weights(self, post: np.ndarray) -> np.ndarray:
+        """Weight of each pair of hypotheses in the site choice: post_i post_j for hypotheses of
+        different sets, doubled (see mask)."""
+        return post[self.pair_i] * post[self.pair_j] * self.mask
 
     def log_posterior(self, idx: np.ndarray, y: np.ndarray) -> np.ndarray:
         """Log posterior over hypotheses (normalized) for samples at sites idx with values y."""
@@ -155,6 +164,7 @@ class Model:
         R0 = (y[:, None] - self.Y[idx]).T                     # (H, n)
         X = np.concatenate([np.ones((len(self.kappa), len(idx), 1)),
                             self.What[idx].transpose(1, 0, 2)], axis=2)  # (H, n, p)
+        Xt = X.transpose(0, 2, 1)                             # (H, p, n); products below are batched matmuls
         p = X.shape[2]
         P = np.diag(np.r_[1e-8, np.full(p - 1, 1 / self.tau**2)])
         if gauss:
@@ -165,20 +175,20 @@ class Model:
             w = np.broadcast_to(1 / s**2, R0.shape)
         theta = np.zeros((len(self.kappa), p))
         for _ in range(1 if gauss else IRLS_STEPS):
-            A = np.einsum("hnp,hn,hnq->hpq", X, w, X) + P
-            b = np.einsum("hnp,hn->hp", X, w * R0)
+            A = (Xt * w[:, None, :]) @ X + P
+            b = (Xt @ (w * R0)[..., None])[..., 0]
             theta = np.linalg.solve(A, b[..., None])[..., 0]
             if gauss:
                 break
-            r = R0 - np.einsum("hnp,hp->hn", X, theta)
+            r = R0 - (X @ theta[..., None])[..., 0]
             w = (nu + 1) / (nu * s**2 + r**2)
-        r = R0 - np.einsum("hnp,hp->hn", X, theta)
+        r = R0 - (X @ theta[..., None])[..., 0]
         if gauss:
             nll = 0.5 * (r**2 / s**2).sum(axis=1)
         else:
             nll = ((nu + 1) / 2 * np.log1p(r**2 / (nu * s**2))).sum(axis=1)
         nll += 0.5 * (theta[:, 1:] ** 2).sum(axis=1) / self.tau**2
-        A = np.einsum("hnp,n,hnq->hpq", X, np.broadcast_to(info, (len(idx),)), X) + P
+        A = (Xt * np.broadcast_to(info, (len(idx),))[None, None, :]) @ X + P
         lp = self.log_prior - nll - 0.5 * np.linalg.slogdet(A)[1]
         return lp - np.logaddexp.reduce(lp)
 
@@ -241,7 +251,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, 
     lp = model.log_prior - np.logaddexp.reduce(model.log_prior)
     H = len(model.kappa)
     n = np.zeros(len(W))
-    A0, A1, A2 = 0.0, np.zeros((H, H)), np.zeros((H, H))
+    A0, A1, A2 = 0.0, np.zeros_like(model.Dsite[0]), np.zeros_like(model.Dsite[0])
 
     first = None
 
@@ -258,7 +268,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, 
 
     for day in range(1, MAX_DAYS + 1):
         post = np.exp(lp)
-        pw = post[:, None] * post[None, :] * model.mask
+        pw = model.pair_weights(post)
         todays = [plant]
         add(plant)
         for _ in range(K):

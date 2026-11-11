@@ -1,4 +1,4 @@
-case,K,analysis,site_days_median,site_days_mean,site_days_p90,days_median,localised,null_declared,inconclusive,correct,correct_given_localised,correct_min_zone
-realistic,1,robust,58.000,53.885,80.000,29.000,0.615,0.000,0.385,0.602,0.978,0.150
-realistic,2,robust,54.000,65.031,120.000,18.000,0.746,0.000,0.254,0.723,0.969,0.200
-realistic,4,robust,65.000,83.904,200.000,13.000,0.875,0.000,0.125,0.860,0.982,0.525
+case,K,analysis,site_days_median,site_days_mean,site_days_p90,days_median,localised,null_declared,inconclusive,correct,correct_given_localised,correct_min_zone,one_of_two_alone,wrong_zone_named,first_named,first_correct,first_correct_given_named,first_site_days_median,first_days_median
+realistic,1,robust,69.000,56.489,80.000,34.500,0.566,0.000,0.434,0.550,0.972,0.000,0.000,0.016,0.566,0.550,0.972,34.000,17.000
+realistic,2,robust,60.000,65.802,120.000,20.000,0.729,0.000,0.271,0.721,0.990,0.225,0.000,0.007,0.729,0.721,0.990,39.000,13.000
+realistic,4,robust,67.500,91.411,200.000,13.500,0.816,0.000,0.184,0.800,0.980,0.200,0.000,0.016,0.816,0.800,0.980,55.000,11.000

@@ -30,6 +30,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scenarios.dry_weather_flow import DEFAULT, load_weather  # noqa: E402
+from hydraulics.build_greenway import calibrated_totals  # noqa: E402
 from hydraulics.calibrate_loading import solve_totals  # noqa: E402
 
 WINTER = (11, 12, 1, 2, 3, 4)
@@ -41,8 +42,7 @@ def main() -> None:
     days = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_days.csv", index_col=0, parse_dates=True)
     plant = pd.read_csv(ROOT / "data" / "plant" / "greenway_daily_mps.csv", index_col=0, parse_dates=True)
     rs = json.loads((ROOT / "hydraulics" / "greenway" / "run_summary.json").read_text())
-    params = __import__("yaml").safe_load((ROOT / "config" / "params.yaml").read_text())["loading"]
-    G0, N0 = params["infiltration_L_s"], params["nonresidential"]["total_L_s"]
+    G0, N0 = calibrated_totals()
     R = pd.read_csv(ROOT / "hydraulics" / "greenway" / "node_loading.csv")["sanitary_L_s"].sum()
     q_mean = rs["day3_mean_1e3m3d"] * 1000 / 86.4
     a = (rs["day3_min_over_mean"] * q_mean - G0) / (q_mean - G0)

@@ -6,7 +6,7 @@ The SARS-CoV-2 (N1) and PMMoV measurements come from the authors' wastewater mon
 
 | ODM site | What | Network location | Notes |
 |---|---|---|---|
-| GRWY | Greenway plant influent, 24 h time-proportional composites (`cpTP24h`) | WT6011 (plant inlet) | The exact sampling point in the plant is not yet confirmed. |
+| GRWY | Greenway plant influent, 24 h time-proportional composites (`cpTP24h`) | WT6011 (plant inlet) | Sampled on the combined influent of both inlets, the main headworks and the south (Westminster) inlet. |
 | VICT | Victoria Hospital, `cpTP24h` composites | OS911 (OBJECTID 100536, GIS_ID 10538394) | The only sanitary maintenance hole in the parking lot where the sampler is. |
 | UNHO | University Hospital, Moore swabs | not located | A passive sampler, not comparable with composites; not used. |
 

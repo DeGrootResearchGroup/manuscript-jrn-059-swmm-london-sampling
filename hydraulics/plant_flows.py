@@ -9,9 +9,8 @@ the integers 1..31 in the day column. The month and year come from the file name
 Dry days use the same rule as the monitoring data (scenarios/dry_weather_flow.py): precipitation
 at LONDON CS below 1 mm on the day and the 3 days before, and no snow on the ground.
 
-Days with no total (April 2022 is empty) are dropped. The daily maximum rate has spikes of 2-3.5
-times the mean on some dry days (mostly summer 2022), probably meter or pumping artefacts, so the
-peaking ratios are summarized by medians and quartiles.
+Days with no total are dropped. The daily maximum rate has spikes of more than twice the mean on
+some dry days, probably meter or pumping artefacts, so the peaking ratios are summarized by medians and quartiles.
 
 Output: data/plant/greenway_daily_mps.csv (date, rain_mm at the plant, max, min, WIB, total,
 max/total, min/total, dry), and a printed summary of the peaking ratios on dry days by month.

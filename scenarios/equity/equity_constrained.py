@@ -37,7 +37,7 @@ SNAPSHOTS = [14, 20, 30, 45, 60, 100, 150, 200]
 
 
 def main(ratio: float) -> None:
-    sites, zones, W, dk = gd.load("flow")
+    sites, zones, W, dk = gd.load()
     sigma = np.array([gd.NOISE["sigma_ln_plant"] if s in gd.NOISE["plant_sites"] else gd.NOISE["sigma_ln_upstream"]
                       for s in sites])
     J, H = gd.rows(W, dk)

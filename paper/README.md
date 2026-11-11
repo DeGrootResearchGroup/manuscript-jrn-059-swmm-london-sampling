@@ -13,3 +13,5 @@ Build, from the repository root:
 .venv/bin/python figures/paper_figures.py
 cd paper && latexmk -pdf main.tex
 ```
+
+The Supplementary Information is in the same document, after the paper's reference list. It starts on a new page with its own title block, page numbers (S1, S2, ...), and reference list, so the PDF can be split there for a journal that wants two files. The `bibunits` package makes the two reference lists, and latexmk runs bibtex on each (`bu1.aux` for the paper, `bu2.aux` for the SI). arXiv does not run bibtex, so upload `bu1.bbl` and `bu2.bbl` with `main.tex`.

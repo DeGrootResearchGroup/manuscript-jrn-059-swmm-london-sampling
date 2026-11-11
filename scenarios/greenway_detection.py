@@ -86,12 +86,12 @@ LOQ_ONLY = False  # set by --loq-only (and in each worker by _job)
 
 
 def load_concentrations():
-    """Sites, zones, W, dk as gd.load('flow'), and ln rho_s for the same sites."""
+    """Sites, zones, W, dk as gd.load(), and ln rho_s for the same sites."""
     d = np.load(gd.OUT / "sensitivities.npz")
     sites_all = list(d["sites"])
-    c = d["c_flow"]
-    ok = np.isfinite(d["W_flow"]).all(axis=1)
-    sites, zones, W, dk = gd.load("flow")
+    c = d[f"c_{gd.COMPOSITE}"]
+    ok = np.isfinite(d[f"W_{gd.COMPOSITE}"]).all(axis=1)
+    sites, zones, W, dk = gd.load()
     plant = sites_all.index("WT6011")
     ln_rho = np.log(c.sum(axis=1)[ok] / c[plant].sum())
     return sites, zones, W, dk, ln_rho, c[plant].sum()
@@ -111,6 +111,7 @@ class CensoredModel:
         self.base = base
         self.W, self.sigma, self.nu_true = W, sigma, base.nu_true
         self.Dsite, self.var_sel, self.var_bg, self.mask = base.Dsite, base.var_sel, base.var_bg, base.mask
+        self.pair_weights = base.pair_weights
         self.kappa, self.label, self.nz = base.kappa, base.label, base.nz
         if not np.isin(base.nu, (3.0, 5.0)).all():
             raise ValueError("t_logcdf is exact only for 3 and 5 degrees of freedom; extend it for others")
@@ -308,7 +309,7 @@ def campaign(model, truth_lf, rng, plant, upstream, ln_cp, ln_rho, K=2):
             if pz.max() >= ga.STOP:
                 return "localised", int(pz.argmax()), sum(1 for a, *_ in started if a < t), t - 1
         post = np.exp(lp)
-        pw = post[:, None] * post[None, :] * model.mask
+        pw = model.pair_weights(post)
         for cc in upstream:
             if t >= 2:
                 held[cc].append(t - 1)

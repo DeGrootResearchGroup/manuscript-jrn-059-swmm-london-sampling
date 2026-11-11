@@ -35,12 +35,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import scenarios.greenway_design as gd  # noqa: E402
 from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
+import scenarios.propose_zones as pz  # noqa: E402
+from scenarios.propose_zones import eligible  # noqa: E402
 
 OUT = ROOT / "scenarios" / "review"
 HOT = gd.HOT
 PLANT_SITES = list(gd.NOISE["plant_sites"])
 SIG_PLANT, SIG_UP = gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"]
-INLETS = ["WT1392", "WT1420"]
+INLETS = ["WT2203", "WT1420"]
 
 
 def current_names() -> tuple[str, str]:
@@ -48,7 +50,7 @@ def current_names() -> tuple[str, str]:
     cur<n> for the n hypothesis zones of greenway_design.load (rest included when it is not
     negligible), and current<m> for the m sites of scenarios/greenway/sensitivities.npz that receive
     flow."""
-    sites, zones, _, _ = gd.load("flow")
+    sites, zones, _, _ = gd.load()
     return f"cur{len(zones)}", f"current{len(sites)}"
 
 
@@ -199,40 +201,17 @@ def zone_matrix_da(zone_of_da: pd.Series) -> tuple[np.ndarray, list[str]]:
     return Z, zones
 
 
-def propose_cuts(target: float, lo: float, hi: float, pop: np.ndarray | None = None) -> tuple[pd.Series, list]:
-    """The rule of scenarios/propose_zones.py: propose() with TARGET, LO, HI given, in numpy.
-    Repeatedly cut at the node whose unassigned upstream population is closest to target x total,
-    among nodes with lo..hi of it (ties: the most downstream node, then ID); the cut and its unassigned
-    upstream nodes form a zone; what is left is 'rest'."""
-    _, _, nodes, ix = network()
-    anc = ancestors()
-    pop = node_population().to_numpy() if pop is None else pop
-    total = pop.sum()
-    unassigned = np.ones(len(nodes), bool)
-    zone = np.full(len(nodes), "rest", dtype=object)
-    cuts = []
-    sizes = np.array([len(a) for a in anc])
-    out = ix[OUTLET]
-    while True:
-        best, best_key, best_pop = None, None, 0.0
-        for i in np.flatnonzero(unassigned):
-            a = anc[i]
-            p = pop[a[unassigned[a]]].sum()
-            if not (lo * total <= p <= hi * total) or i == out:
-                continue
-            key = (round(abs(p - target * total), 6), -sizes[i], nodes[i])
-            if best_key is None or key < best_key:
-                best, best_key, best_pop = i, key, p
-        if best is None:
-            break
-        name = f"Z{len(cuts) + 1:02d}"
-        a = anc[best]
-        members = a[unassigned[a]]
-        zone[members] = name
-        unassigned[members] = False
-        cuts.append((name, nodes[best], best_pop))
-    cuts.append(("rest", OUTLET, pop[unassigned].sum()))
-    return pd.Series(zone, index=nodes, name="zone").rename_axis("node"), cuts
+def propose_cuts(k: int, cut_nodes: list[str] | None = None) -> tuple[pd.Series, list]:
+    """The rule of scenarios/propose_zones.py with k zones: the most uniform partition of each sampled
+    sewer arriving at the plant (propose_zones.ROOTS), cuts at nodes that could be sampled
+    (propose_zones.eligible). With cut_nodes given, only zone membership is computed (the search takes
+    minutes). The nodes below the roots hold no people and are 'rest'."""
+    net, G, nodes, ix = network()
+    pop = node_population()
+    T = pz.drainage_tree(G)
+    cut_nodes = cut_nodes or pz.propose(T, pop, eligible(net, G), k)
+    zone_of, cuts = pz.assign(T, pop, cut_nodes)
+    return pd.Series(zone_of, name="zone").reindex(nodes).rename_axis("node"), cuts
 
 
 def predictions(W):

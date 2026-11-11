@@ -57,7 +57,8 @@ REST_MIN = 0.01
 PLANT = "WT6011"
 
 
-def load(mode: str):
+def load(mode: str | None = None):
+    mode = mode or COMPOSITE
     d = np.load(OUT / "sensitivities.npz")
     sites, zones = list(d["sites"]), list(d["zones"])
     W, dk = d[f"W_{mode}"], d[f"dk_{mode}"]
@@ -129,6 +130,7 @@ def discrimination(W: np.ndarray, counts: dict[int, int], sigma: np.ndarray) -> 
 
 PARAMS = load_params()
 NOISE = PARAMS["noise"]
+COMPOSITE = PARAMS["design"]["composite"]  # "time" or "flow": the 24 h composite of the design
 K_PRIOR = PARAMS["design"]["k_prior_sigma_ln"]
 HOT = PARAMS["design"]["hot_spot_factor"]
 
@@ -137,7 +139,7 @@ def main(out: Path | None = None) -> None:
     """out: folder holding sensitivities.npz and receiving the outputs (default scenarios/greenway)."""
     global OUT
     OUT = Path(out) if out else OUT
-    sites, zones, W, dk = load("flow")
+    sites, zones, W, dk = load()
     sigma = np.array([NOISE["sigma_ln_plant"] if s in NOISE["plant_sites"] else NOISE["sigma_ln_upstream"]
                       for s in sites])
     J, H = rows(W, dk)
@@ -145,7 +147,7 @@ def main(out: Path | None = None) -> None:
     names = contrasts + ["m", "log_k"]
     ix = {s: i for i, s in enumerate(sites)}
     outlet = sites[0]
-    inlets = [s for s in ("WT1392", "WT1420", "OS2272") if s in ix]
+    inlets = [s for s in ("WT2203", "WT1420", "OS2272") if s in ix]
 
     def summarise(label, counts, W_=W, J_=J):
         F = fisher(J_, counts, sigma)
@@ -175,11 +177,12 @@ def main(out: Path | None = None) -> None:
         pd.DataFrame(D, index=zones, columns=zones).to_csv(
             OUT / f"discrimination_{label.replace(' ', '_').replace(',', '').replace('+', 'plus')}.csv",
             float_format="%.3f")
-    # Time-proportional composites at the same sites, as a comparison.
-    _, _, W_t, dk_t = load("time")
+    # The other composite type at the same sites, as a comparison.
+    other = "flow" if COMPOSITE == "time" else "time"
+    _, _, W_t, dk_t = load(other)
     J_t, _ = rows(W_t, dk_t)
     for label in ("inlets, 7 days each", f"all {len(sites)} sites, 7 days"):
-        row, _, _ = summarise(label + " (time-prop.)", menu[label], W_t, J_t)
+        row, _, _ = summarise(label + f" ({other}-prop.)", menu[label], W_t, J_t)
         table.append(row)
     plans = pd.DataFrame(table)
     plans.to_csv(OUT / "plans.csv", index=False, float_format="%.4f")

@@ -1,9 +1,9 @@
 index,between_zone_sd,median_within_zone_sd
-onm_households,0.8049,0.8626
-onm_material,0.5007,0.8969
-onm_age_labour,0.2975,0.6782
-onm_racialized,0.5418,0.6498
-cimd_resid_instab,0.7270,0.8715
-cimd_econ_dep,0.2926,0.6922
-cimd_ethnocult,0.5017,0.5160
-cimd_situational,0.4012,0.5997
+onm_households,0.8281,0.9934
+onm_material,0.4549,0.9242
+onm_age_labour,0.3084,0.8183
+onm_racialized,0.4783,0.6778
+cimd_resid_instab,0.7638,1.0474
+cimd_econ_dep,0.3154,0.7889
+cimd_ethnocult,0.4839,0.4820
+cimd_situational,0.3682,0.6060

@@ -18,7 +18,7 @@ City of London Open Data, used under the City of London Open Data Terms of Use. 
 | `basemap/water_edges.geojson` | "Water Edges" (`OpenData_BaseMaps/MapServer/50`) | *Not included.* 27,968 lines. `WaterEdgeType`: 1 stream centreline, 2 shoreline, 3 stream indefinite, 4 stream intermittent, 5 spillway, 6 construction line, 7 virtual shoreline, 8 virtual stream. |
 | `basemap/water_polygons.geojson` | Derived by `figures/prepare_basemap.py` | Shorelines (types 2 and 7) buffered by 5 m, holes taken, and grown back by 5 m, which closes the breaks at bridges. |
 | `Zoning_Areas.geojson` | City of London Open Data, zoning areas | *Not included.* `GeneralizedLandUse` identifies residential, commercial, institutional, and industrial areas for the population allocation and the non-residential flow. |
-| `london_data_issues.csv` | This study | Gaps and inconsistencies found in the open sewer data, with how each was resolved in the model (tabulated in the paper's Supplementary Information). |
+| `london_data_issues.csv` | This study | Gaps and inconsistencies found in the open sewer data, with how each was resolved in the model (tabulated in the paper's Supplementary Information). `[@key]` cites the entry `key` of `paper/references.bib`. |
 
 ## Ground elevation
 

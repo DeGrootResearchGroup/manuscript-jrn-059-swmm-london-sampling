@@ -96,10 +96,12 @@ def main() -> None:
     # Standard plans (rows of plans.csv).
     plans = menu()
     rows = [dict(plan=k, **evaluate(v)) for k, v in plans.items()]
-    _, _, W_t, dk_t = gd.load("time")
-    J_t, _ = gd.rows(W_t, dk_t)
+    # The other composite type at the same plans, as in greenway_design.main().
+    other = "flow" if gd.COMPOSITE == "time" else "time"
+    _, _, W_o, dk_o = gd.load(other)
+    J_o, _ = gd.rows(W_o, dk_o)
     for k in ("inlets, 7 days each", f"all {len(SITES)} sites, 7 days"):
-        rows.append(dict(plan=k + " (time-prop.)", **evaluate(plans[k], J_t, W_t)))
+        rows.append(dict(plan=k + f" ({other}-prop.)", **evaluate(plans[k], J_o, W_o)))
     t = pd.DataFrame(rows)
     ref = pd.read_csv(GW / "plans.csv")
     assert MODE != "current" or np.allclose(t["Ds"].replace(-np.inf, np.nan).fillna(-1), ref["Ds"].replace(-np.inf, np.nan).fillna(-1),

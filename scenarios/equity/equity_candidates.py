@@ -110,12 +110,12 @@ def main() -> None:
 
     # Proxy check at the current sites.
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    Wf = pd.DataFrame(d["W_flow"], index=d["sites"], columns=d["zones"])[zones].dropna()
+    Wf = pd.DataFrame(d[f"W_{gd.COMPOSITE}"], index=d["sites"], columns=d["zones"])[zones].dropna()
     Wf = Wf.div(Wf.sum(axis=1), axis=0)
     err = (W.loc[Wf.index] - Wf).abs().max(axis=1)
     print(f"\nProxy vs W_flow at the current sites: max abs difference {err.max():.3f} (at {err.idxmax()}); "
           f"median {err.median():.3f}")
-    dk0 = float(np.nanmean(d["dk_flow"]))
+    dk0 = float(np.nanmean(d[f"dk_{gd.COMPOSITE}"]))
 
     zi = pd.read_csv(OUT / "zone_indices.csv", index_col=0).loc[zones, "onm_material"].to_numpy()
     zpop = pd.read_csv(OUT / "zone_indicators.csv", index_col=0).loc[zones, "population_da"].to_numpy()

@@ -46,7 +46,7 @@ from transport.swmm_reader import prune_for_transport, read_network  # noqa: E40
 
 DAY = 86400.0
 OUT = ROOT / "scenarios" / "review"
-INLETS = ["WT1392", "WT1420", "OS2272"]
+INLETS = ["WT2203", "WT1420", "OS2272"]
 PARAMS = load_params()
 K0 = rate_constant(PARAMS, "RNA")
 K_LIST = [1e-9, 0.1, K0, 1.2, 5.0, 13.0]
@@ -457,7 +457,7 @@ def analyse(cache: str) -> None:
         dW = np.abs(np.nan_to_num(W) - np.nan_to_num(W0))
         dW[i72] = 0.0  # OS2272: no zone signal in the base case; its new row is reported separately
         row = dict(case=name, max_abs_dW_any_site=dW.max(),
-                   max_abs_dW_plant=dW[0].max(), max_abs_dW_WT1392=dW[1].max(), max_abs_dW_WT1420=dW[2].max(),
+                   max_abs_dW_plant=dW[0].max(), max_abs_dW_WT2203=dW[1].max(), max_abs_dW_WT1420=dW[2].max(),
                    OS2272_has_signal=bool(np.isfinite(W[i72]).all()))
         row[f"OS2272_W_{zones[zdiv]}"] = W[i72, zdiv]
         for s in ds:

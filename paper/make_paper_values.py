@@ -35,6 +35,7 @@ import pandas as pd
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 OUT = ROOT / "paper" / "generated_values.tex"
 macros: dict[str, str] = {}
 
@@ -69,7 +70,7 @@ def n_hypothesis_zones() -> int:
 
 def count_sites() -> int:
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    return int(np.isfinite(d["W_flow"]).all(axis=1).sum())
+    return int(np.isfinite(d[f"W_{COMPOSITE}"]).all(axis=1).sum())
 
 
 def plan_named(names, pattern: str) -> str:
@@ -141,13 +142,12 @@ def network() -> None:
     m = re.search(r"non-residential total ([\d.]+) L/s", log)
     put("NonresLs", f(m[1], 0))
     # Calibration of infiltration and non-residential flow (hydraulics/calibrate_loading.py).
-    cal = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["loading"]
-    target = cal["calibration"]["dry_flow_1e3m3d"] * 1000 / 86.4
-    put("PlantMinOverMean", f(cal["calibration"]["plant_min_over_mean"]))
-    put("InfiltrationSharePct", pct(cal["infiltration_L_s"] / target, 0))
     rec = json.loads((ROOT / "hydraulics" / "greenway" / "calibration.json").read_text())
+    target = rec["target_mean_L_s"]
+    put("PlantMinOverMean", f(rec["target_min_over_mean"]))
+    put("InfiltrationSharePct", pct(rec["infiltration_L_s"] / target, 0))
     # The calibration stops when G and N change by less than TOL_L_S, the run-to-run noise of the day-3
-    # mean; the residual a quoted is that of the run analysed (run_summary.json, built with params.yaml's
+    # mean; the residual a quoted is that of the run analyzed (run_summary.json, built with the saved
     # G and N), a = (min - G) / (mean - G).
     hist = rec["history"]
     csrc = (ROOT / "hydraulics" / "calibrate_loading.py").read_text()
@@ -161,7 +161,7 @@ def network() -> None:
     put("CalAMin", f(min(h["residual_fraction_a"] for h in hist))); put("CalAMax", f(max(h["residual_fraction_a"] for h in hist)))
     rs = json.loads((ROOT / "hydraulics" / "greenway" / "run_summary.json").read_text())
     q_mean = rs["day3_mean_1e3m3d"] * 1000 / 86.4
-    G0 = cal["infiltration_L_s"]
+    G0 = rec["infiltration_L_s"]
     put("CalResidual", f((rs["day3_min_over_mean"] * q_mean - G0) / (q_mean - G0)))
     rows = []
     for h in hist:
@@ -202,7 +202,7 @@ def network() -> None:
 
 
 def hydraulics() -> None:
-    # SWMM options of the analysed model (hydraulics/greenway/greenway.inp).
+    # SWMM options of the analyzed model (hydraulics/greenway/greenway.inp).
     inp = (ROOT / "hydraulics" / "greenway" / "greenway.inp").read_text()
     opt = dict(re.findall(r"^([A-Z_]+)\s+(\S+)", inp.split("[OPTIONS]")[1].split("\n[")[0], re.M))
     for key, name in (("ROUTING_STEP", "SwmmRoutingStep"), ("MINIMUM_STEP", "SwmmMinStep"),
@@ -239,6 +239,20 @@ def hydraulics() -> None:
     put("HydPlantPeakDays", len(dd))
     put("HydPlantFirstMonth", p.index.min().strftime("%B %Y")); put("HydPlantLastMonth", p.index.max().strftime("%B %Y"))
     put("HydPlantSummaryDays", len(p))
+    assert len(p) == len(pd.date_range(p.index.min(), p.index.max())), "plant summaries have missing days; update SI Section si:dryweather"
+    # Monitoring flow record, and the other dry-day rules of scenarios/dry_weather_flow.py.
+    dwd = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_days.csv", index_col=0, parse_dates=True).dropna(subset=["flow_1e3m3d"])
+    put("DryFlowFirstMonth", dwd.index.min().strftime("%B %Y")); put("DryFlowLastMonth", dwd.index.max().strftime("%B %Y"))
+    allr = dw[dw.season == "all"].set_index("rule")
+    put("DryStrictDays", int(allr.loc["iwem_14d_0.25mm", "days"]))
+    ALT_RULE = "2d_1mm"
+    alt = re.fullmatch(r"(\d+)d_([\d.]+)mm", ALT_RULE)
+    put("DryAltRuleDays", alt[1]); put("DryAltRuleMm", alt[2])
+    put("DryAltRuleDiffPct", pct(abs(allr.loc[ALT_RULE, "median"] / allr.loc["4d_1mm", "median"] - 1), 1))
+    # Spikes in the daily maximum rate on dry days (probably meter or pumping artefacts).
+    SPIKE = 2
+    put("HydPlantSpikeRatio", "twice" if SPIKE == 2 else f"{SPIKE:g} times")
+    put("HydPlantSpikeDays", int((dd["max_over_total"] > SPIKE).sum())); put("HydPlantSpikeMax", f(dd["max_over_total"].max(), 1))
     for col, tag in (("max_over_total", "Max"), ("min_over_total", "Min")):
         put(f"HydPlant{tag}OverMean", f(dd[col].median()))
         put(f"HydPlant{tag}OverMeanLo", f(dd[col].quantile(0.25))); put(f"HydPlant{tag}OverMeanHi", f(dd[col].quantile(0.75)))
@@ -288,7 +302,7 @@ def zones() -> None:
     put("RestMinPct", f"{100 * float(re.search(r'^REST_MIN = ([\d.]+)', src, re.M).group(1)):g}")
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     sites, zn = [str(x) for x in d["sites"]], [str(x) for x in d["zones"]]
-    put("ZoneRestPlantShare", pct(d["W_flow"][sites.index("WT6011"), zn.index("rest")], 1))
+    put("ZoneRestPlantShare", pct(d[f"W_{COMPOSITE}"][sites.index("WT6011"), zn.index("rest")], 1))
     put("ZoneShareMin", pct(zz["share"].min(), 1)); put("ZoneShareMax", pct(zz["share"].max(), 1))
     put("ZoneRestPopulation", thou(z.loc[z["zone"] == "rest", "population"].iloc[0]))
 
@@ -296,19 +310,19 @@ def zones() -> None:
 def transport() -> None:
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     sites = list(d["sites"])
-    W = d["W_flow"]
+    W = d[f"W_{COMPOSITE}"]
     i = sites.index("WT6011")
     # Each zone's representation at the plant against its share of the catchment population.
     share = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv").set_index("zone")["share"]
     share = share.reindex(list(d["zones"])).to_numpy()
     put("TransWPlantMaxDiff", f(100 * np.nanmax(np.abs(W[i] - share)), 1))
-    dk = d["dk_flow"][np.isfinite(d["dk_flow"])]
+    dk = d[f"dk_{COMPOSITE}"][np.isfinite(d[f"dk_{COMPOSITE}"])]
     put("TransDkMin", pct(-dk.max(), 1)); put("TransDkMax", pct(-dk.min(), 1))
     put("TransCandidateSites", int(np.isfinite(W).all(axis=1).sum()))
     zones = [str(z) for z in d["zones"]]
     Wd = pd.DataFrame(W, index=[str(s) for s in sites], columns=zones).drop(columns="rest")
     # The two plant inlets split the zones between them.
-    one = [z for z in Wd.columns if Wd.loc["WT1392", z] > 0.01]
+    one = [z for z in Wd.columns if Wd.loc["WT2203", z] > 0.01]
     put("InletOneZones", ", ".join(one[:-1]) + ", and " + one[-1] if len(one) > 2 else " and ".join(one)); put("InletOneZoneCount", len(one))
     put("InletTwoZoneCount", int((Wd.loc["WT1420"] > 0.01).sum()))
     # Pass-through zones: the zone's own outlet also carries other zones.
@@ -328,10 +342,13 @@ def design() -> None:
     plans = pd.read_csv(ROOT / "scenarios" / "greenway" / "plans.csv")
     plant = plans[plans["plan"].str.startswith(("WWTP", "inlets"))]
     put("DesignPlantMaxRank", int(plant["rank"].max()))
+    # Sewers arriving at the plant that are candidate sites (params.yaml noise.plant_sites, less the plant).
+    ps = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["noise"]["plant_sites"]
+    put("PlantArrivingSewers", len(ps) - 1)
     put("DesignContrasts", int(plans["rank"].max()))
     inl = plans[plans["plan"] == "inlets, 7 days each"].iloc[0]
     put("DesignInletsSevenPairsPct", pct(inl["pairs_separable"], 0))
-    allp = plans[plans["plan"].str.contains("sites, 7 days") & ~plans["plan"].str.contains("time")].iloc[0]
+    allp = plans[plans["plan"].str.contains("sites, 7 days") & ~plans["plan"].str.contains("-prop.", regex=False)].iloc[0]
     put("DesignAllSevenMedianSd", f(allp["median_zone_sd"])); put("DesignAllSevenMaxSd", f(allp["max_zone_sd"]))
     g = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy.csv")
     fr = g[g["rank"] == g["rank"].max()].iloc[0]
@@ -424,11 +441,16 @@ def tex(s: str) -> str:
             .replace("_", r"\_").replace("#", r"\#"))
 
 
+def tex_cited(s: str) -> str:
+    """tex(), with each [@key] citation in the register turned into \\citep{key}."""
+    return re.sub(r"\[@([A-Za-z0-9:\\_-]+)\]", lambda k: r"\citep{" + k.group(1).replace(r"\_", "_") + "}", tex(s))
+
+
 def data_issues() -> None:
     # The register of London open-data issues (data/london_data_issues.csv), edited by hand as issues
     # are resolved; written to its own file because the rows are long.
     d = pd.read_csv(ROOT / "data" / "london_data_issues.csv", dtype=str).fillna("")
-    rows = [" & ".join([r.id, tex(r.area), tex(r.issue), tex(r.resolution), r.status]) + r" \\"
+    rows = [" & ".join([r.id, tex(r.area), tex_cited(r.issue), tex_cited(r.resolution), r.status]) + r" \\"
             for r in d.itertuples()]
     (ROOT / "paper" / "generated_data_issues.tex").write_text(
         "% Auto-generated by paper/make_paper_values.py from data/london_data_issues.csv.\n"
@@ -513,6 +535,20 @@ def localisation() -> None:
         put(f"{mt}NullFalse", pct(r.false_localisation, 0))
         r = lg[(lg["mode"] == mode) & (lg.case == "realistic + level moving daily 0.3")].iloc[0]
         put(f"{mt}LevelCorrect", pct(r.correct, 0))
+    # Held campaigns (K = 2) with the two-zone analysis (scenarios/greenway_two_hot.py --lag), and the
+    # one-zone analysis with two hot zones in the truth (--compare, hot-spot factor 5).
+    mh = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_lag_multi.csv")
+    mh = mh[(mh["mode"] == "held") & (mh.K == 2)].set_index("case")
+    r = mh.loc["realistic"]
+    put("MultiOneFirstCorrect", pct(r.first_correct, 0)); put("MultiOneFirstGivenNamed", pct(r.first_correct_given_named, 0))
+    put("MultiOneFirstSiteDays", int(r.first_site_days_median)); put("MultiOneFirstDays", int(r.first_days_median))
+    put("MultiOneConfirmed", pct(r.correct, 0))
+    r = mh.loc["two hot zones"]
+    put("MultiTwoFirstNamed", pct(r.first_named, 0)); put("MultiTwoFirstGivenNamed", pct(r.first_correct_given_named, 0))
+    put("MultiTwoPair", pct(r.correct, 0))
+    put("MultiNullFalse", pct(mh.loc["no hot spot"].false_localisation, 0))
+    oz = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_two_hot_onezone.csv")
+    put("OneZoneTwoHotAlone", pct(oz[oz.kappa == 5].one_of_two_alone.iloc[0], 0))
     src = (ROOT / "scenarios" / "greenway_adaptive.py").read_text()
     put("AdaptMaxDays", int(re.search(r"STOP, MAX_DAYS = [\d.]+, (\d+)", src).group(1)))
     put("AdaptTau", re.search(r"^TAU_A = ([\d.]+)", src, re.M).group(1))
@@ -570,11 +606,13 @@ def localisation() -> None:
     key = next(k for k in zw.files if re.fullmatch(r"cur\d+\|current\d+\|split", k))
     s_all = list(sz["sites"])
     P = zw[key][[list(zw[f"sites|{key.split('|')[1]}"]).index(s) for s in s_all]]
-    D = np.abs(sz["W_flow"] - P)
+    zn = [str(z) for z in zw[f"{key.split('|')[0]}|zones"]]  # the hypothesis zones ('rest', empty, left out)
+    W = sz[f"W_{COMPOSITE}"][:, [list(sz["zones"]).index(z) for z in zn]]
+    D = np.abs(W - P)
     i, j = np.unravel_index(D.argmax(), D.shape)
     assert abs(D[i, j] - inc.max_abs_W_minus_population) < 1e-4  # the CSV keeps 4 decimals
-    put("IncMaxSite", s_all[i]); put("IncMaxZone", list(sz["zones"])[j])
-    put("IncMaxPopPct", f(100 * P[i, j], 1)); put("IncMaxWPct", f(100 * sz["W_flow"][i, j], 1))
+    put("IncMaxSite", s_all[i]); put("IncMaxZone", zn[j])
+    put("IncMaxPopPct", f(100 * P[i, j], 1)); put("IncMaxWPct", f(100 * W[i, j], 1))
     put("IncNextDiffPct", f(100 * np.delete(D, i, axis=0).max(), 1))
     put("IncGreedyPop", int(inc.greedy_all_pairs_site_days_population)); put("IncGreedyTransport", int(inc.greedy_all_pairs_site_days_transport))
     put("IncAllSevenPop", pct(inc.all7_correct_population, 0)); put("IncAllSevenTransport", pct(inc.all7_correct_transport, 0))
@@ -701,7 +739,7 @@ def equity() -> None:
         put(f"EqRho{tag}", f(r.statistic)); put(f"EqP{tag}", f(r.pvalue, 3))
     # Zones with a site of their own: the zone's outlet site sees only that zone.
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    W = pd.DataFrame(d["W_flow"], index=d["sites"], columns=d["zones"])
+    W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=d["sites"], columns=d["zones"])
     cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv", index_col="zone")["cut_node"]
     own = pd.Series({z: W.loc[cut[z], z] > 0.99 for z in sd0.index})
     put("EqOwnCount", int(own.sum())); put("EqDiffCount", int((~own).sum()))
@@ -929,7 +967,7 @@ def kappa() -> None:
     # Rise of the plant concentration when one zone sheds kappa times the others: 1 + (kappa - 1) w_z.
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     sites = list(d["sites"])
-    w = d["W_flow"][sites.index("WT6011")]
+    w = d[f"W_{COMPOSITE}"][sites.index("WT6011")]
     w = w[[str(z).startswith("Z") for z in d["zones"]]]  # the candidate hot zones (not "rest")
     kap = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["hot_spot_factor"]
     rise = 1 + (kap - 1) * w  # plant W row sums to 1 over all zones
@@ -957,7 +995,7 @@ def example() -> None:
     sites, zn = list(d["sites"]), [str(z) for z in d["zones"]]
     first = an[(an.lab_day == an.lab_day.min()) & (an.site != "WT6011")].site.tolist()
     for tag, site in zip(("One", "Two"), first):
-        w = d["W_flow"][sites.index(site)]
+        w = d[f"W_{COMPOSITE}"][sites.index(site)]
         seen = [zn[i] for i in np.nonzero(w > 0.02)[0]]
         put(f"ExFirstSite{tag}", site)
         put(f"ExFirstSite{tag}Zones", seen[0] if len(seen) == 1 else ", ".join(seen[:-1]) + " and " + seen[-1])
@@ -1035,7 +1073,7 @@ def worked_example() -> None:
 def mismatch() -> None:
     # Reliability when the simulated truth departs from the analysis model (greenway_adaptive_lag.py
     # --mismatch and --mismatch-cautious): held campaigns with K = 2, the true background tau, hot-spot
-    # factor kappa, and upstream site bias varied, analysed with the assumed background (Mis) or with the
+    # factor kappa, and upstream site bias varied, analyzed with the assumed background (Mis) or with the
     # cautious one (MisC). Macro names: Mis[C]<kappa>Tau<tau>Bias<bias><metric>, tau and bias by tenths.
     g = ROOT / "scenarios" / "greenway"
     lag = (ROOT / "scenarios" / "greenway_adaptive_lag.py").read_text()

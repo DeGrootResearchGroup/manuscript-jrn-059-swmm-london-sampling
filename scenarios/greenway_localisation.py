@@ -115,11 +115,11 @@ def greedy_hotspot(W, sigma, start, cap=80):
 
 
 def main() -> None:
-    sites, zones, W, _ = gd.load("flow")
+    sites, zones, W, _ = gd.load()
     ix = {s: k for k, s in enumerate(sites)}
     sigma = site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
     plant = ix["WT6011"]
-    inlets = [ix[s] for s in ("WT1392", "WT1420") if s in ix]
+    inlets = [ix[s] for s in ("WT2203", "WT1420") if s in ix]
     upstream = [k for k in range(len(sites)) if k != plant]
 
     # 1. Fixed plans.

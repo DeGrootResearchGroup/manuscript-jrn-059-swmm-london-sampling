@@ -47,7 +47,7 @@ from transport.swmm_reader import prune_for_transport, read_network  # noqa: E40
 
 DAY = 86400.0
 OUT = ROOT / "scenarios" / "greenway"
-INLETS = ["WT1392", "WT1420", "OS2272"]
+INLETS = ["WT2203", "WT1420", "OS2272"]
 
 
 def main(out_file: str, zones_dir: Path | None = None, out: Path | None = None, extra_sites: Path | None = None,

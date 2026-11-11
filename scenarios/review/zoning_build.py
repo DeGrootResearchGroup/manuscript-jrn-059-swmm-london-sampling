@@ -5,21 +5,20 @@ the zoning with that of the site set; here each is defined without reference to 
 
 Candidate sets
 - "current<m>": the m sites of scenarios/greenway/sensitivities.npz that receive flow (the cut nodes
-  of the current zoning + WT6011 + inlets WT1392, WT1420). This is the coupled baseline.
+  of the current zoning + WT6011 + inlets WT2203, WT1420). This is the coupled baseline.
 - "large": maintenance holes with no drop structure (DSRM 3.15.17; has_drop == False, unknown
   excluded) and access not 'Private', that are either a flow-monitor maintenance hole with >= 1,000 people
   upstream or have 2-25 % of the catchment population upstream; thinned so that no two kept sites
   are nested with upstream populations within 10 % of each other (flow monitors kept first, then
-  the band in order of decreasing upstream population); plus WT6011, WT1392, WT1420 (plant and
+  the band in order of decreasing upstream population); plus WT6011, WT2203, WT1420 (plant and
   inlets, sigma 0.35). Defined without reference to any zoning.
 
 Zonings (hypothesis zones; a 'rest' zone below 1 % of the population is not a hypothesis and stays
 in the background, as in greenway_design.load)
 - cur<n>: scenarios/zones/zones_proposed.csv, the current zoning, n its hypothesis zones
   (zoning_common.current_names).
-- da13: propose_zones rule re-run on the DA node population (target 1/13, 5-20 %).
-- n4, n8, n20, n26: the same rule with target 1/4, 1/8, 1/20, 1/25 and bounds scaled with the target
-  (lo = 0.65 target, hi = 2.6 target, the 1/13 ratios); rest is a zone when >= 1 %.
+- da13, n4, n8, n20, n26: the propose_zones rule (the most uniform partition of each sampled sewer
+  arriving at the plant) with 13, 4, 8, 20, and 26 zones. At 4 zones each arriving sewer is one zone.
 - ct13: a planning-area proxy blind to the network: whole 2021 census tracts (CensusMapper 'ruid' of
   each DA) grouped into 13 compact, population-balanced zones by recursive bisection of the tract
   centroids (each split along the longer axis, at the population quantile that gives the halves
@@ -121,6 +120,10 @@ def ct_zoning(n_zones: int = 13) -> pd.Series:
     return d["ct"].map(ct_zone).rename("zone")
 
 
+# Zonings by the propose_zones rule: name -> number of zones.
+RULE_ZONES = {"da13": 13, "n4": 4, "n8": 8, "n20": 20, "n26": 26}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     net, G, nodes, ix = zc.network()
@@ -131,16 +134,16 @@ def main() -> None:
     print(stats, "large candidate set:", len(cand), cand.reason.value_counts().to_dict())
 
     d = np.load(zc.ROOT / "scenarios" / "greenway" / "sensitivities.npz")
-    ok = np.isfinite(d["W_flow"]).all(axis=1)
+    ok = np.isfinite(d[f"W_{zc.gd.COMPOSITE}"]).all(axis=1)
     current = [s for s, k in zip(d["sites"], ok) if k]
     sets = {zc.CURRENT_SITES: list(map(str, current)), "large": list(cand.node)}
 
     zonings, summary = {}, []
     cur = pd.read_csv(zc.ROOT / "scenarios" / "zones" / "zones_proposed.csv", index_col="node")["zone"]
     zonings[zc.CUR] = ("node", cur)
-    for name, T in (("da13", 1 / 13), ("n4", 1 / 4), ("n8", 1 / 8), ("n20", 1 / 20), ("n26", 1 / 25)):
-        lo, hi = (0.05, 0.20) if name == "da13" else (0.65 * T, min(2.6 * T, 0.9))
-        z, cuts = zc.propose_cuts(T, lo, hi)
+    for name, k in RULE_ZONES.items():
+        z, cuts = zc.propose_cuts(k)
+        print(f"{name}:", [c for _, c, _ in cuts[:-1]], flush=True)
         zonings[name] = ("node", z)
         for zn, n, p in cuts:
             summary.append(dict(zoning=name, zone=zn, cut_node=n, population=p, share=p / tot))
@@ -180,11 +183,11 @@ def main() -> None:
     rows = []
     for mode in ("split", "full"):
         W = zc.W_from(zc.incidence(sets[zc.CURRENT_SITES], mode), Z)
-        diff = np.abs(W - d["W_flow"][ok])
+        diff = np.abs(W - d[f"W_{zc.gd.COMPOSITE}"][ok])
         for s, r in zip(sets[zc.CURRENT_SITES], diff):
             rows.append(dict(mode=mode, site=s, max_abs_diff_vs_W_flow=r.max()))
     rows += [dict(mode="p_share (sensitivities.npz)", site=s, max_abs_diff_vs_W_flow=r.max())
-             for s, r in zip(sets[zc.CURRENT_SITES], np.abs(d["p_share"][ok] - d["W_flow"][ok]))]
+             for s, r in zip(sets[zc.CURRENT_SITES], np.abs(d["p_share"][ok] - d[f"W_{zc.gd.COMPOSITE}"][ok]))]
     chk = pd.DataFrame(rows)
     chk.to_csv(OUT / "zoning_W_check.csv", index=False, float_format="%.4f")
     print(chk.groupby("mode").max_abs_diff_vs_W_flow.agg(["max", "median"]))
