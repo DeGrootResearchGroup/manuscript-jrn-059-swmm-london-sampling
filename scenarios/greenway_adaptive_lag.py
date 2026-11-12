@@ -190,8 +190,12 @@ def main(analysis: str = "robust", tag: str = "") -> None:
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()}, flush=True)
         rows.append(d)
 
+    # Upstream analyses a day: 1, 2, and 4 for the main results; the one-zone analysis also runs the
+    # longer sweep up to every upstream site each day (SI). Seeds depend on K only, so each row is the same
+    # whichever others are run.
+    ks = (1, 2, 4) if two else (*ga.K_SWEEP, len(upstream))
     for mode in ("lag", "held"):
-        for K in (1, 2, 4):
+        for K in ks:
             row("realistic", K, mode, **real)
         row("no hot spot", 2, mode, null=True, **real)
         row("realistic + level moving daily 0.3", 2, mode, level_sd=0.3, **real)

@@ -1,9 +1,9 @@
 item,value
 zone,Z09
-seed,18
+seed,23
 seeds,40
-seeds_named_right,27
-site_days,39
-target_site_days,39.0
+seeds_named_right,36
+site_days,45
+target_site_days,45.0
 site_days_total,120
-first_named_day,14
+first_named_day,16

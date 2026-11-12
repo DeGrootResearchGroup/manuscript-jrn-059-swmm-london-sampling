@@ -1,181 +1,181 @@
 prevalence,loq,loq_gc_L,site,N_eff,Q_m3s,conc_uniform_gc_L,p_censored,r_info
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.11e+05,1.3447,36.324,0.00021775,0.99999
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64224,0.45086,32.974,0.00039116,0.99998
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1104e+05,0.6366,40.376,0.00011171,0.99999
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23787,0.14141,38.937,0.00014089,0.99999
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17717,0.11745,34.918,0.0055797,0.99951
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18407,0.098298,43.346,0.0025696,0.9998
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14919,0.093626,36.887,0.0046104,0.99961
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37681,0.21338,40.877,0.0031907,0.99975
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52340,0.27724,43.701,0.0024925,0.99981
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66622,0.34427,44.796,0.0022713,0.99983
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20746,0.096451,49.789,0.0015128,0.99989
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16429,0.14736,25.808,0.014874,0.99844
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,48801,0.36751,30.738,0.0085618,0.99919
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12753,0.061165,48.264,0.0017076,0.99988
-0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23461,0.11562,46.969,0.0018965,0.99986
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.11e+05,1.3447,36.324,0.6717,0.68343
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64224,0.45086,32.974,0.72682,0.62599
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1104e+05,0.6366,40.376,0.60689,0.74105
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23787,0.14141,38.937,0.62956,0.72196
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17717,0.11745,34.918,0.64591,0.7075
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18407,0.098298,43.346,0.5453,0.78792
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14919,0.093626,36.887,0.62104,0.72926
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37681,0.21338,40.877,0.57317,0.76756
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52340,0.27724,43.701,0.5414,0.79066
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66622,0.34427,44.796,0.52957,0.79884
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20746,0.096451,49.789,0.4788,0.83148
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16429,0.14736,25.808,0.76991,0.57421
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,48801,0.36751,30.738,0.70123,0.65375
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12753,0.061165,48.264,0.49374,0.82226
-0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23461,0.11562,46.969,0.50681,0.81394
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.11e+05,1.3447,36.324,1,8.6296e-07
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64224,0.45086,32.974,1,3.6975e-07
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1104e+05,0.6366,40.376,1,2.1159e-06
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23787,0.14141,38.937,1,1.5611e-06
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17717,0.11745,34.918,0.99997,0.00048363
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18407,0.098298,43.346,0.99992,0.0012629
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14919,0.093626,36.887,0.99996,0.00062113
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37681,0.21338,40.877,0.99994,0.00098023
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52340,0.27724,43.701,0.99992,0.0013076
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66622,0.34427,44.796,0.99991,0.0014523
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20746,0.096451,49.789,0.99985,0.0022505
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16429,0.14736,25.808,0.99999,0.00011225
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT160,48801,0.36751,30.738,0.99999,0.00026563
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12753,0.061165,48.264,0.99987,0.0019818
-0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23461,0.11562,46.969,0.99989,0.0017712
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.11e+05,1.3447,181.62,3.7301e-10,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64224,0.45086,164.87,1.0025e-09,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1104e+05,0.6366,201.88,1.2307e-10,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23787,0.14141,194.69,1.8062e-10,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17717,0.11745,174.59,3.7894e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18407,0.098298,216.73,1.0831e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14919,0.093626,184.43,2.7751e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37681,0.21338,204.39,1.5312e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52340,0.27724,218.51,1.0319e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66622,0.34427,223.98,8.902e-07,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20746,0.096451,248.95,4.6901e-07,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16429,0.14736,129.04,1.9569e-05,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,48801,0.36751,153.69,7.6918e-06,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12753,0.061165,241.32,5.6728e-07,1
-0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23461,0.11562,234.85,6.6918e-07,1
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.11e+05,1.3447,181.62,0.014124,0.99854
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64224,0.45086,164.87,0.020915,0.99765
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1104e+05,0.6366,201.88,0.0089618,0.99915
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23787,0.14141,194.69,0.010507,0.99897
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17717,0.11745,174.59,0.058818,0.99151
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18407,0.098298,216.73,0.033979,0.99574
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14919,0.093626,184.43,0.051459,0.99284
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37681,0.21338,204.39,0.039662,0.99484
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52340,0.27724,218.51,0.033245,0.99586
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66622,0.34427,223.98,0.031097,0.99619
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20746,0.096451,248.95,0.023172,0.99734
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16429,0.14736,129.04,0.11497,0.97963
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,48801,0.36751,153.69,0.0791,0.98757
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12753,0.061165,241.32,0.025305,0.99704
-0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23461,0.11562,234.85,0.027303,0.99675
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.11e+05,1.3447,181.62,0.99742,0.025002
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64224,0.45086,164.87,0.99844,0.016559
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1104e+05,0.6366,201.88,0.99564,0.038064
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23787,0.14141,194.69,0.99635,0.03307
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17717,0.11745,174.59,0.98226,0.11164
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18407,0.098298,216.73,0.96728,0.17291
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14919,0.093626,184.43,0.97916,0.12552
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37681,0.21338,204.39,0.97212,0.15455
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52340,0.27724,218.51,0.96656,0.17556
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66622,0.34427,223.98,0.96428,0.18376
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20746,0.096451,248.95,0.95306,0.22129
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16429,0.14736,129.04,0.99319,0.054109
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT160,48801,0.36751,153.69,0.98798,0.083603
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12753,0.061165,241.32,0.95663,0.20983
-0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23461,0.11562,234.85,0.95956,0.2001
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.11e+05,1.3447,726.47,1.7488e-17,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64224,0.45086,659.48,6.6971e-17,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1104e+05,0.6366,807.51,3.9171e-18,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23787,0.14141,778.75,6.5655e-18,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17717,0.11745,698.36,3.9486e-10,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18407,0.098298,866.93,7.3967e-11,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14919,0.093626,737.74,2.5979e-10,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37681,0.21338,817.54,1.1727e-10,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52340,0.27724,874.03,6.9349e-11,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66622,0.34427,895.91,5.7002e-11,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20746,0.096451,995.79,2.4417e-11,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16429,0.14736,516.16,3.6746e-09,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,48801,0.36751,614.76,1.0278e-09,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12753,0.061165,965.29,3.1389e-11,1
-0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23461,0.11562,939.39,3.9052e-11,1
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.11e+05,1.3447,726.47,3.9768e-06,1
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64224,0.45086,659.48,8.2434e-06,1
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1104e+05,0.6366,807.51,1.7437e-06,1
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23787,0.14141,778.75,2.3211e-06,1
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17717,0.11745,698.36,0.00060819,0.99996
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18407,0.098298,866.93,0.00023657,0.99999
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14919,0.093626,737.74,0.00048153,0.99997
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37681,0.21338,817.54,0.00030756,0.99998
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52340,0.27724,874.03,0.00022801,0.99999
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66622,0.34427,895.91,0.00020378,0.99999
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20746,0.096451,995.79,0.00012489,0.99999
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16429,0.14736,516.16,0.0020474,0.99985
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,48801,0.36751,614.76,0.0010302,0.99993
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12753,0.061165,965.29,0.00014448,0.99999
-0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23461,0.11562,939.39,0.00016393,0.99999
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.11e+05,1.3447,726.47,0.69981,0.65522
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64224,0.45086,659.48,0.75253,0.59592
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1104e+05,0.6366,807.51,0.63701,0.71544
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23787,0.14141,778.75,0.65908,0.69541
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17717,0.11745,698.36,0.66733,0.68762
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18407,0.098298,866.93,0.5683,0.77122
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14919,0.093626,737.74,0.64299,0.71013
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37681,0.21338,817.54,0.59589,0.74994
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52340,0.27724,874.03,0.56443,0.77409
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66622,0.34427,895.91,0.55268,0.78266
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20746,0.096451,995.79,0.50203,0.81701
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16429,0.14736,516.16,0.78721,0.55135
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT160,48801,0.36751,614.76,0.72112,0.63234
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12753,0.061165,965.29,0.51698,0.80729
-0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23461,0.11562,939.39,0.53002,0.79852
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.11e+05,1.3447,3632.4,9.0643e-29,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64224,0.45086,3297.4,5.2523e-28,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1104e+05,0.6366,4037.6,1.2908e-29,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23787,0.14141,3893.7,2.5271e-29,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17717,0.11745,3491.8,3.0812e-16,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18407,0.098298,4334.6,3.5136e-17,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14919,0.093626,3688.7,1.7875e-16,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37681,0.21338,4087.7,6.3741e-17,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52340,0.27724,4370.1,3.2332e-17,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66622,0.34427,4479.6,2.5107e-17,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20746,0.096451,4978.9,8.4358e-18,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16429,0.14736,2580.8,5.7338e-15,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,48801,0.36751,3073.8,1.0744e-15,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12753,0.061165,4826.4,1.1648e-17,1
-0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23461,0.11562,4696.9,1.5427e-17,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.11e+05,1.3447,3632.4,6.0226e-13,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64224,0.45086,3297.4,1.8757e-12,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1104e+05,0.6366,4037.6,1.6912e-13,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23787,0.14141,3893.7,2.6231e-13,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17717,0.11745,3491.8,1.1451e-07,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18407,0.098298,4334.6,2.7459e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14919,0.093626,3688.7,8.0208e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37681,0.21338,4087.7,4.0714e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52340,0.27724,4370.1,2.5986e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66622,0.34427,4479.6,2.1972e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20746,0.096451,4978.9,1.0622e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16429,0.14736,2580.8,7.552e-07,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,48801,0.36751,3073.8,2.5773e-07,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12753,0.061165,4826.4,1.3177e-08,1
-0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23461,0.11562,4696.9,1.5892e-08,1
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.11e+05,1.3447,3632.4,0.017234,0.99814
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64224,0.45086,3297.4,0.025235,0.99705
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1104e+05,0.6366,4037.6,0.011071,0.99891
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23787,0.14141,3893.7,0.012925,0.99869
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17717,0.11745,3491.8,0.065966,0.99017
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18407,0.098298,4334.6,0.038611,0.99501
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14919,0.093626,3688.7,0.057903,0.99168
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37681,0.21338,4087.7,0.044908,0.99397
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52340,0.27724,4370.1,0.037796,0.99514
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66622,0.34427,4479.6,0.035408,0.99552
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20746,0.096451,4978.9,0.026557,0.99686
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16429,0.14736,2580.8,0.12667,0.97679
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT160,48801,0.36751,3073.8,0.088043,0.9857
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12753,0.061165,4826.4,0.028946,0.99651
-0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23461,0.11562,4696.9,0.031178,0.99617
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.1299e+05,1.3446,36.669,0.00020535,0.99999
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64792,0.44112,34,0.00032573,0.99998
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1143e+05,0.64619,39.917,0.00012023,0.99999
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23803,0.13832,39.835,0.00012182,0.99999
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17733,0.11615,35.341,0.0053528,0.99954
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18410,0.10194,41.806,0.0029384,0.99977
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14923,0.095438,36.195,0.0049265,0.99958
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37714,0.21962,39.751,0.0035316,0.99971
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52466,0.28278,42.947,0.0026597,0.99979
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66849,0.35107,44.077,0.0024138,0.99982
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20749,0.096937,49.548,0.0015418,0.99989
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16435,0.13903,27.364,0.012418,0.99875
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,49159,0.35627,31.94,0.0075435,0.99931
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12755,0.062599,47.166,0.0018662,0.99986
+0.0001,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23488,0.11878,45.775,0.0020926,0.99984
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.1299e+05,1.3446,36.669,0.66607,0.68882
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64792,0.44112,34,0.70986,0.64461
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1143e+05,0.64619,39.917,0.61408,0.73511
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23803,0.13832,39.835,0.61537,0.73404
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17733,0.11615,35.341,0.6405,0.71235
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18410,0.10194,41.806,0.56253,0.77549
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14923,0.095438,36.195,0.62969,0.72185
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37714,0.21962,39.751,0.58633,0.75747
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52466,0.28278,42.947,0.54971,0.78478
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66849,0.35107,44.077,0.53731,0.79351
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20749,0.096937,49.548,0.48113,0.83007
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16435,0.13903,27.364,0.74794,0.60145
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,49159,0.35627,31.94,0.68499,0.67037
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12755,0.062599,47.166,0.5048,0.81524
+0.0001,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23488,0.11878,45.775,0.51919,0.80582
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.1299e+05,1.3446,36.669,1,9.3631e-07
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64792,0.44112,34,1,4.85e-07
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1143e+05,0.64619,39.917,1,1.9233e-06
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23803,0.13832,39.835,1,1.8906e-06
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17733,0.11615,35.341,0.99997,0.00051113
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18410,0.10194,41.806,0.99993,0.0010808
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14923,0.095438,36.195,0.99997,0.00057004
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37714,0.21962,39.751,0.99995,0.00086722
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52466,0.28278,42.947,0.99993,0.0012138
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66849,0.35107,44.077,0.99992,0.0013561
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20749,0.096937,49.548,0.99985,0.0022065
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16435,0.13903,27.364,0.99999,0.00015054
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT160,49159,0.35627,31.94,0.99998,0.00031896
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12755,0.062599,47.166,0.99988,0.0018022
+0.0001,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23488,0.11878,45.775,0.9999,0.0015906
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.1299e+05,1.3446,183.35,3.3816e-10,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64792,0.44112,170,7.3486e-10,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1143e+05,0.64619,199.58,1.3894e-10,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23803,0.13832,199.17,1.4199e-10,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17733,0.11615,176.7,3.5403e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18410,0.10194,209.03,1.3418e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14923,0.095438,180.98,3.0915e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37714,0.21962,198.76,1.8026e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52466,0.28278,214.74,1.1443e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66849,0.35107,220.39,9.8053e-07,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20749,0.096937,247.74,4.8318e-07,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16435,0.13903,136.82,1.4383e-05,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,49159,0.35627,159.7,6.2305e-06,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12755,0.062599,235.83,6.5243e-07,1
+0.0005,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23488,0.11878,228.87,7.818e-07,1
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.1299e+05,1.3446,183.35,0.013575,0.99861
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64792,0.44112,170,0.018514,0.99798
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1143e+05,0.64619,199.58,0.0094258,0.9991
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23803,0.13832,199.17,0.0095113,0.99909
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17733,0.11615,176.7,0.057136,0.99182
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18410,0.10194,209.03,0.0374,0.9952
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14923,0.095438,180.98,0.053911,0.9924
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37714,0.21962,198.76,0.042629,0.99435
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52466,0.28278,214.74,0.034828,0.99561
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66849,0.35107,220.39,0.032488,0.99597
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20749,0.096937,247.74,0.023495,0.9973
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16435,0.13903,136.82,0.10185,0.98267
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,49159,0.35627,159.7,0.072504,0.9889
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12755,0.062599,235.83,0.026987,0.9968
+0.0005,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23488,0.11878,228.87,0.029315,0.99645
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.1299e+05,1.3446,183.35,0.99729,0.025994
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64792,0.44112,170,0.99816,0.018922
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1143e+05,0.64619,199.58,0.99588,0.036429
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23803,0.13832,199.17,0.99592,0.036141
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17733,0.11615,176.7,0.98161,0.11459
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18410,0.10194,209.03,0.97034,0.16143
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14923,0.095438,180.98,0.98028,0.1206
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37714,0.21962,198.76,0.97421,0.14626
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52466,0.28278,214.74,0.96809,0.16993
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66849,0.35107,220.39,0.96578,0.17838
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20749,0.096937,247.74,0.95364,0.21948
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16435,0.13903,136.82,0.99172,0.06291
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT160,49159,0.35627,159.7,0.98645,0.091432
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12755,0.062599,235.83,0.95912,0.20158
+0.0005,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23488,0.11878,228.87,0.96218,0.19112
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.1299e+05,1.3446,733.38,1.5314e-17,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64792,0.44112,680.01,4.3883e-17,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1143e+05,0.64619,798.33,4.6112e-18,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23803,0.13832,796.7,4.7481e-18,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17733,0.11615,706.82,3.6033e-10,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18410,0.10194,836.12,9.835e-11,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14923,0.095438,723.9,3.0032e-10,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37714,0.21962,795.02,1.4581e-10,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52466,0.28278,858.95,7.9569e-11,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66849,0.35107,881.54,6.4804e-11,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20749,0.096937,990.96,2.5395e-11,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16435,0.13903,547.27,2.4102e-09,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,49159,0.35627,638.81,7.7249e-10,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12755,0.062599,943.33,3.7764e-11,1
+0.002,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23488,0.11878,915.5,4.7985e-11,1
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.1299e+05,1.3446,733.38,3.6981e-06,1
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64792,0.44112,680.01,6.5606e-06,1
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1143e+05,0.64619,798.33,1.9089e-06,1
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23803,0.13832,796.7,1.9401e-06,1
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17733,0.11615,706.82,0.00057802,0.99996
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18410,0.10194,836.12,0.0002783,0.99998
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14923,0.095438,723.9,0.00052218,0.99997
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37714,0.21962,795.02,0.00034794,0.99998
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52466,0.28278,858.95,0.00024664,0.99999
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66849,0.35107,881.54,0.00021933,0.99999
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20749,0.096937,990.96,0.00012778,0.99999
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16435,0.13903,547.27,0.0016343,0.99988
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,49159,0.35627,638.81,0.00088112,0.99994
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12755,0.062599,943.33,0.00016078,0.99999
+0.002,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23488,0.11878,915.5,0.00018459,0.99999
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.1299e+05,1.3446,733.38,0.69439,0.66083
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64792,0.44112,680.01,0.73638,0.61507
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1143e+05,0.64619,798.33,0.64402,0.70921
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23803,0.13832,796.7,0.64527,0.70808
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17733,0.11615,706.82,0.66205,0.69263
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18410,0.10194,836.12,0.58537,0.75822
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14923,0.095438,723.9,0.65146,0.70246
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37714,0.21962,795.02,0.60887,0.73943
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52466,0.28278,858.95,0.57268,0.76793
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66849,0.35107,881.54,0.56037,0.77708
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20749,0.096937,990.96,0.50436,0.81552
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16435,0.13903,547.27,0.76617,0.57899
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT160,49159,0.35627,638.81,0.70538,0.64938
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12755,0.062599,943.33,0.52802,0.79989
+0.002,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23488,0.11878,915.5,0.54236,0.78999
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6011,2.1299e+05,1.3446,3666.9,7.6219e-29,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT2203,64792,0.44112,3400,3.0184e-28,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1420,1.1143e+05,0.64619,3991.7,1.5958e-29,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2272,23803,0.13832,3983.5,1.6576e-29,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,DS428,17733,0.11615,3534.1,2.7352e-16,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM1172,18410,0.10194,4180.6,5.0767e-17,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OS2220,14923,0.095438,3619.5,2.1581e-16,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WM6002,37714,0.21962,3975.1,8.4501e-17,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK48,52466,0.28278,4294.7,3.8609e-17,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,OK332,66849,0.35107,4407.7,2.9624e-17,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO605,20749,0.096937,4954.8,8.8723e-18,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WO635,16435,0.13903,2736.4,3.289e-15,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT160,49159,0.35627,3194,7.3953e-16,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT1863,12755,0.062599,4716.6,1.4775e-17,1
+0.01,"L1 lowest quantified, whole record (GRWY) ",4.2492,WT6005,23488,0.11878,4577.5,2.0111e-17,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT6011,2.1299e+05,1.3446,3666.9,5.3816e-13,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT2203,64792,0.44112,3400,1.3122e-12,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT1420,1.1143e+05,0.64619,3991.7,1.9428e-13,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OS2272,23803,0.13832,3983.5,1.9917e-13,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,DS428,17733,0.11615,3534.1,1.0594e-07,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WM1172,18410,0.10194,4180.6,3.5032e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OS2220,14923,0.095438,3619.5,9.0738e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WM6002,37714,0.21962,3975.1,4.9031e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OK48,52466,0.28278,4294.7,2.9229e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,OK332,66849,0.35107,4407.7,2.4522e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WO605,20749,0.096937,4954.8,1.0986e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WO635,16435,0.13903,2736.4,5.2944e-07,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT160,49159,0.35627,3194,2.0238e-07,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT1863,12755,0.062599,4716.6,1.5441e-08,1
+0.01,"L2 lowest quantified, post-switch (VICT)",47.64,WT6005,23488,0.11878,4577.5,1.896e-08,1
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT6011,2.1299e+05,1.3446,3666.9,0.016582,0.99823
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT2203,64792,0.44112,3400,0.022417,0.99745
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT1420,1.1143e+05,0.64619,3991.7,0.011628,0.99884
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,OS2272,23803,0.13832,3983.5,0.011731,0.99883
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,DS428,17733,0.11615,3534.1,0.064126,0.99052
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WM1172,18410,0.10194,4180.6,0.042404,0.99439
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,OS2220,14923,0.095438,3619.5,0.060594,0.99119
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WM6002,37714,0.21962,3975.1,0.048185,0.99341
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,OK48,52466,0.28278,4294.7,0.039553,0.99486
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,OK332,66849,0.35107,4407.7,0.036955,0.99528
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WO605,20749,0.096937,4954.8,0.026919,0.99681
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WO635,16435,0.13903,2736.4,0.1126,0.98019
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT160,49159,0.35627,3194,0.080885,0.9872
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT1863,12755,0.062599,4716.6,0.030826,0.99623
+0.01,L3 practical (lower quartile in mixed-ND samples),1000,WT6005,23488,0.11878,4577.5,0.033423,0.99583

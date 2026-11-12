@@ -66,6 +66,7 @@ TAU_A = 0.3
 TAU_CAUTIOUS = 0.5  # a cautious analysis that allows for a larger background
 NU_PLANT, NU_UP = 5.0, 3.0
 STOP, MAX_DAYS = 0.95, 40
+K_SWEEP = (1, 2, 3, 4, 6, 8)  # upstream analyses a day in the SI sweep, with every upstream site added
 IRLS_STEPS = 20
 
 

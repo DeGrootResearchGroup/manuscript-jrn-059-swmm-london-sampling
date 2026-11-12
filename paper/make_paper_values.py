@@ -362,6 +362,18 @@ def design() -> None:
     put("DesignTenDaysPairsPct", pct(r10["pairs_separable"], 0)); put("DesignTenDaysSites", int(r10["distinct_sites"]))
     full = h[h["pairs_separable"] >= 1.0].iloc[0]
     put("DesignFullSiteDays", int(full["site_days"])); put("DesignFullSites", int(full["distinct_sites"]))
+    # Where that plan's days go: the outlets of zones that carry only themselves, and the rest (the
+    # greedy plan starts from one day at the plant).
+    plan = {s: int(n) for s, n in re.findall(r"(\w+)x(\d+)", full["plan"])}
+    cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv").set_index("zone")["cut_node"]
+    through = macros["PassThroughZones"].split(", ")
+    leaf = [plan.get(cut[z], 0) for z in cut.index if z != "rest" and z not in through]
+    put("DesignLeafDays", f"{min(leaf)}" if min(leaf) == max(leaf) else f"{min(leaf)}--{max(leaf)}")
+    outlets = {cut[z] for z in through}
+    plant = cut["rest"]
+    assert set(plan) <= outlets | {cut[z] for z in cut.index if z not in through} and plan.get(plant, 0) <= 1
+    top = sorted(((n, s) for s, n in plan.items() if s in outlets), reverse=True)[:3]
+    put("DesignTopSites", ", ".join(f"{s} ({n})" for n, s in top[:-1]) + f", and {top[-1][1]} ({top[-1][0]})")
 
 
 def noise() -> None:
@@ -626,6 +638,7 @@ def robustness() -> None:
     put("RobBiasZero", int(cur.loc[0.0, "site_days"])); put("RobBiasOne", int(cur.loc[0.1, "site_days"]))
     put("RobBiasTwo", int(cur.loc[0.2, "site_days"]))
     put("RobBiasThreeReached", "no" if not bool(cur.loc[0.3, "reached_all_pairs"]) else "yes")
+    put("RobBiasThree", int(cur.loc[0.3, "site_days"]))
     put("RobPmmovGreedy", int(sb[sb.sigma.str.startswith("N1/PMMoV") & (sb.sigma_b == 0)].site_days.iloc[0]))
     fl = pd.read_csv(R / "obs_site_bias.csv")
     fl = fl[fl.sigma.str.startswith("N1 current") & (fl.plan == f"all {count_sites()} x 1000 d")]
@@ -667,7 +680,12 @@ def robustness() -> None:
     p0 = a7.loc["none", "acc_design_rule"]
     se = np.sqrt(2 * p0 * (1 - p0) / (n_mc * n_hypothesis_zones()))  # SE of a difference of two shares
     put("RobPopSEPts", f(100 * se, 1))
-    assert (p0 - taus.acc_design_rule).abs().max() < 2 * se, "population effect now exceeds 2 SE; reword the paper"
+    drop = p0 - taus.acc_design_rule  # by size of the error
+    big = drop.drop(index="tau_rob = robust sd")  # the two larger sizes, sd/sqrt2 and sd
+    put("RobPopDropLo", f(100 * big.min(), 1)); put("RobPopDropHi", f(100 * big.max(), 1))
+    # The text says the robust-size error has no detectable effect and the two larger ones do.
+    assert abs(drop["tau_rob = robust sd"]) < 2 * se and (big > 2 * se).all(), \
+        "the population effect against 2 SE has changed; reword the paper"
     zr = pd.read_csv(R / "zoning_resolution.csv").set_index(["zoning", "sites"])
     # The current zoning and site set carry their counts in their names (zoning_common.current_names);
     # the macro names keep the tag "Thirteen" used by the manuscript.
@@ -1004,6 +1022,12 @@ def example() -> None:
     top = up[up[col] > 0.01].site.value_counts().index[:2]
     for tag, site in zip(("One", "Two"), top):
         put(f"ExFocusSite{tag}", site); put(f"ExFocusSite{tag}Share", pct(up.loc[up.site == site, col].iloc[0], 0))
+    # Section 3.4 describes these sites by role: the first two are sewers arriving at the plant, and the two
+    # visited most are the hot zone's own outlet and the arriving sewer that carries it.
+    roots = re.findall(r'"(\w+)"', re.search(r"^ROOTS = \[([^\]]*)\]",
+                       (ROOT / "scenarios" / "propose_zones.py").read_text(), re.M).group(1))
+    assert len(first) == 2 and all(s in roots for s in first), (first, roots)
+    assert up.loc[up.site == top[0], col].iloc[0] > 0.995 and top[1] in roots, list(top)
 
 
 def inference() -> None:
@@ -1112,8 +1136,60 @@ def mismatch() -> None:
     put("MisTableRows", "\n".join(rows))
 
 
+def adaptive_k() -> None:
+    # Adaptive campaigns (one-zone analysis, realistic truth) against the number of upstream composites
+    # analyzed each day, up to every upstream site (localisation_adaptive*.csv, Fig. localisation a and c).
+    g = ROOT / "scenarios" / "greenway"
+    ad = pd.read_csv(g / "localisation_adaptive.csv").assign(mode="same day")
+    lg = pd.read_csv(g / "localisation_adaptive_lag.csv")
+    d = pd.concat([ad, lg[lg.case == "realistic"]], ignore_index=True)
+    d = d[d.case == "realistic"]
+    kmax = int(d.K.max())
+    put("KSweepList", ", ".join(str(int(k)) for k in sorted(d.K.unique())[:-1]) + f", and {kmax}")
+    put("KSweepMax", kmax)
+    hi = d[d.K >= 6].correct  # from six a day on, the share levels off
+    put("KSweepCorrectLo", pct(hi.min(), 0)); put("KSweepCorrectHi", pct(hi.max(), 0))
+    h = d[d["mode"] == "held"].set_index("K")
+    kb = int(h.site_days_median.idxmin())
+    put("KSweepHeldBestK", kb); put("KSweepHeldBestSiteDays", int(h.loc[kb, "site_days_median"]))
+    put("KSweepHeldBestCorrect", pct(h.loc[kb, "correct"], 0))
+    put("KSweepHeldMaxDays", int(h.loc[kmax, "days_median"]))
+    put("KSweepHeldMaxSiteDays", int(h.loc[kmax, "site_days_median"]))
+    put("KSweepHeldMaxCorrect", pct(h.loc[kmax, "correct"], 0))
+    q = d[d["mode"] == "same day"].set_index("K")
+    put("KSweepSameMaxDays", int(q.loc[kmax, "days_median"])); put("KSweepSameMaxSiteDays", int(q.loc[kmax, "site_days_median"]))
+    lgk = d[d["mode"] == "lag"].set_index("K")  # delayed results, sites chosen without them (SI)
+    put("KSweepLagMaxCorrect", pct(lgk.loc[kmax, "correct"], 0)); put("KSweepLagMaxDays", int(lgk.loc[kmax, "days_median"]))
+    put("KSweepLagMaxSiteDays", int(lgk.loc[kmax, "site_days_median"]))
+    put("KSweepLagFourSiteDays", int(lgk.loc[4, "site_days_median"]))
+
+
+def two_zone() -> None:
+    # The analysis that allows two hot zones (scenarios/greenway_two_hot.py), for SI Figs. of the two-zone
+    # analysis. "First" is the first zone whose probability of being hot reaches the stopping level; a set
+    # is right when it equals the true set of hot zones.
+    g = ROOT / "scenarios" / "greenway"
+    tau_a = float(re.search(r"^TAU_A = ([\d.]+)", (ROOT / "scenarios" / "greenway_adaptive.py").read_text(), re.M).group(1))
+    k = pd.read_csv(g / "localisation_kappa_multi.csv")
+    k = k[k.plan.str.startswith("adaptive") & np.isclose(k.tau, tau_a)]
+    for h, w in ((1, "One"), (2, "Two")):
+        put(f"TwoKappaFirstFive{w}", pct(k[(k.hot_zones == h) & (k.kappa == 5)].first_correct.iloc[0], 0))
+        put(f"TwoKappaSetTen{w}", pct(k[(k.hot_zones == h) & (k.kappa == 10)].correct.iloc[0], 0))
+    s = pd.read_csv(g / "localisation_adaptive_stress_multi.csv").set_index("case")
+    put("TwoStressNullFalse", pct(s.loc["no hot spot"].false_localisation, 1))
+    put("TwoStressPairTen", pct(s.loc["two hot zones, factor 10"].correct, 0))
+    info = pd.read_csv(g / "example_campaign_multi.csv", index_col="item")["value"]
+    put("ExMultiZone", info["zone"]); put("ExMultiSeeds", int(info["seeds"]))
+    put("ExMultiSeedsNamed", int(info["seeds_named_right"])); put("ExMultiSiteDays", int(float(info["site_days"])))
+    put("ExMultiNamedDay", int(info["first_named_day"]) + 1)  # the morning the zone is first named
+    m = pd.read_csv(g / "localisation_mismatch_multi.csv")
+    hi = m[(m.tau == m.tau.max()) & (m.bias == 0)].first_correct_given_named
+    put("TwoMisTauMax", f"{m.tau.max():g}")
+    put("TwoMisFirstHiLo", pct(hi.min(), 0)); put("TwoMisFirstHiHi", pct(hi.max(), 0))
+
+
 def main() -> None:
-    for step in (params, network, hydraulics, zones, transport, design, noise, crosssite, batch_eras, localisation, robustness, data_issues, equity, equity_alternatives, detection, kappa, example, inference, worked_example, mismatch):
+    for step in (params, network, hydraulics, zones, transport, design, noise, crosssite, batch_eras, localisation, robustness, data_issues, equity, equity_alternatives, detection, kappa, example, inference, worked_example, mismatch, two_zone, adaptive_k):
         step()
     lines = ["% Auto-generated by paper/make_paper_values.py from the project's result files.",
              "% Do not edit by hand; rerun the script after rerunning an analysis."]

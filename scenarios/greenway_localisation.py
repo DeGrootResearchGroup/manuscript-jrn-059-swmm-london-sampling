@@ -164,7 +164,8 @@ def main() -> None:
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()}, flush=True)
         return d
 
-    arows = [campaign_row("realistic", K, N_REP_ADAPT, **real) for K in (1, 2, 4)]
+    # Upstream analyses a day, up to every upstream site; seeds depend on K only (seed=K).
+    arows = [campaign_row("realistic", K, N_REP_ADAPT, **real) for K in (*ga.K_SWEEP, len(upstream))]
     pd.DataFrame(arows).to_csv(OUT / "localisation_adaptive.csv", index=False, float_format="%.3f")
     stress = [
         campaign_row("ideal (Gaussian, no background)", 2, N_REP_STRESS, noise="gauss"),

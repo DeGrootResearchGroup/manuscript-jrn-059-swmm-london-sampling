@@ -1,6 +1,6 @@
 pipe 299074: drawn back 142.6 m along pipe 128207 to its upstream end, length 2816.2 m (Dingman Creek P.S. 750 mm force main, drawn from 142.6 m along the abandoned 1968 main 128207 from the station; extended back to the station along 128207 (data issue D13))
 added pipe 900001: WT1560 -> WT6011, 1200 mm, 25.1 m, inverts 224.367 -> 224.342 m: joins WT1560, where the Berkshire Village P.S. force main 112045 from WT7021 discharges to the main headworks, to WT6011, so that WT6011 carries the combined influent
-added pipe 900002: DN457 -> DN921, 790 mm, 11.8 m, inverts 237.760 -> 237.748 m: joins the end of the 790 mm downtown trunk on Ridout St (DN457, not in the maintenance-hole layer) to DN921, the head of the 1,050 mm trunk built in 2023 (data issue D32)
+added pipe 900002: DN457 -> DN921, 790 mm, 11.8 m, inverts 237.760 -> 237.748 m: joins DN457, the recorded end of the 790 mm downtown trunk on Ridout St and of the 250 mm pipe 115350, in no node layer, to DN921, where the 790 mm trunk is drawn and the 1,050 mm trunk built in 2023 starts (data issue D32)
 dropped pipe 112216: Dingman Creek P.S. 600 mm force main to WO893 (2005): abandoned, replaced by the 750 mm force main 299074 (the City's answers, November 2026; data issue D12)
 dropped pipe 141130: Dingman Creek P.S. 1,200 mm gravity outlet to WO864 (2011): a bypass; the station pumps by the 750 mm force main 299074 (the City's answers, November 2026; data issue D13)
 dropped pipe 142943: 69 Waterloo St station force main to DS1758 (150 mm): a small station serving one house, which the City advises is not worth modelling, and with no inflow in the data (the City's answers, November 2026; data issue D20)
@@ -89,12 +89,12 @@ reused node IDs: 41 split into 82 nodes (25 IDs in the catchment)
   WT2325 -> WT2325b: pipes 147520; 1,077 m from the other structures; attributes from its pipes, merged into WT2370
 rims from the lidar ground: 11862 recorded compared, median recorded - ground +0.491 m, IQR 0.150 m, 5-95% +0.101 to +0.860 m; 890 missing filled; 423 more than 1 m off flagged, 319 replaced (117 above the ground, 202 below)
 population: 234,261 (8937 nodes), connections 53,070; city 420,342; blocks: 2669 served by pipes within 30 m; 30 residential ones with none given their nearest pipe (1,478 people, up to 473 m); 20 others with people and none (890 people, not allocated); 122 given the one-connection fallback
-footprint 9,448 ha (d = 122 m); infiltration 621.3 L/s (53.7 x 10^3 m3/d), 0.0658 L/s/ha; City design allowance 944.8 L/s
+footprint 9,448 ha (d = 122 m); infiltration 677.4 L/s (58.5 x 10^3 m3/d), 0.0717 L/s/ha; City design allowance 944.8 L/s
 non-residential zones with no pipe of their own given their nearest pipe: 604 (median 1 m, max 119 m away)
-non-residential commercial: 858 zoning polygons, 949 ha in the footprint, 97.7 L/s at 1355 nodes
-non-residential institutional: 245 zoning polygons, 617 ha in the footprint, 63.5 L/s at 570 nodes
-non-residential industrial: 142 zoning polygons, 705 ha in the footprint, 63.1 L/s at 506 nodes
-non-residential total 224.3 L/s (19.4 x 10^3 m3/d)
+non-residential commercial: 858 zoning polygons, 949 ha in the footprint, 73.3 L/s at 1355 nodes
+non-residential institutional: 245 zoning polygons, 617 ha in the footprint, 47.6 L/s at 570 nodes
+non-residential industrial: 142 zoning polygons, 705 ha in the footprint, 47.3 L/s at 506 nodes
+non-residential total 168.2 L/s (14.5 x 10^3 m3/d)
 sanitary 498.9 L/s (43.1 x 10^3 m3/d) at 184 L/cap/d
 [INFLOWS] rows 12698; non-residential time series 70 (67 nodes with mixed land use)
 pump station WO6012 (Dingman Creek Transfer) has no force main: junction
@@ -221,9 +221,9 @@ INFO:swmmbuilder.population:491 of 62058 pipe weights invalid; imputed (per_leng
 WARNING:swmmbuilder.population:20 polygons with no pipe and 0 whose pipes all weigh 0 are not allocated
 INFO:swmmbuilder.population:population: 420342 of 421232 placed at 16777 nodes; 890 not allocated
 WARNING:swmmbuilder.population:17 pipes (332 m) have a missing from_node or to_node and are left out; with them they would take 18 people, in no catchment (not allocated: 896 with them, 890 without): [111592, 115331, 140790, 143556, 143776, 143777, 144516, 144517, 149697, 151694, 178676, 186715, 187115, 228899, 317205, 317206, 317207]
-INFO:swmmbuilder.distribute:distributed flow: 621.3 at 12698 nodes over 13030 pipes (weight length)
+INFO:swmmbuilder.distribute:distributed flow: 677.4 at 12698 nodes over 13030 pipes (weight length)
 INFO:swmmbuilder.land_use:604 polygons with a land-use rate had no pipe; given their nearest (median 1, max 119 away)
-INFO:swmmbuilder.land_use:land-use flow: 224.3 LPS placed at 2364 nodes from 1245 polygons (scaled by 0.386768 to the total)
+INFO:swmmbuilder.land_use:land-use flow: 168.2 LPS placed at 2364 nodes from 1245 polygons (scaled by 0.290033 to the total)
 WARNING:swmmbuilder.subnetwork:2 force mains climb from nodes that are not pump stations (likely lift stations missing from the station layer): OS6007 (2.6 m), SH93 (16.5 m)
 INFO:swmmbuilder.swmm.build:Design rules from schema London, ON: force_main_discharge, force_main_roughness, default_pump
 INFO:swmmbuilder.gaps:Pipe 299476: no_size filled by height_width with ('CIRCULAR', np.float64(0.2), 0.0) (height = width)
@@ -1744,5 +1744,5 @@ WARNING:DataWarning:Node WR784: rim elevation 263.622 is not above the invert 26
 INFO:swmmbuilder.swmm.build:Outfall WT6011 (4 links) written as a junction draining through WT6011_DUMMY (30 m) to WT6011_OUT
 WARNING:DataWarning:Conduits with an adverse slope (outlet invert above inlet invert): 97908 (WT1359 241.815 -> WT1360 242.076), 99832 (WT422 269.922 -> WT423 269.979), 100186 (LA22 253.307 -> LA54 253.307), 112245 (BD140 239.422 -> BD76 240.213), 112540 (OS1535 274.822 -> OS1532 275.043), 115356 (BD12 237.284 -> BD86 237.333), 116485 (CV7027 230.606 -> CV184 232.163), 117908 (OS1079 226.509 -> OS1135 228.210), 118279 (PC22 244.089 -> PC23 245.105), 118556 (CH109 244.663 -> CH110 244.754), 119995 (OS1237 245.840 -> OS1699 245.903), 126537 (DS7026 237.196 -> DS492 237.720), 126579 (PC7001 251.489 -> PC87 252.737), 127079 (WT2022 231.807 -> WT1147 231.912), 127080 (DN564 247.268 -> DN563 247.285), 129191 (OK323 241.364 -> OK324 241.437), 129919 (WT1347 239.292 -> WT1344 239.830), 130231 (WR753 255.460 -> WR754 255.630), 130891 (OS1816 246.141 -> OS1233 246.200), 132044 (DS428 231.832 -> DS429 231.960), 132271 (DN849 241.782 -> DN309 241.800), 132668 (DS7008 237.779 -> DS1785 237.910), 133965 (SL513 251.080 -> SL511 251.260), 140931 (DS1701 237.236 -> DS1788 237.540), 142384 (OS2131 245.050 -> OS2130 245.100), 143084 (GB222 249.731 -> GB186 250.015), 143510 (GB230 237.180 -> GB229 237.600), 144894 (SL284 258.840 -> SL285 259.023), 144935 (SL7028 258.107 -> SL304 259.178), 147121 (CV366 234.049 -> CV348 234.099), 147521 (WT2371 264.041 -> SL26 269.973), 149189 (FH248b 271.079 -> FH7003b 272.722), 163452 (OS7047 249.988 -> OS2237 250.419), 166635 (BD69 235.031 -> BD7005 235.190), 166637 (BD7006 235.110 -> BD69 235.120), 170672 (SL305 254.230 -> SL363 255.862), 170673 (SL363 255.862 -> SL292 257.478), 224845 (SL436 265.035 -> SL435 265.153), 269824 (DN7031 244.604 -> DN270 244.618), 275435 (DS7064 243.909 -> DS1837 243.913), 283435 (OS7035 233.764 -> OS2270 233.945), 300682 (WR1072 264.520 -> WR1071 264.520), 317208 (WM7020 267.370 -> WM1585 267.402), 318526 (GB239 235.546 -> GB7023 235.547), 318951 (TB7030 249.851 -> TB840 249.900), 319152 (DS1881 249.364 -> DS211 250.090), 319153 (DS1882 249.342 -> DS211 250.100), 319176 (WT7061 285.778 -> WT2131 285.924), 319494 (DN925 244.303 -> DN924 244.350), 319507 (DN753 246.090 -> DN927 246.190), 321739 (CV387 235.280 -> CV388 235.630), 329305 (CV397 230.996 -> CV226 231.390), 329306 (CV7025 230.970 -> CV397 230.996), 333481 (OS2305 243.440 -> OS2304 243.680), 339689 (CV3015 232.620 -> CV3014 262.410), 343354 (SL7501 256.981 -> SL3017 259.775), 343357 (SL7502 256.592 -> SL3015 259.422), 343487 (DN921 237.748 -> DN919 242.232), 348414 (FH7502 271.260 -> FH3025 271.308), 348421 (FH7501 271.634 -> FH3007 271.684), 348490 (DN3008 237.400 -> DN757 240.450).
 INFO:swmmbuilder.swmm.build:Dry-weather flow: total base flow 498.888 LPS at 8937 nodes
-INFO:swmmbuilder.swmm.build:External inflows: total baseline 621.3 LPS at 12698 nodes, 70 time series
+INFO:swmmbuilder.swmm.build:External inflows: total baseline 677.4 LPS at 12698 nodes, 70 time series
 INFO:swmmbuilder.swmm.build:Writing hydraulics/greenway/greenway.inp
