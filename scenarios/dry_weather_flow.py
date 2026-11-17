@@ -1,8 +1,8 @@
 """Dry-weather flow at Greenway from the monitoring data and daily rainfall.
 
-Flow: daily mean Greenway flow on the sampling days, from the ODM template
-data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; sheet 8 - SiteMeasure, site GRWY, type wwFlow,
-588 days, January 2020 to June 2024).
+Flow: daily mean Greenway flow on the sampling days, from data/odm/odm_flows.csv, the extract of the
+monitoring workbook (scenarios/odm_extract.py; sheet 8 - SiteMeasure, site GRWY, type wwFlow, 588 days,
+January 2020 to June 2024).
 Rainfall and snow: Environment and Climate Change Canada daily data for LONDON CS (station 10999, climate
 ID 6144478, at the airport), data/weather/londoncs_daily_YYYY.csv. LONDON A and LONDON INT'L
 AIRPORT report no precipitation for these years. Days with no precipitation value are unknown,
@@ -34,7 +34,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scenarios.common import DRY_RULE  # noqa: E402
-from scenarios.read_xlsx import read_xlsx  # noqa: E402
+from scenarios.odm_noise import load_flows  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 RULES = {  # name: (window in days including the sampling day, threshold in mm, strict "<=" or "<")
@@ -46,9 +46,8 @@ RULES = {  # name: (window in days including the sampling day, threshold in mm, 
 
 
 def load_flow() -> pd.Series:
-    t = read_xlsx(ROOT / "data" / "odm" / "OntarioDataTemplate_ODM1.xlsx", sheets=["8 - SiteMeasure"])["8 - SiteMeasure"]
-    g = t[(t.siteID == "GRWY") & (t.type == "wwFlow")].copy()
-    g["date"] = (pd.to_datetime("1899-12-30") + pd.to_timedelta(g.dateTime.astype(float), unit="D")).dt.normalize()
+    f = load_flows()
+    g = f[f.siteID == "GRWY"]
     # One flow per day; the two samples of a day carry the same value.
     return (g.drop_duplicates("date").set_index("date")["value"].astype(float) / 1000).rename("flow_1e3m3d")
 

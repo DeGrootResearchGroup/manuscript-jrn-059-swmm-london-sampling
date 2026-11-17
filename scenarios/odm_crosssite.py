@@ -23,7 +23,8 @@ upper confidence bound gives an upper bound on Q_h.
 Random numbers: the bootstrap of each correlation draws from generator(STREAM_ODM, 1, ...) with the
 indices of its site pair, target, and set of dates (scenarios/common.py).
 
-Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md).
+Reads: data/odm/odm_measurements.csv and odm_flows.csv, the extract of the monitoring workbook
+(scenarios/odm_extract.py).
 Writes: scenarios/odm/crosssite_correlation.csv and hospital_dilution.csv, used by the values of the
 paper on shared laboratory error and on the hospital signal at the plant.
 Run: python -W ignore scenarios/odm_crosssite.py (under a minute).
@@ -39,8 +40,7 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scenarios.common import STREAM_ODM, generator  # noqa: E402
-from scenarios.odm_noise import _date, load, loo_trend  # noqa: E402
-from scenarios.read_xlsx import read_xlsx  # noqa: E402
+from scenarios.odm_noise import _date, load, load_flows, loo_trend  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 LONDON = ["GRWY", "VICT", "ADEL", "OXFO", "POTT", "VXHL"]
@@ -72,10 +72,9 @@ def corr_ci(x: np.ndarray, y: np.ndarray, *ids: int) -> tuple[float, float, floa
 
 
 def plant_flow() -> pd.Series:
-    st = read_xlsx(ROOT / "data" / "odm" / "OntarioDataTemplate_ODM1.xlsx", sheets=["8 - SiteMeasure"])["8 - SiteMeasure"]
-    st = st[(st["siteID"] == "GRWY") & (st["type"] == "wwFlow")].copy()
-    st["date"] = st["dateTime"].map(_date).dt.normalize()
-    return pd.to_numeric(st["value"], errors="coerce").groupby(st["date"]).mean()  # m3/d
+    f = load_flows()
+    st = f[f["siteID"] == "GRWY"]
+    return st["value"].groupby(st["date"]).mean()  # m3/d
 
 
 def main() -> None:

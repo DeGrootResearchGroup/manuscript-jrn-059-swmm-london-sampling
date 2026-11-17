@@ -29,7 +29,7 @@ Random numbers: the bootstrap of each correlation draws from generator(STREAM_OD
 rolling window (window length, start month, site pair, target, batch) and generator(STREAM_ODM, 4, ...)
 for an era (era, site pair, target, batch) (scenarios/common.py).
 
-Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md).
+Reads: data/odm/odm_measurements.csv, the extract of the monitoring workbook (scenarios/odm_extract.py).
 Writes (scenarios/odm/): batch_time.csv and batch_time_sd.csv (rolling windows), batch_time_eras.csv and
 batch_time_era_sd.csv (per era; used by the values of the paper on shared laboratory error),
 noise_components_postswitch.csv (used by fig_noise.pdf and the measurement-noise values), and

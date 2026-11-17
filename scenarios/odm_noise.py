@@ -31,11 +31,11 @@ triplicate qPCR, or sqrt(s_d^2 + (s_b^2 + s_q^2/3)/2) for the mean of two replic
 Non-detects: samples with any non-detect replicate are dropped (positives only), which biases
 the estimates at low concentration; the 'high' rows use only days above HIGH x the median.
 
-Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md).
+Reads: data/odm/odm_measurements.csv, the extract of the monitoring workbook (scenarios/odm_extract.py).
 Writes: scenarios/odm/noise_components.csv (one row per site, target, method, and subset), used by
 fig_noise.pdf and the measurement-noise values of the paper.
-Run: python scenarios/odm_noise.py (under a minute). load, loo_trend, and components are also imported by
-the other odm_*.py scripts.
+Run: python scenarios/odm_noise.py (under a minute). load, load_flows, loo_trend, and components are also
+imported by the other odm_*.py scripts.
 """
 
 import sys
@@ -46,7 +46,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scenarios.read_xlsx import read_xlsx  # noqa: E402
+from scenarios.odm_extract import FLOWS, MEASUREMENTS  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 WINDOW = 5  # sampling dates
@@ -78,14 +78,23 @@ def _date(v):
 
 
 def load() -> pd.DataFrame:
-    S = read_xlsx(ROOT / "data" / "odm" / "OntarioDataTemplate_ODM1.xlsx", sheets=["6 - Sample", "7 - WWMeasure"])
-    sm, wm = S["6 - Sample"], S["7 - WWMeasure"]
-    sm["date"] = sm["dateTimeEnd"].map(_date).fillna(sm["dateTime"].map(_date)).dt.normalize()
-    w = wm.merge(sm[["sampleID", "siteID", "collection", "date"]], on="sampleID")
-    w = w[(w["unit"] == "gcL") & (w["collection"] == "cpTP24h")].copy()
+    """The 24 h composites in gene copies per litre (data/odm/odm_measurements.csv), with nd marking a
+    non-detect or a value that is not positive."""
+    w = pd.read_csv(MEASUREMENTS, dtype={"siteID": str, "assayMethodID": str, "type": str, "qualityFlag": str},
+                    keep_default_na=False, na_values={"value": [""], "qualityFlag": [""]}, parse_dates=["date"])
+    w["date"] = w["date"].astype("datetime64[ns]")
     w["value"] = pd.to_numeric(w["value"], errors="coerce")
     w["nd"] = w["qualityFlag"].eq("ND") | ~(w["value"] > 0)
     return w
+
+
+def load_flows() -> pd.DataFrame:
+    """The daily flow recorded with the samples (data/odm/odm_flows.csv): siteID, date, value (m3/d), one row
+    per record as in the workbook."""
+    f = pd.read_csv(FLOWS, dtype={"siteID": str}, parse_dates=["date"])
+    f["date"] = f["date"].astype("datetime64[ns]")
+    f["value"] = pd.to_numeric(f["value"], errors="coerce")
+    return f
 
 
 def _var(x, robust: bool) -> float:

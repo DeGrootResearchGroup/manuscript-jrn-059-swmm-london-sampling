@@ -9,14 +9,16 @@ Cut rule (the drainage trees, eligible cut nodes, and zone membership of scenari
 with a different objective): each sampled sewer arriving at the plant is cut on its own, and a zone
 is a cut node plus everything upstream of it down to the next cut, so each zone drains out through
 its one cut node; what the cuts leave of each arriving sewer is its own zone, cut at the sewer's
-sampled site. The cuts solve the p-regions problem (Duque, Church and Middleton, 2011) exactly, as a
-mixed-integer linear program (scipy's HiGHS): ZONE_COUNT zones, each LO to HI of the catchment
+sampled site. The cuts solve a form of the p-regions problem (Duque, Church and Middleton, 2011) exactly,
+as a mixed-integer linear program (scipy's HiGHS): ZONE_COUNT zones, each LO to HI of the catchment
 population, that minimize the within-zone heterogeneity sum_{i<j same zone} p_i p_j (x_i - x_j)^2 over the
 units i of the tree contracted to the candidate cuts (each unit: the people that drain to it first,
 p_i, and their mean indicator x_i). On a tree, units i and j share a zone exactly when no cut lies on
 the paths from each down to where they meet (that node excluded), so t_ij >= 1 - (sum of those
-cuts' x) makes t_ij their co-membership. The nodes below the sampled sites hold no people and are
-'rest', as in scenarios/propose_zones.py. Indicator per node: the population-weighted mean of the DA
+cuts' x) makes t_ij their co-membership. The population weights, the size bounds, and this tree-cut
+contiguity are this study's own; Duque et al. minimize unweighted pairwise dissimilarities and enforce
+contiguity by tour-breaking, ordering, or flow constraints. The nodes below the sampled sites hold no
+people and are 'rest', as in scenarios/propose_zones.py. Indicator per node: the population-weighted mean of the DA
 values of the people loaded there (the model's block allocation, hydraulics/greenway_data.py:
 pipe_population, with each block taking its DA's value).
 

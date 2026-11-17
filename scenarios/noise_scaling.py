@@ -30,8 +30,8 @@ Random numbers: each calibration (by series length), each site and statistic of 
 site of the reference simulation, and each nu of the running-median check draws from its own
 generator of stream STREAM_NOISE_TAILS (scenarios/common.py) with analysis id NOISE_ID.
 
-Reads: the ODM workbook data/odm/OntarioDataTemplate_ODM1.xlsx (through scenarios/odm_noise.load and
-read_xlsx) and hydraulics/greenway/node_loading.csv.
+Reads: data/odm/odm_measurements.csv and odm_flows.csv, the extract of the monitoring workbook (through
+scenarios/odm_noise.load and load_flows), and hydraulics/greenway/node_loading.csv.
 Writes (scenarios/robustness/): noise_scaling.csv (sigma and size by site, period, target, and method),
 noise_scaling.png, noise_tails.csv (one row per site and statistic: the raw and calibrated nu, a 90 %
 parametric-bootstrap interval on nu, and the scale), noise_tails_residuals.csv (the observed
@@ -60,8 +60,7 @@ sys.path.insert(0, str(ROOT))
 from matplotlib.lines import Line2D  # noqa: E402
 
 from scenarios.common import STREAM_NOISE_TAILS, generator  # noqa: E402
-from scenarios.odm_noise import _date, components, load  # noqa: E402
-from scenarios.read_xlsx import read_xlsx  # noqa: E402
+from scenarios.odm_noise import components, load, load_flows  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 POST = (pd.Timestamp("2023-04-03"), pd.Timestamp("2024-08-20"))
@@ -79,11 +78,7 @@ WORKERS = int(os.environ.get("NOISE_WORKERS", max(1, (os.cpu_count() or 2) // 2)
 
 
 def flows() -> pd.DataFrame:
-    f = read_xlsx(ROOT / "data" / "odm" / "OntarioDataTemplate_ODM1.xlsx", sheets=["8 - SiteMeasure"])["8 - SiteMeasure"]
-    f = f[f["type"] == "wwFlow"].copy()
-    f["value"] = pd.to_numeric(f["value"], errors="coerce")
-    f["date"] = f["dateTime"].map(_date).dt.normalize()
-    return f[["siteID", "date", "value"]].dropna()
+    return load_flows()[["siteID", "date", "value"]].dropna()
 
 
 def sigma_table(w: pd.DataFrame) -> pd.DataFrame:

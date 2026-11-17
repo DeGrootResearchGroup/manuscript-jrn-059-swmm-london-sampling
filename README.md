@@ -30,7 +30,7 @@ The analysis uses three kinds of data. `data/README.md` lists every input with i
 
 - **Public data, obtained from the providers.** The City of London's open sewer and basemap layers, Statistics Canada's 2021 Census boundaries and counts, the Ontario Marginalization Index, and Environment and Climate Change Canada's daily climate records are available from their providers under their own licences. How they will be supplied with the release (a download script or an archived copy) is to be decided.
 - **Data derived in this study.** The network model, the population allocation, the daily Greenway plant flows, and the result files are included. The daily plant flows were extracted from the City's monthly operating summaries for the plant; the summaries themselves are not included.
-- **Wastewater monitoring data.** The SARS-CoV-2 and PMMoV measurements at the Greenway plant and the Victoria Hospital sewershed come from the authors' monitoring program. Which of these data, and which files derived from them, will be released is to be decided.
+- **Wastewater monitoring data.** The SARS-CoV-2 (N1 and N2) and PMMoV measurements of the 24 h composites at the Greenway plant, the Victoria Hospital sewershed, and the other plants used, with the flows recorded with them, come from the authors' monitoring program and are included as an extract (`data/odm/odm_measurements.csv` and `odm_flows.csv`), under CC BY 4.0. The program's workbook, which also holds contact records, is not included.
 
 ## Environment
 

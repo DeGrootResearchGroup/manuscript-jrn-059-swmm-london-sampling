@@ -6,7 +6,7 @@ extraction-method switch (the start of the post-switch era of scenarios/odm_batc
 both replicates); a date whose wells are all non-detects is a non-detect. Each date is classed against
 params.yaml detection (sLOD, sLOQ from the ODM AssayMethod sheet). Quantiles are of the date values.
 
-Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md) and
+Reads: data/odm/odm_measurements.csv, the extract of the monitoring workbook and
 config/params.yaml (detection).
 Writes: scenarios/odm/n1_levels.csv (one row per site), used by fig_si_limits.pdf and the values of the
 Supplementary Section on detection limits.

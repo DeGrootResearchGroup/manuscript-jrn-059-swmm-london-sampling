@@ -302,12 +302,18 @@ def hydraulics() -> None:
     put("SnowNoRecordDays", int(snow.reindex(dd.index).isna().sum())); put("SnowRefDays", len(dd))
     put("SnowNoRecordWinterDays", int((snow.reindex(dd.index).isna() & dd.index.month.isin((11, 12, 1, 2, 3, 4))).sum()))
     put("SnowAltDays", int(alt.sampling_days)); put("SnowAltFlow", f(alt.flow_1e3m3d, 1)); put("SnowBaseFlow", f(base.flow_1e3m3d, 1))
-    put("SnowAltMin", f(alt.min_over_mean)); put("SnowBaseMin", f(base.min_over_mean))
+    put("SnowAltMin", f(alt.min_over_mean, 3)); put("SnowBaseMin", f(base.min_over_mean, 3))  # three places: they differ in the third
     put("SnowAltDeltaG", f(base.implied_G_L_s - alt.implied_G_L_s, 0)); put("SnowAltDeltaN", f(base.implied_N_L_s - alt.implied_N_L_s, 0))
     mo = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_snow_check_months.csv")
     fm = mo.pivot(index="month", columns="snow_record", values="flow_1e3m3d").dropna()
     for mth, tag in ((2, "Feb"), (3, "Mar"), (4, "Apr")):
         put(f"Snow{tag}NoRecord", f(fm.loc[mth, "no record"], 0)); put(f"Snow{tag}Recorded", f(fm.loc[mth, "recorded no snow"], 0))
+    # The plant's minimum over mean on winter dry days by month and snow record, and its dry days in each.
+    mm = mo.pivot(index="month", columns="snow_record", values="min_over_mean")
+    md = mo.pivot(index="month", columns="snow_record", values="plant_days")
+    for mth, tag in ((2, "Feb"), (4, "Apr"), (12, "Dec")):
+        put(f"SnowMin{tag}NoRecord", f(mm.loc[mth, "no record"])); put(f"SnowMin{tag}Recorded", f(mm.loc[mth, "recorded no snow"]))
+        put(f"SnowMin{tag}NoRecordDays", int(md.loc[mth, "no record"])); put(f"SnowMin{tag}RecordedDays", int(md.loc[mth, "recorded no snow"]))
     pl = pd.read_csv(ROOT / "data" / "plant" / "greenway_daily_mps.csv", index_col=0, parse_dates=True)
     pl = pl[pl["dry"].astype(bool) & pl.index.month.isin((11, 12, 1, 2, 3, 4))]
     miss = snow.reindex(pl.index).isna()
@@ -502,9 +508,13 @@ def crosssite() -> None:
     put("XPMMoVPlantsLo", f(plants.spearman.min())); put("XPMMoVPlantsHi", f(plants.spearman.max()))
     d = pd.read_csv(ROOT / "scenarios" / "odm" / "hospital_dilution.csv").set_index("quantity")["value"]
     put("DilPairedDates", int(d["paired dates"])); put("DilRatio", f(d["C_h/C_p median"]))
-    put("DilWLo", f(100 * d["w median, Q_h=250 (ASSUMED)"])); put("DilWHi", f(100 * d["w median, Q_h=1000 (ASSUMED)"]))
-    put("DilShiftLo", f(100 * d["plant shift for VICT 95th-pct excursion, Q_h=250"], 1))
-    put("DilShiftHi", f(100 * d["plant shift for VICT 95th-pct excursion, Q_h=1000"], 1))
+    # The assumed hospital flows (Q_H_ASSUMED of scenarios/odm_crosssite.py), read from the result's row names.
+    qh = sorted(float(m.group(1)) for q in d.index if (m := re.fullmatch(r"w median, Q_h=([\d.]+) \(ASSUMED\)", q)))
+    lo, hi = f"{qh[0]:g}", f"{qh[-1]:g}"
+    put("DilQhLo", thou(qh[0])); put("DilQhHi", thou(qh[-1]))
+    put("DilWLo", f(100 * d[f"w median, Q_h={lo} (ASSUMED)"])); put("DilWHi", f(100 * d[f"w median, Q_h={hi} (ASSUMED)"]))
+    put("DilShiftLo", f(100 * d[f"plant shift for VICT 95th-pct excursion, Q_h={lo}"], 1))
+    put("DilShiftHi", f(100 * d[f"plant shift for VICT 95th-pct excursion, Q_h={hi}"], 1))
     put("DilExcursionFactor", f(np.exp(d["VICT residual 95th pct"]), 1))
     put("DilSlope", f(d["slope GRWY resid on VICT resid"])); put("DilSlopeLo", f(d["slope 95% lower"])); put("DilSlopeHi", f(d["slope 95% upper"]))
 

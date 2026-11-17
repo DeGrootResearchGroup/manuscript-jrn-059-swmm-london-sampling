@@ -11,7 +11,8 @@ Rerunning an analysis needs the inputs of its step. Some of these are not distri
 the monitoring workbook, the plant's operating summaries, the marginalization indices, and a CensusMapper
 key; see data/README.md); a step whose inputs are missing stops the run and names them. The hydraulic model
 (hydraulics/greenway/greenway.inp) is tracked, so everything from the SWMM run on can be rerun from the
-repository alone, except the equity steps that read the indices.
+repository alone, except the equity steps that read the indices. So can the monitoring steps after
+odm_extract, which read its tracked extract (data/odm/odm_measurements.csv and odm_flows.csv).
 
 Run times are those of one full run on a machine with 10 or more free cores, about 29 hours in all. The
 longest steps are the two-zone analyses (greenway_two_hot.py, about 24 hours in all) and the detection limits
@@ -31,7 +32,7 @@ OUT_FILE = "hydraulics/greenway/greenway.out"  # the SWMM binary results, writte
 EQ = "scenarios/equity"
 
 CITY = ["data/Sewer_Pipes.geojson", "data/Sewer_Manholes_SAN.geojson", "data/Pumping_Stations.geojson"]
-ODM = ["data/odm/OntarioDataTemplate_ODM1.xlsx"]
+ODM = ["data/odm/OntarioDataTemplate_ODM1.xlsx"]  # only for odm_extract; the analyses read its tracked extract
 MPS = ["data/plant/mps"]
 ELEVATION = ["data/elevation/greenway_dtm.tif"]
 ONMARG = [f"{EQ}/indices/on_marg_2021/index-on-marg.xlsx"]
@@ -56,8 +57,10 @@ def py(script: str, *args: str) -> list[str]:
 STEPS = [
     # Data
     Step("plant_flows", py("hydraulics/plant_flows.py"), 0.7, MPS, "plant daily flows (data/plant/greenway_daily_mps.csv)"),
-    Step("dry_weather_flow", py("scenarios/dry_weather_flow.py"), 0.1, ODM, "dry-weather reference flow"),
-    Step("dry_weather_snow_check", py("scenarios/dry_weather_snow_check.py"), 0.1, ODM),
+    Step("odm_extract", py("scenarios/odm_extract.py"), 0.3, ODM,
+         "monitoring measurements and flows (data/odm/odm_measurements.csv, odm_flows.csv)"),
+    Step("dry_weather_flow", py("scenarios/dry_weather_flow.py"), 0.1, note="dry-weather reference flow"),
+    Step("dry_weather_snow_check", py("scenarios/dry_weather_snow_check.py"), 0.1),
     # Hydraulic model
     Step("calibrate_loading", py("hydraulics/calibrate_loading.py", "/tmp/greenway_calibration", "--save"), 31,
          CITY + ELEVATION, "infiltration and non-residential flow (hydraulics/greenway/calibration.json)"),
@@ -68,11 +71,11 @@ STEPS = [
     Step("propose_zones", py("scenarios/propose_zones.py", "--fixed"), 0.1,
          note="checks that the zoning reproduces scenarios/zones/ (writes nothing)"),
     # Measurement noise
-    Step("odm_noise", py("scenarios/odm_noise.py"), 0.2, ODM),
-    Step("odm_crosssite", py("scenarios/odm_crosssite.py"), 0.2, ODM),
-    Step("odm_batch_time", py("scenarios/odm_batch_time.py"), 0.2, ODM),
-    Step("odm_levels", py("scenarios/odm_levels.py"), 0.1, ODM),
-    Step("noise_scaling", py("scenarios/noise_scaling.py"), 2, ODM, "heavy tails of the noise"),
+    Step("odm_noise", py("scenarios/odm_noise.py"), 0.2),
+    Step("odm_crosssite", py("scenarios/odm_crosssite.py"), 0.2),
+    Step("odm_batch_time", py("scenarios/odm_batch_time.py"), 0.2),
+    Step("odm_levels", py("scenarios/odm_levels.py"), 0.1),
+    Step("noise_scaling", py("scenarios/noise_scaling.py"), 2, note="heavy tails of the noise"),
     # Transport and design
     Step("sensitivities", py("scenarios/greenway_sensitivities.py", OUT_FILE), 1, SWMM_OUT,
          "representation fractions (scenarios/greenway/sensitivities.npz)"),

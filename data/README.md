@@ -44,4 +44,4 @@ City of London Open Data, used under the City of London Open Data Terms of Use. 
 
 ## Wastewater monitoring
 
-`odm/` describes the SARS-CoV-2 and PMMoV measurements from the authors' monitoring program, recorded in the Ontario Data Model template. Which of these data, and which files derived from them, will be released is to be decided; see `odm/README.md`.
+`odm/` holds an extract of the SARS-CoV-2 and PMMoV measurements from the authors' monitoring program, recorded in the Ontario Data Model template: `odm_measurements.csv` and `odm_flows.csv`, released under CC BY 4.0. The workbook they come from is *not included*. See `odm/README.md`.
