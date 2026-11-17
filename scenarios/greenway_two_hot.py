@@ -10,14 +10,14 @@ naming a set with a wrong zone are reported too (one_of_two_alone, wrong_zone_na
 The runs are those of the one-zone analysis, with the same seeds, and with campaigns with two hot zones
 added. Every output carries the suffix _multi, so the one-zone results are kept.
 
-  --lag       held and lag campaigns (greenway_adaptive_lag.main)    localisation_adaptive_lag_multi.csv
-  --kappa     hot-spot factor and background sweep                    localisation_kappa_multi.csv
-  --mismatch  truth departing from the analysis model                 localisation_mismatch_multi.csv
+  --lag       held and lag campaigns (greenway_adaptive_lag.main)    localization_adaptive_lag_multi.csv
+  --kappa     hot-spot factor and background sweep                    localization_kappa_multi.csv
+  --mismatch  truth departing from the analysis model                 localization_mismatch_multi.csv
   --example   the example campaign of Fig. 10 (after --lag)           example_campaign*_multi.csv
-  --stress    same-day campaigns, stress tests, and fixed plans      localisation_adaptive_multi.csv,
-              (section 2 of greenway_localisation.py)                 localisation_adaptive_stress_multi.csv,
-                                                                      localisation_fixed_robust_multi.csv
-  --compare   the one-zone analysis with two hot zones in the truth   localisation_two_hot_onezone.csv
+  --stress    same-day campaigns, stress tests, and fixed plans      localization_adaptive_multi.csv,
+              (section 2 of greenway_localization.py)                 localization_adaptive_stress_multi.csv,
+                                                                      localization_fixed_robust_multi.csv
+  --compare   the one-zone analysis with two hot zones in the truth   localization_two_hot_onezone.csv
               (held campaign, K = 2, the kappa sweep's settings and seeds at background 0.3)
   --time      time one held campaign with each analysis
 
@@ -36,40 +36,29 @@ sys.path.insert(0, str(ROOT))
 import scenarios.greenway_adaptive as ga  # noqa: E402
 import scenarios.greenway_adaptive_lag as gal  # noqa: E402
 import scenarios.greenway_design as gd  # noqa: E402
-import scenarios.greenway_localisation as gl  # noqa: E402
+import scenarios.greenway_localization as gl  # noqa: E402
 
 ANALYSIS, TAG = "robust, two hot zones", "_multi"
 
 
-def setup():
-    sites, zones, W, _ = gd.load()
-    ix = {s: k for k, s in enumerate(sites)}
-    sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
-    plant = ix["WT6011"]
-    upstream = [k for k in range(len(sites)) if k != plant]
-    plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
-    return sites, list(zones), W, sigma, plant, upstream, plant_mask
-
-
 def stress() -> None:
-    """Section 2 of greenway_localisation.main() with the two-zone analysis: same-day campaigns under the
+    """Section 2 of greenway_localization.main() with the two-zone analysis: same-day campaigns under the
     realistic truth (K = 1, 2, 4), the stress tests with K = 2, and fixed plans analysed with the same
     posterior, each with one and with two hot zones."""
-    sites, zones, W, sigma, plant, upstream, plant_mask = setup()
+    sites, zones, W, sigma, plant, upstream, plant_mask = gd.setup()
     real = dict(tau=gl.TAU)
 
     def campaign_row(label, K, n_rep, null=False, **kw):
-        rows = ga.run_campaigns(W, sigma, plant_mask, plant, upstream, K, n_rep, analysis=ANALYSIS, null=null,
-                                seed=K, **kw)
+        rows = ga.run_campaigns(W, sigma, plant_mask, plant, upstream, K, n_rep, analysis=ANALYSIS, null=null, **kw)
         d = dict(case=label, K=K, analysis=ANALYSIS, **ga.summarise(rows))
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items()}, flush=True)
         return d
 
     arows = [campaign_row("realistic", K, gl.N_REP_ADAPT, **real) for K in (1, 2, 4)]
-    pd.DataFrame(arows).to_csv(gd.OUT / f"localisation_adaptive{TAG}.csv", index=False, float_format="%.3f")
+    pd.DataFrame(arows).to_csv(gd.OUT / f"localization_adaptive{TAG}.csv", index=False, float_format="%.3f")
     srows = [
         campaign_row("ideal (Gaussian, no background)", 2, gl.N_REP_STRESS, noise="gauss"),
-        campaign_row("realistic + level moving daily 0.3", 2, gl.N_REP_STRESS, level_sd=0.3, **real),
+        campaign_row(ga.LEVEL_CASE, 2, gl.N_REP_STRESS, level_sd=ga.LEVEL_SD_STRESS, **real),
         campaign_row("background 0.5", 2, gl.N_REP_STRESS, tau=0.5),
         *[campaign_row(f"hot-spot factor {k:g}", 2, gl.N_REP_STRESS, kappa=k, **real) for k in (2.0, 3.0, 10.0)],
         campaign_row("no hot spot", 2, gl.N_REP_STRESS, null=True, **real),
@@ -77,8 +66,8 @@ def stress() -> None:
         *[campaign_row(f"two hot zones, factor {k:g}", 2, gl.N_REP_STRESS, two_hot=True, kappa=k, **real)
           for k in (2.0, 3.0, 10.0)],
     ]
-    pd.DataFrame(srows).to_csv(gd.OUT / f"localisation_adaptive_stress{TAG}.csv", index=False, float_format="%.3f")
-    old = pd.read_csv(gd.OUT / "localisation_fixed_robust.csv")
+    pd.DataFrame(srows).to_csv(gd.OUT / f"localization_adaptive_stress{TAG}.csv", index=False, float_format="%.3f")
+    old = pd.read_csv(gd.OUT / "localization_fixed_robust.csv")
     hot = pd.read_csv(gd.OUT / "greedy_hotspot.csv")
     ix = {s: k for k, s in enumerate(sites)}
     greedy = {}
@@ -86,7 +75,7 @@ def stress() -> None:
         s, n = part.split("x"); greedy[ix[s]] = int(n)
     plans = {f"greedy hot-spot, {int(hot.site_days.iloc[-1])} site-days": greedy,
              **{f"all {len(sites)} sites, {n} days": {k: n for k in range(len(sites))} for n in (3, 7, 14)}}
-    assert set(plans) == set(old.plan), "fixed plans differ from localisation_fixed_robust.csv"
+    assert set(plans) == set(old.plan), "fixed plans differ from localization_fixed_robust.csv"
     frows = []
     for name, counts in plans.items():
         for hot_zones in (1, 2):
@@ -97,27 +86,27 @@ def stress() -> None:
                               hot_zones=hot_zones, correct=res[:, 0].mean(), correct_min_zone=res[:, 0].min(),
                               correct_confident=res[:, 1].mean(), first_correct=res[:, 2].mean()))
             print(frows[-1], flush=True)
-    pd.DataFrame(frows).to_csv(gd.OUT / f"localisation_fixed_robust{TAG}.csv", index=False, float_format="%.3f")
+    pd.DataFrame(frows).to_csv(gd.OUT / f"localization_fixed_robust{TAG}.csv", index=False, float_format="%.3f")
 
 
 def compare() -> None:
     """The one-zone analysis ("robust") on campaigns with two hot zones, for comparison with the two-zone
-    analysis. Its campaigns with one hot zone are those of localisation_kappa.csv."""
-    sites, zones, W, sigma, plant, upstream, plant_mask = setup()
+    analysis. Its campaigns with one hot zone are those of localization_kappa.csv."""
+    sites, zones, W, sigma, plant, upstream, plant_mask = gd.setup()
     settings = [(tau, kappa) for tau in gal.TAU_SWEEP for kappa in gal.KAPPA_SWEEP]
     rows = []
     for i, (tau, kappa) in enumerate(settings):
         if tau != gl.TAU:
             continue
         r = ga.summarise(gal.run(W, sigma, plant_mask, plant, upstream, 2, "held", gal.N_REP,
-                                 seed=gal.KAPPA_SEED + 10 * i, kappa=kappa, tau=tau, analysis="robust", two_hot=True))
+                                 kappa=kappa, tau=tau, analysis="robust", two_hot=True))
         rows.append(dict(plan="adaptive, held, K=2", analysis="robust", hot_zones=2, kappa=kappa, tau=tau, **r))
         print(rows[-1], flush=True)
-    pd.DataFrame(rows).to_csv(gd.OUT / "localisation_two_hot_onezone.csv", index=False, float_format="%.3f")
+    pd.DataFrame(rows).to_csv(gd.OUT / "localization_two_hot_onezone.csv", index=False, float_format="%.3f")
 
 
 def timing() -> None:
-    sites, zones, W, sigma, plant, upstream, plant_mask = setup()
+    sites, zones, W, sigma, plant, upstream, plant_mask = gd.setup()
     for analysis in ("robust", ANALYSIS):
         model = ga.Model(W, sigma, plant_mask, analysis)
         for hot2 in (False, True):

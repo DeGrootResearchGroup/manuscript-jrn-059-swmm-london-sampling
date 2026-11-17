@@ -14,10 +14,12 @@ config/       params.yaml (every parameter, with its source), SWMM template, bio
 data/         inputs read by the code, each source documented in data/README.md
 hydraulics/   network build (swmmbuilder), plant flows, diurnal pattern, SWMM run and summary
 transport/    network container, topology checks, parcel transport operator, kinetics
-scenarios/    zoning, sensitivities, designs, localisation, noise, equity; outputs beside each script
+scenarios/    zoning, sensitivities, designs, localization, noise, equity; outputs beside each script
+              (scenarios/robustness/ holds the robustness analyses of the Supplementary Information)
 figures/      figure scripts (paper_figures.py) and the basemap helpers
 paper/        LaTeX manuscript, bibliography, generated values and tables, figure PDFs
 tests/        mass conservation, analytic pipe cases, aquakin cross-check
+make_all.py   runs the steps below in order
 LICENSE            MIT licence (code)
 LICENSE-CC-BY-4.0  CC BY 4.0 licence (manuscript, figures, results)
 ```
@@ -28,15 +30,15 @@ The analysis uses three kinds of data. `data/README.md` lists every input with i
 
 - **Public data, obtained from the providers.** The City of London's open sewer and basemap layers, Statistics Canada's 2021 Census boundaries and counts, the Ontario Marginalization Index, and Environment and Climate Change Canada's daily climate records are available from their providers under their own licences. How they will be supplied with the release (a download script or an archived copy) is to be decided.
 - **Data derived in this study.** The network model, the population allocation, the daily Greenway plant flows, and the result files are included. The daily plant flows were extracted from the City's monthly operating summaries for the plant; the summaries themselves are not included.
-- **Wastewater monitoring data.** The SARS-CoV-2 and PMMoV measurements at the Greenway plant and the Victoria Hospital sewershed come from the authors' monitoring programme. Which of these data, and which files derived from them, will be released is to be decided.
+- **Wastewater monitoring data.** The SARS-CoV-2 and PMMoV measurements at the Greenway plant and the Victoria Hospital sewershed come from the authors' monitoring program. Which of these data, and which files derived from them, will be released is to be decided.
 
 ## Environment
 
-Python 3.13 with the packages in `requirements.txt` and `aquakin`:
+Python 3.13 with the packages in `requirements.txt`, which pins `aquakin` and `swmmbuilder` to their 0.2.0 releases:
 
 ```bash
 python3.13 -m venv .venv
-.venv/bin/pip install git+https://github.com/DeGrootResearchGroup/aquakin -r requirements.txt
+.venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest tests
 ```
 
@@ -46,10 +48,50 @@ On macOS, the `swmm-toolkit` libraries may need an ad hoc signature before they 
 codesign --force --sign - .venv/lib/python3.13/site-packages/swmm/toolkit/{libomp,libswmm-output}.dylib
 ```
 
-## Building the paper
+## Reproducing the paper
+
+Every result file the paper uses is tracked, so the numbers, figures, and graphical abstract can be rebuilt
+from them in a few minutes:
 
 ```bash
-.venv/bin/python paper/make_paper_values.py   # generated_values.tex, generated_data_issues.tex
-.venv/bin/python figures/paper_figures.py     # paper/figures/*.pdf
+.venv/bin/python make_all.py
+```
+
+```bash
 cd paper && latexmk -pdf main.tex
 ```
+
+`make_all.py` runs, in order, every step from the hydraulic model to the figures. Each script's docstring
+says what it reads, what it writes, and how long it takes.
+
+```bash
+.venv/bin/python make_all.py --list
+```
+
+To rerun analyses, name the first step (`--from NAME`), the steps themselves (`--only NAME ...`), or
+`--all`. The order is:
+
+1. **Data.** The plant's daily flows and the dry-weather reference flow (`hydraulics/plant_flows.py`,
+   `scenarios/dry_weather_flow.py`). These need the plant's operating summaries and the monitoring workbook,
+   which are not distributed.
+2. **Hydraulic model.** Calibration of the infiltration and non-residential flow
+   (`hydraulics/calibrate_loading.py --save`), the model build (`hydraulics/build_greenway.py`), the SWMM run
+   (`hydraulics/run_swmm.py`, about 5 minutes), and its summary. The calibration and build need the City's
+   layers and the elevation model; the model itself (`hydraulics/greenway/greenway.inp`) is tracked, so the
+   SWMM run and everything after it can be rerun from the repository.
+3. **Measurement noise** from the monitoring data (`scenarios/odm_*.py`, `scenarios/noise_scaling.py`; needs
+   the monitoring workbook).
+4. **Transport and design.** Representation fractions (`scenarios/greenway_sensitivities.py`) and the
+   design (`scenarios/greenway_design.py`).
+5. **Naming the hot zone.** Fixed plans and adaptive campaigns (`scenarios/greenway_localization.py`,
+   `scenarios/greenway_adaptive_lag.py`), the worked example, and the detection limits
+   (`scenarios/greenway_detection.py`, about 2 hours).
+6. **Robustness analyses** (`scenarios/robustness/`).
+7. **Equity** (`scenarios/equity/`; needs the marginalization indices and, unless cached, a CensusMapper
+   key).
+8. **Two hot zones** (`scenarios/greenway_two_hot.py`, about 24 hours in all).
+9. **Numbers and figures** (`paper/make_paper_values.py`, `figures/paper_figures.py`,
+   `paper/graphical_abstract/make_ga_graphics.py`).
+
+Every simulation draws its random numbers from one project seed (`scenarios/common.py`), with a generator
+per replicate, so a rerun gives the same numbers on any machine and with any number of worker processes.

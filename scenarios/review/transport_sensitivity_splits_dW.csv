@@ -1,8 +1,0 @@
-case,max_abs_dW_any_site,max_abs_dW_plant,max_abs_dW_WT2203,max_abs_dW_WT1420,OS2272_has_signal,OS2272_W_Z07
-base (k=0.247),0.0000,0.0000,0.0000,0.0000,True,0.1252
-split_plus20,0.0312,0.0000,0.0001,0.0068,True,0.0907
-split_minus20,0.0291,0.0000,0.0001,0.0060,True,0.1517
-split_random20,0.0312,0.0000,0.0001,0.0065,True,0.1489
-OS2272_active_alpha0.5,0.0304,0.0000,0.0000,0.0304,True,0.2446
-OS2272_active_alpha0.68,0.0418,0.0000,0.0000,0.0418,True,0.2800
-OS2272_active_alpha1,0.0630,0.0000,0.0000,0.0630,True,0.3354

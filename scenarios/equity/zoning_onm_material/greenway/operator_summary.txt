@@ -1,0 +1,6 @@
+read 12777 nodes, 13108 links, 2881 steps in 7 s; 7 links reversed, 58 change direction
+reversed: ['133300', '170669', '256232', '256233', '288644', '343487', '348489']
+reversing: ['126509', '126579', '128630', '128676', '128790', '131561', '131732', '131766', '140301', '144514', '144515', '144694', '144935', '144958', '163452', '166637', '170669', '170670', '170671', '170672', '170673', '172272', '172273', '172278', '172279', '269825', '299077', '318528', '319086', '319087']
+pruned for transport: 292 dry links dropped; cycles cut at [('348489', 7.687615184065904e-05)]; 41 stranded nodes ['CV3015', 'DS7026', 'MC6004', 'MC6004_D', 'MC7012', 'MC7013', 'OS6009', 'OS6009_D', 'OS6010', 'OS6010_D'] (lateral 1.15 L/s, population 53)
+operator: 15 sites, 113.3 M entries, built in 37 s; max travel time 47.5 h
+contributions and d/dlog k in 5 s (k = 0.2466 /d)

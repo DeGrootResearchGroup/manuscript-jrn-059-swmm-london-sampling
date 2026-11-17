@@ -5,10 +5,12 @@ directly leaves most of the Thames unfilled. Instead: buffer the shoreline lines
 union them, take the enclosed holes (water bodies), and grow them back by GAP_M. Gaps up to
 ~2 × GAP_M close; polygons under MIN_AREA_M2 are dropped.
 
+Reads: data/basemap/water_edges.geojson (City of London open data, not distributed; see data/README.md).
 Output: data/basemap/water_polygons.geojson (EPSG:4326).
-Run: python figures/prepare_basemap.py
+Run: python figures/prepare_basemap.py   (under a minute)
 """
 
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -16,8 +18,10 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scenarios.common import METRIC_CRS  # noqa: E402
+
 BASEMAP = ROOT / "data" / "basemap"
-METRIC_CRS = 32617  # UTM 17N
 GAP_M = 5.0
 MIN_AREA_M2 = 100.0
 

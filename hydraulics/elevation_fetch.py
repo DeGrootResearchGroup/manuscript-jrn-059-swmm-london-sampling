@@ -5,10 +5,11 @@ mosaic 8_1, vertical datum CGVD2013, a cloud-optimized GeoTIFF read over HTTP (n
 Open Government Licence - Canada). Only the rectangle around the catchment's nodes, plus 100 m, is
 read (about 17 x 18 km, 9 bands of 2,048 rows) and written as a compressed GeoTIFF.
 
+Reads: the network of hydraulics/greenway_data.py (for the catchment's extent) and the NRCan mosaic over HTTP.
 Output: data/elevation/greenway_dtm.tif (about 560 MB; not distributed, see data/README.md).
-Needs rasterio (swmmbuilder's elevation extra).
+Needs rasterio (requirements.txt).
 
-Run: python hydraulics/elevation_fetch.py
+Run: python hydraulics/elevation_fetch.py   (the time depends on the connection; it prints its progress)
 """
 
 import sys

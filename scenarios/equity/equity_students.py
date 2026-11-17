@@ -3,15 +3,17 @@
 Students can score as marginalized on census measures (low income, renting, living alone, and
 moving often) for reasons that are temporary and are not the deprivation ON-Marg is meant to
 capture. These DAs are flagged in the paper rather than excluded: excluding them
-would change little, and keeping them avoids an arbitrary rule. A DA is flagged when at least THRESHOLD of its residents are aged
-15-24 (2021 Census, CensusMapper vectors v_CA21_71 and v_CA21_89 over v_CA21_8). Only DAs that put
+would change little, and keeping them avoids an arbitrary rule. A DA is flagged when at least
+THRESHOLD of its residents are aged 15-24 (2021 Census, CensusMapper vectors v_CA21_71 and v_CA21_89 over v_CA21_8). Only DAs that put
 people on Greenway pipes are counted (da_zone_population.csv from equity_explore.py).
 
-Outputs: scenarios/equity/students.csv (per Greenway DA: share aged 15-24, flag, people in the
-catchment, main zone, and ON-Marg material resources score; read by paper/make_paper_values.py)
-and a printed summary.
-
-Run: python scenarios/equity/equity_students.py
+Reads: the CensusMapper API (key from scenarios.common.census_api_key; responses cached in
+scenarios/equity/cache/), scenarios/equity/da_zone_population.csv, and the ON-Marg file
+scenarios/equity/indices/on_marg_2021/index-on-marg.xlsx (not distributed; see data/README.md).
+Writes: scenarios/equity/students.csv (per Greenway DA: share aged 15-24, flag, people in the
+catchment, main zone, and ON-Marg material resources score; read by paper/make_paper_values.py for the
+equity section of the Supplementary Information) and a printed summary.
+Run: python scenarios/equity/equity_students.py (under a minute), after equity_explore.py.
 """
 
 import sys
@@ -22,9 +24,10 @@ import pandas as pd
 import pycancensus as pc
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
-from equity_explore import api_key  # noqa: E402
 from equity_zoning import da_values  # noqa: E402
+from scenarios.common import census_api_key  # noqa: E402
 
 EQ = ROOT / "scenarios" / "equity"
 THRESHOLD = 0.35
@@ -33,7 +36,7 @@ THRESHOLD = 0.35
 def main() -> None:
     pc.set_cache_path(str(EQ / "cache"))
     d = pc.get_census(dataset="CA21", regions={"CD": ["3539"]}, vectors=["v_CA21_8", "v_CA21_71", "v_CA21_89"],
-                      level="DA", api_key=api_key(), quiet=True)
+                      level="DA", api_key=census_api_key(), quiet=True)
     d = d.rename(columns={c: c.split(":")[0] for c in d.columns}).rename(columns={"GeoUID": "id"})
     d["id"] = d["id"].astype(str)
     d = d.set_index("id")

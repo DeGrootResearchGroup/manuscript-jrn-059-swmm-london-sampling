@@ -1,4 +1,4 @@
-"""Cross-site checks on the authors' monitoring programme (ODM data in data/odm/): (1) are
+"""Cross-site checks on the authors' monitoring program (ODM data in data/odm/): (1) are
 composite errors shared between sites, e.g. through lab batches? (2) how much does the Victoria
 Hospital signal show in the Greenway influent?
 
@@ -15,13 +15,18 @@ to weather (dilution); GRWY daily flow residuals are used to tell those apart.
 
 (2) On dates sampled at both sites, the hospital's share of the plant's N1 load is
 w = (Q_h / Q_p) (C_h / C_p). C_h, C_p and Q_p (GRWY daily flow) are data; the hospital flow Q_h
-isn't known, so w is given for assumed values Q_H_ASSUMED (assumptions, not data). A hospital
+is not known, so w is given for assumed values Q_H_ASSUMED (assumptions, not data). A hospital
 excursion x (its ln residual) moves the plant by ln(1 + w (e^x - 1)). The regression slope of the
 GRWY N1 residual on the VICT N1 residual is the empirical counterpart (about w for small x); its
 upper confidence bound gives an upper bound on Q_h.
 
-Run: python -W ignore scenarios/odm_crosssite.py
-Outputs: scenarios/odm/crosssite_correlation.csv, hospital_dilution.csv.
+Random numbers: the bootstrap of each correlation draws from generator(STREAM_ODM, 1, ...) with the
+indices of its site pair, target, and set of dates (scenarios/common.py).
+
+Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md).
+Writes: scenarios/odm/crosssite_correlation.csv and hospital_dilution.csv, used by the values of the
+paper on shared laboratory error and on the hospital signal at the plant.
+Run: python -W ignore scenarios/odm_crosssite.py (under a minute).
 """
 
 import sys
@@ -33,14 +38,15 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scenarios.odm_noise import loo_trend, WINDOW, _date, load  # noqa: E402
+from scenarios.common import STREAM_ODM, generator  # noqa: E402
+from scenarios.odm_noise import _date, load, loo_trend  # noqa: E402
 from scenarios.read_xlsx import read_xlsx  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 LONDON = ["GRWY", "VICT", "ADEL", "OXFO", "POTT", "VXHL"]
-Q_H_ASSUMED = [250.0, 500.0, 1000.0]  # m3/d; ASSUMPTION (no hospital flow data yet)
+Q_H_ASSUMED = [250.0, 500.0, 1000.0]  # m3/d; assumed values, as no hospital flow is measured
 N_BOOT = 2000
-RNG = np.random.default_rng(0)
+TARGETS = ("covN1", "covN2", "nPMMoV")
 
 
 def daily(w: pd.DataFrame, site: str, target: str) -> pd.DataFrame:
@@ -54,10 +60,12 @@ def daily(w: pd.DataFrame, site: str, target: str) -> pd.DataFrame:
     return day
 
 
-def corr_ci(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float, float]:
+def corr_ci(x: np.ndarray, y: np.ndarray, *ids: int) -> tuple[float, float, float, float]:
+    """Pearson r, Spearman rho, and the percentile bootstrap 95 % interval of rho (resampling dates);
+    ids identify the case for its random generator."""
     r = stats.pearsonr(x, y)[0]
     rho = stats.spearmanr(x, y)[0]
-    idx = RNG.integers(0, len(x), size=(N_BOOT, len(x)))
+    idx = generator(STREAM_ODM, *ids).integers(0, len(x), size=(N_BOOT, len(x)))
     boot = [stats.spearmanr(x[i], y[i])[0] for i in idx]
     lo, hi = np.percentile(boot, [2.5, 97.5])
     return r, rho, lo, hi
@@ -74,32 +82,32 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     w = load()
     w["adate"] = w["analysisDate"].map(_date).dt.normalize()
-    D = {(s, t): daily(w, s, t) for s in LONDON for t in ("covN1", "covN2", "nPMMoV")}
+    D = {(s, t): daily(w, s, t) for s in LONDON for t in TARGETS}
 
     # (1) Cross-site residual correlation.
     rows = []
     pairs = [("GRWY", s) for s in LONDON[1:]] + [("VICT", "ADEL"), ("VICT", "VXHL")]
-    for a, b in pairs:
-        for t in ("covN1", "covN2", "nPMMoV"):
+    for kp, (a, b) in enumerate(pairs):
+        for kt, t in enumerate(TARGETS):
             j = D[(a, t)].join(D[(b, t)], lsuffix="_a", rsuffix="_b", how="inner").dropna(subset=["resid_a", "resid_b"])
             groups = {"all": j}
             if {a, b} == {"GRWY", "VICT"}:
                 same = j["adate_a"] == j["adate_b"]
                 groups |= {"same batch": j[same], "different batch": j[~same]}
-            for label, g in groups.items():
+            for kg, (label, g) in enumerate(groups.items()):
                 if len(g) < 10:
                     rows.append(dict(site_a=a, site_b=b, target=t, dates=label, n=len(g)))
                     continue
-                r, rho, lo, hi = corr_ci(g["resid_a"].to_numpy(), g["resid_b"].to_numpy())
+                r, rho, lo, hi = corr_ci(g["resid_a"].to_numpy(), g["resid_b"].to_numpy(), 1, kp, kt, kg)
                 rows.append(dict(site_a=a, site_b=b, target=t, dates=label, n=len(g), pearson=r, spearman=rho,
                                  spearman_lo=lo, spearman_hi=hi))
     # Weather check: GRWY flow residual vs PMMoV residuals.
     q = plant_flow()
     qd = pd.DataFrame({"lq": np.log(q)}).sort_index()
     qd["resid"] = qd["lq"] - qd["lq"].rolling(7, center=True, min_periods=3).median()
-    for s in ("GRWY", "VICT", "ADEL", "VXHL"):
+    for ks, s in enumerate(("GRWY", "VICT", "ADEL", "VXHL")):
         j = D[(s, "nPMMoV")][["resid"]].join(qd[["resid"]], rsuffix="_flow", how="inner").dropna()
-        r, rho, lo, hi = corr_ci(j["resid"].to_numpy(), j["resid_flow"].to_numpy())
+        r, rho, lo, hi = corr_ci(j["resid"].to_numpy(), j["resid_flow"].to_numpy(), 2, ks)
         rows.append(dict(site_a=s, site_b="GRWY flow", target="nPMMoV", dates="all", n=len(j), pearson=r,
                          spearman=rho, spearman_lo=lo, spearman_hi=hi))
     corr = pd.DataFrame(rows)

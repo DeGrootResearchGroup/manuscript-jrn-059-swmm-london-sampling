@@ -7,31 +7,20 @@
     "plant_min_over_mean": 0.5944,
     "plant_days": 185
   },
-  "infiltration_L_s": 677.4,
-  "nonresidential_L_s": 168.2,
+  "infiltration_L_s": 677.3,
+  "nonresidential_L_s": 169.1,
   "converged": true,
   "history": [
     {
       "iteration": 0,
-      "infiltration_L_s": 621.3,
-      "nonresidential_L_s": 224.3,
+      "infiltration_L_s": 677.4,
+      "nonresidential_L_s": 168.2,
       "residential_L_s": 498.88817500000005,
-      "inflow_L_s": 1344.488175,
-      "outlet_mean_L_s": 1344.5856148735008,
-      "outlet_min_over_mean": 0.5598391806796135,
-      "outlet_max_over_mean": 1.4242495914813718,
-      "residual_fraction_a": 0.18174246284072068
-    },
-    {
-      "iteration": 1,
-      "infiltration_L_s": 678.0877885919487,
-      "nonresidential_L_s": 167.60251591578515,
-      "residential_L_s": 498.88817500000005,
-      "inflow_L_s": 1344.5784795077338,
-      "outlet_mean_L_s": 1344.748220916261,
-      "outlet_min_over_mean": 0.5947588030569781,
-      "outlet_max_over_mean": 1.3808830787753807,
-      "residual_fraction_a": 0.18257128785768023
+      "inflow_L_s": 1344.4881750000002,
+      "outlet_mean_L_s": 1343.9131013127683,
+      "outlet_min_over_mean": 0.5948696111258368,
+      "outlet_max_over_mean": 1.3807266692643116,
+      "residual_fraction_a": 0.18312177768816143
     }
   ]
 }

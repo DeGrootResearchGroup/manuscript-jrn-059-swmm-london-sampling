@@ -3,9 +3,10 @@ non-residential flow N (L/s).
 
 Method: the minimum night-flow method on the plant's dry days. Both targets are computed from the data
 (targets()): the reference dry-weather flow Q is the all-season median flow of the dry sampling days
-(scenarios/odm/dry_weather_summary.csv, rule 4d_1mm), and m is the median minimum rate over the daily
-total of the plant's dry days (data/plant/greenway_daily_mps.csv). The plant's dry-day minimum is a fraction m of its daily mean Q (the reference
-dry-weather flow). At the model outlet the steady infiltration arrives unchanged, so on day 3
+(scenarios/odm/dry_weather_summary.csv, dry-day rule DRY_RULE of scenarios/common.py), and m is the median
+minimum rate over the daily total of the plant's dry days (data/plant/greenway_daily_mps.csv), so that the
+plant's dry-day minimum is a fraction m of its daily mean Q. At the model outlet the steady infiltration
+arrives unchanged, so on day 3
 
     mean = G + R + N,        min = G + a (R + N),
 
@@ -20,11 +21,18 @@ a depends weakly on N/R, so the build and run are repeated until G and N change 
 2 L/s (TOL_L_S). The model's day-3 mean differs slightly from its inflow (flooding and continuity error);
 Q is the target for the outlet mean, so the inflow is scaled by Q / (model mean) each iteration.
 
-Outputs: RUN_DIR/iter_k/ (greenway.inp, .rpt, node_loading.csv, build_log.txt; the ~1 GB binary
-.out only with --keep-out) and RUN_DIR/calibration.json. RUN_DIR is outside the repository. With --save,
-calibration.json is also copied to hydraulics/greenway/, from which build_greenway.py reads the totals.
+Reads: scenarios/odm/dry_weather_summary.csv, data/plant/greenway_daily_mps.csv, and the inputs of
+hydraulics/build_greenway.py. The starting totals are those of hydraulics/greenway/calibration.json unless
+--start is given.
+
+Outputs: RUN_DIR/iter_k/ (greenway.inp, .rpt, node_loading.csv, build_log.txt; the binary .out, about
+1.3 GB, only with --keep-out) and RUN_DIR/calibration.json. RUN_DIR should be outside the repository. With
+--save, calibration.json is also written to hydraulics/greenway/, from which build_greenway.py reads the
+totals; the model must then be rebuilt (build_greenway.py) and rerun (run_swmm.py).
 
 Run: python hydraulics/calibrate_loading.py RUN_DIR [--max-iter 4] [--keep-out] [--start G N] [--save]
+Each iteration builds the model and runs SWMM (about 7 minutes with 4 free cores); from the saved totals the
+calibration stops after one or two iterations.
 """
 
 import argparse
@@ -41,20 +49,21 @@ from swmm.toolkit.shared_enum import LinkAttribute
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hydraulics import build_greenway  # noqa: E402
+from scenarios.common import DRY_RULE  # noqa: E402
 
 PARAMS = build_greenway.PARAMS
 OUTLET_LINK = f"{build_greenway.OUTLET}_DUMMY"
 # Day-3 outlet mean varies by about +-2 L/s between runs with near-equal inflow (DYNWAVE time
 # stepping), so changes below 2 L/s are not resolved.
 TOL_L_S = 2.0
-RULE = "4d_1mm"  # dry-day rule of the reference flow, as data/plant/greenway_daily_mps.csv
+MAX_ITER = 4  # most build-and-run iterations of the calibration
 
 
 def targets() -> dict:
     """The two calibration targets, from the data: the reference dry-weather flow (10^3 m3/d) and the
     plant's median dry-day minimum over its daily mean, with the number of days behind each."""
     dw = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_summary.csv")
-    ref = dw[(dw.rule == RULE) & (dw.season == "all")].iloc[0]
+    ref = dw[(dw.rule == DRY_RULE) & (dw.season == "all")].iloc[0]
     p = pd.read_csv(ROOT / "data" / "plant" / "greenway_daily_mps.csv")
     dry = p[p["dry"].astype(bool)]
     return dict(dry_flow_1e3m3d=float(ref["median"]), dry_flow_days=int(ref["days"]),
@@ -121,10 +130,10 @@ def main(run_dir: Path, max_iter: int, keep_out: bool = False, start: tuple | No
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run_dir", type=Path)
-    ap.add_argument("--max-iter", type=int, default=4)
+    ap.add_argument("--max-iter", type=int, default=MAX_ITER)
     ap.add_argument("--keep-out", action="store_true", help="keep each iteration's SWMM binary output")
     ap.add_argument("--start", type=float, nargs=2, metavar=("G", "N"), help="starting totals, L/s (default: the saved calibration)")
     ap.add_argument("--save", action="store_true", help="also write calibration.json to hydraulics/greenway/")
     a = ap.parse_args()
     a.run_dir.mkdir(parents=True, exist_ok=True)
-    main(a.run_dir, a.max_iter, a.keep_out, tuple(a.start) if a.start else None)
+    main(a.run_dir, a.max_iter, a.keep_out, tuple(a.start) if a.start else None, a.save)

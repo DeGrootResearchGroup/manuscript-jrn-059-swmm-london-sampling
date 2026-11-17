@@ -14,25 +14,27 @@ Every new candidate needs at least MIN_POP people upstream (enough flow to sampl
 people for the sample to stand for its zone).
 
 PREVIEW ONLY. The representation fractions of new sites are approximated by each zone's share of
-the population upstream of the site (steady state, no transport or decay). At WT6011 the real
-W_flow matches population shares closely (e.g. Z08: 0.095 against a population share of 0.094),
-so transport and decay barely distort the mixed sample; the script prints how well the proxy matches
-W_flow at the current sites. Flow splits are counted in full on each side, which overstates
+the population upstream of the site (steady state, no transport or decay). The script prints how
+well the proxy matches the transport model's representation fractions at the current sites. Flow splits are counted in full on each side, which overstates
 upstream population below a split. The final answer needs greenway_sensitivities.py on the chosen
 pool. Decay sensitivity dlogC/dlogk is set to the mean of the current sites (it is -0.01 to -0.05 and
 the prior on k dominates). Noise: the plant value at the plant and inlets, the sewershed value
 elsewhere (as greenway_design.py).
 
 Designs: for each pool and budget, the optimal minimax allocation by convex relaxation
-(equity_relax.py): fractional site-days, so a lower bound that integer plans approach. (A greedy
-search was used first; it breaks near-ties by rounding noise and gave unstable results.) Sites with
-at least half a day are listed.
+(equity_relax.py): fractional site-days, so a lower bound that integer plans approach (a greedy
+search breaks near-ties by rounding noise and gives unstable results). Sites with at least half a
+day are listed.
 
-Outputs in scenarios/equity/ (suffix _min<MIN_POP> when MIN_POP is not 1000): candidates.csv (every candidate with type, access, upstream population
-and zone mix), candidates_minimax.csv (per pool and budget), and a printed summary. The run with
-MIN_POP = 5000 (candidates_min5000.csv) defines the wider candidate pool of equity_alternatives.py.
-
-Run: python scenarios/equity/equity_candidates.py [MIN_POP]   (default 1000)
+Reads: the network through hydraulics/greenway_data.py, hydraulics/greenway/node_loading.csv,
+scenarios/zones/zones_proposed.csv, scenarios/greenway/sensitivities.npz, and
+scenarios/equity/zone_indices.csv and zone_indicators.csv.
+Writes (scenarios/equity/): candidates_min<MIN_POP>.csv (every candidate with type, access, upstream
+population, and zone mix), candidates_minimax_min<MIN_POP>.csv (the preview designs per pool and
+budget), and a printed summary. The default run, MIN_POP = POOL_MIN_POP = 5000, gives
+candidates_min5000.csv, the wider candidate pool of equity_trunk_sites.py, equity_pool_filter.py, and
+equity_alternatives.py (and of fig_candidates.pdf).
+Run: python scenarios/equity/equity_candidates.py [MIN_POP] (under a minute), after equity_indices.py.
 """
 
 import sys
@@ -50,20 +52,22 @@ import greenway_design as gd  # noqa: E402
 from equity_minimax import concentration_index  # noqa: E402
 from equity_relax import minimax_relaxed  # noqa: E402
 from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
+from scenarios.common import REST_MIN  # noqa: E402
 
 OUT = ROOT / "scenarios" / "equity"
 SNAPSHOTS = [30, 45, 100]
-MIN_POP = int(sys.argv[1]) if len(sys.argv) > 1 else 1000  # people upstream of any new candidate
+POOL_MIN_POP = 5000  # people upstream of any new candidate in the wider pool of the paper
+MIN_POP = int(sys.argv[1]) if __name__ == "__main__" and len(sys.argv) > 1 else POOL_MIN_POP
 OFF_ROAD = {"Boulevard", "Park", "City Land", "Sidewalk"}
 CURRENT = [str(s) for s in np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")["sites"]]
 
 
 def design_zones(zp: pd.DataFrame) -> list[str]:
     """The zones the design estimates, from people per node per zone: every zone, and "rest" when it
-    holds at least greenway_design.REST_MIN of the people (its population share stands in for its
+    holds at least REST_MIN (scenarios/common.py) of the people (its population share stands in for its
     share of the plant composite)."""
     share = zp.sum() / zp.sum().sum()
-    return [z for z in sorted(zp.columns) if z != "rest" or share[z] >= gd.REST_MIN]
+    return [z for z in sorted(zp.columns) if z != "rest" or share[z] >= REST_MIN]
 
 
 def main() -> None:
@@ -77,7 +81,7 @@ def main() -> None:
     zones = design_zones(zp)
 
     def zone_mix(n):
-        up = list(nx.ancestors(G, n) | {n})
+        up = sorted(nx.ancestors(G, n) | {n})  # sorted: the same summation order on every run
         return zp.loc[up, zones].sum()
 
     cand = []
@@ -102,7 +106,7 @@ def main() -> None:
     c = c[(c["kind"] == "current") | (c["upstream_pop"] >= MIN_POP)]
     W = mix.loc[c.index].div(mix.loc[c.index].sum(axis=1), axis=0)
     c = c.join(W.round(4))
-    tag = "" if MIN_POP == 1000 else f"_min{MIN_POP}"
+    tag = f"_min{MIN_POP}"
     c.to_csv(OUT / f"candidates{tag}.csv")
     print("Candidates in the Greenway catchment (upstream population >= "
           f"{MIN_POP} for new sites):")
@@ -119,8 +123,6 @@ def main() -> None:
 
     zi = pd.read_csv(OUT / "zone_indices.csv", index_col=0).loc[zones, "onm_material"].to_numpy()
     zpop = pd.read_csv(OUT / "zone_indicators.csv", index_col=0).loc[zones, "population_da"].to_numpy()
-    contrasts = [f"d{i + 1:02d}" for i in range(len(zones) - 1)]
-    names = contrasts + ["m", "log_k"]
 
     def run(pool_name, keep):
         sites = [s for s in c.index if keep(c.loc[s])]

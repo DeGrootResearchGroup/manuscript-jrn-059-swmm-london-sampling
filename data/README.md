@@ -39,9 +39,9 @@ City of London Open Data, used under the City of London Open Data Terms of Use. 
 
 | Path | Content | Notes |
 |---|---|---|
-| `plant/greenway_daily_mps.csv` | Daily Greenway plant flows, January 2022 to December 2023, extracted by `hydraulics/plant_flows.py` from the City of London's monthly operating summaries for the plant | The summaries themselves are not included. Columns: date, rain at the plant (mm), maximum and minimum flow rate, WIB, and daily total (10³ m³/d), the max/total and min/total ratios, and the dry-day flag. April 2022 has no flow values. |
+| `plant/greenway_daily_mps.csv` | Daily Greenway plant flows, January 2022 to August 2024 (every day), extracted by `hydraulics/plant_flows.py` from the City of London's monthly operating summaries for the plant | The summaries themselves are not included. Columns: date, rain at the plant (mm), maximum and minimum flow rate, WIB, and daily total (10³ m³/d), the max/total and min/total ratios, and the dry-day flag. |
 | `weather/londoncs_daily_2019.csv` … `_2024.csv` | Environment and Climate Change Canada, historical daily climate data, station LONDON CS (station ID 10999, climate ID 6144478). Open Government Licence – Canada. | Unmodified except for the file names. See `weather/README.md`. |
 
 ## Wastewater monitoring
 
-`odm/` describes the SARS-CoV-2 and PMMoV measurements from the authors' monitoring programme, recorded in the Ontario Data Model template. Which of these data, and which files derived from them, will be released is to be decided; see `odm/README.md`.
+`odm/` describes the SARS-CoV-2 and PMMoV measurements from the authors' monitoring program, recorded in the Ontario Data Model template. Which of these data, and which files derived from them, will be released is to be decided; see `odm/README.md`.

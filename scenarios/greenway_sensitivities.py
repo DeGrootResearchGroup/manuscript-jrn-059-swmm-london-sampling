@@ -14,12 +14,17 @@ day 2 onward, so day 3 includes every arrival up to 24 h of travel.
 
 Baseline: uniform f (the value cancels in r). k at the sewer temperature from params.yaml.
 
-Outputs: scenarios/greenway/sensitivities.npz (W_flow, W_time, dk_flow, dk_time, sites, zones),
-representation_flow.csv, representation_time.csv, and operator_summary.txt.
+Sites: the plant (WT6011), the three sewers arriving at it (INLETS), and the outlet of every zone.
+
+Reads: hydraulics/greenway/greenway.inp, the SWMM binary output OUT_FILE (written by hydraulics/run_swmm.py,
+not distributed), hydraulics/greenway/node_loading.csv, the zoning in scenarios/zones/, and config/params.yaml.
+
+Outputs: scenarios/greenway/sensitivities.npz (W_flow, W_time, dk_flow, dk_time, p_share, c_flow, c_time,
+Q_mean, k, sites, zones), representation_flow.csv, representation_time.csv, and operator_summary.txt.
 
 Run: python scenarios/greenway_sensitivities.py OUT_FILE [--zones DIR] [--out DIR]
      [--sites FILE] [--batch N]
-(OUT_FILE: the SWMM binary output of hydraulics/greenway/greenway.inp)
+(OUT_FILE: hydraulics/greenway/greenway.out; about 2 minutes for the 15 default sites)
 Options (for alternative zonings and site pools; the defaults give the main results):
 --zones DIR   folder with zones_proposed.csv and zones_summary.csv (default scenarios/zones);
 --out DIR     output folder (default scenarios/greenway);
@@ -28,7 +33,6 @@ Options (for alternative zonings and site pools; the defaults give the main resu
 """
 
 import argparse
-
 import sys
 import time
 from pathlib import Path
@@ -40,6 +44,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scenarios.common import INLETS  # noqa: E402
 from transport.kinetics import load_params, rate_constant  # noqa: E402
 from transport.network import check_dag, upstream_nodes  # noqa: E402
 from transport.parcel import build_parcel_operator  # noqa: E402
@@ -47,7 +52,6 @@ from transport.swmm_reader import prune_for_transport, read_network  # noqa: E40
 
 DAY = 86400.0
 OUT = ROOT / "scenarios" / "greenway"
-INLETS = ["WT2203", "WT1420", "OS2272"]
 
 
 def main(out_file: str, zones_dir: Path | None = None, out: Path | None = None, extra_sites: Path | None = None,
@@ -84,7 +88,7 @@ def main(out_file: str, zones_dir: Path | None = None, out: Path | None = None, 
 
     zones = pd.read_csv(zones_dir / "zones_proposed.csv", index_col="node")["zone"]
     summary = pd.read_csv(zones_dir / "zones_summary.csv")
-    sites = [outlet] + INLETS + [n for n in summary["cut_node"] if n != outlet and n not in INLETS]
+    sites = [outlet] + list(INLETS) + [n for n in summary["cut_node"] if n != outlet and n not in INLETS]
     if extra_sites:
         f = Path(extra_sites)
         extra = pd.read_csv(f)["node"].tolist() if f.suffix == ".csv" else f.read_text().split()
@@ -104,13 +108,21 @@ def main(out_file: str, zones_dir: Path | None = None, out: Path | None = None, 
     node_pop = np.array([pop.get(n, 0.0) for n in net.nodes])
     k = rate_constant(params, "RNA")
 
-    def contributions(log_k, op, Q):
-        """c[s, z] for both composite modes, at f = 1."""
+    S_all = jnp.asarray(node_pop[:, None] * shape[None, :]).reshape(-1)  # every zone's source, at f = 1
+    nz = len(zone_names)
+
+    def contributions(log_k, op, Q, seg):
+        """c[s, z] for both composite modes, at f = 1. One pass over the operator: each entry is summed into the
+        (zone of its source node, site, output time) segment ``seg``. The entries, and the order in which each
+        segment adds them, are those of op.arriving_mass_rate with the zone-z source (the other zones' entries
+        only added zeros), so the result is bit-identical to one pass per zone."""
         kk = jnp.exp(log_k)
+        n_s, n_o = len(op.samplers), len(op.t_out)
+        vals = S_all[op.col] * op.w * jnp.exp(-kk * op.tau_days)
+        rate_all = jax.ops.segment_sum(vals, seg, num_segments=nz * n_s * n_o).reshape(nz, n_s, n_o)
         out_flow, out_time = [], []
-        for z in range(len(zone_names)):
-            S = jnp.asarray(np.where(node_zone[:, None] == z, node_pop[:, None] * shape[None, :], 0.0))
-            rate = op.arriving_mass_rate(S, kk)  # (sites, n_out) persons-equivalent per s
+        for z in range(nz):
+            rate = rate_all[z]  # (sites, n_out) persons-equivalent per s
             out_flow.append(rate.sum(axis=1) / Q.sum(axis=1))
             out_time.append(jnp.mean(rate / Q, axis=1))
         return jnp.stack(out_flow, axis=1), jnp.stack(out_time, axis=1)
@@ -127,10 +139,11 @@ def main(out_file: str, zones_dir: Path | None = None, out: Path | None = None, 
             f"max travel time {op.tau_days.max() * 24:.1f} h")
         Q = np.asarray(op.Q_out)
         t0 = time.time()
-        parts.append(jax.jvp(lambda lk: contributions(lk, op, Q), (jnp.log(k),), (1.0,)))
+        seg = jnp.asarray(node_zone[op.col // op.n_t] * (len(chunk) * len(op.t_out)) + op.row)
+        parts.append(jax.jvp(lambda lk, op=op, Q=Q, seg=seg: contributions(lk, op, Q, seg), (jnp.log(k),), (1.0,)))
         Qs.append(Q)
         say(f"contributions and d/dlog k in {time.time() - t0:.0f} s (k = {k:.4f} /d)")
-        del op
+        del op, seg
     c_flow, c_time = (jnp.concatenate([p[0][i] for p in parts]) for i in (0, 1))
     dc_flow, dc_time = (jnp.concatenate([p[1][i] for p in parts]) for i in (0, 1))
     Q = np.concatenate(Qs)

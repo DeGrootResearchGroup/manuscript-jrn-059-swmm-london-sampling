@@ -39,22 +39,24 @@ Outputs: scenarios/greenway/plans.csv, greedy.csv, and discrimination_<plan>.csv
 import sys
 from pathlib import Path
 
-import aquakin
 import numpy as np
+# aquakin first: it enables JAX 64-bit mode, which must be set before JAX is used.
+from aquakin.integrate.experiment_design import _criterion, _subset_indices
+import jax  # noqa: E402
+import jax.numpy as jnp  # noqa: E402
 import pandas as pd
 from scipy.linalg import null_space
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scenarios.common import INLETS, PLANT, REST_MIN  # noqa: E402
 from transport.kinetics import load_params  # noqa: E402
 
 OUT = ROOT / "scenarios" / "greenway"
 SEPARATION = 2.0
-# The 'rest' zone (what no cut takes, around the plant) is a hypothesis zone like the others when it
-# carries at least this share of the plant composite (about its population share); below it, it is
-# negligible and sits at the overall level m. Same threshold as scenarios/review/zoning_build.py.
-REST_MIN = 0.01
-PLANT = "WT6011"
+GREEDY_DAYS_PER_SITE = 3  # the D_s greedy plan runs to this many site-days per candidate site
+GREEDY_RIDGE = 1e-9  # ridge added to F for the log-determinant that breaks ties between rank-deficient plans
+HOT_CAP = 120  # most site-days of the greedy hot-spot plan; it stops as soon as every pair is separable
 
 
 def load(mode: str | None = None):
@@ -64,7 +66,7 @@ def load(mode: str | None = None):
     W, dk = d[f"W_{mode}"], d[f"dk_{mode}"]
     rest_share = W[sites.index(PLANT), zones.index("rest")] if "rest" in zones else 0.0
     z = [i for i, n in enumerate(zones) if n != "rest" or rest_share >= REST_MIN]
-    ok = np.isfinite(W).all(axis=1)  # sites that receive no zone flow (OS2272) carry no signal
+    ok = np.isfinite(W).all(axis=1)  # a site that receives no zone flow carries no signal
     return [s for s, k in zip(sites, ok) if k], [zones[i] for i in z], W[ok][:, z], dk[ok]
 
 
@@ -96,12 +98,28 @@ def _rank(A: np.ndarray, rtol: float = 1e-4) -> int:
     return int((sv > rtol * sv[0]).sum()) if len(sv) and sv[0] > 0 else 0
 
 
+_DS = {}
+
+
+def design_D(F, names, contrasts) -> float:
+    """aquakin.design_criterion(F, "D", subset=contrasts, names=names), the same function (aquakin's _criterion)
+    compiled once per (names, contrasts). The eager call dispatches some 30 small JAX operations (about 5 ms); the
+    compiled one takes about 0.1 ms and returns bit-identical values (checked on every greedy step of
+    equity_alternatives.py)."""
+    key = (tuple(names), tuple(contrasts))
+    f = _DS.get(key)
+    if f is None:
+        sub, nui = _subset_indices(list(names), list(contrasts))
+        f = _DS[key] = jax.jit(lambda M: _criterion(M, "D", sub, nui))
+    return float(f(jnp.asarray(F, dtype=float)))
+
+
 def score(F, names, contrasts, J_plan):
     """Ds, the number of contrast directions the plan identifies (rank of its distinct rows minus
     the rank of their nuisance columns), and the Schur complement."""
     nz = len(contrasts)
     rank = _rank(J_plan) - _rank(J_plan[:, nz:])
-    Ds = aquakin.design_criterion(F, "D", subset=contrasts, names=names) if rank == nz else -np.inf
+    Ds = design_D(F, names, contrasts) if rank == nz else -np.inf
     S = F[:nz, :nz] - F[:nz, nz:] @ np.linalg.pinv(F[nz:, nz:]) @ F[nz:, :nz]
     return Ds, rank, S
 
@@ -135,19 +153,38 @@ K_PRIOR = PARAMS["design"]["k_prior_sigma_ln"]
 HOT = PARAMS["design"]["hot_spot_factor"]
 
 
+def site_sigma(sites, s_plant=None, s_up=None) -> np.ndarray:
+    """Noise sd of each site: the plant value at the plant and the sewers arriving at it (params.yaml
+    noise.plant_sites), the upstream value elsewhere; by default the values of params.yaml."""
+    s_plant = NOISE["sigma_ln_plant"] if s_plant is None else s_plant
+    s_up = NOISE["sigma_ln_upstream"] if s_up is None else s_up
+    return np.array([s_plant if s in NOISE["plant_sites"] else s_up for s in sites])
+
+
+def setup():
+    """The sites, hypothesis zones, representation fractions, noise, and plant of every simulation:
+    (sites, zones, W, sigma, plant index, upstream site indices, plant_mask), plant_mask marking the
+    sites whose flow the plant measures."""
+    sites, zones, W, _ = load()
+    sigma = site_sigma(sites)
+    plant = sites.index(PLANT)
+    upstream = [k for k in range(len(sites)) if k != plant]
+    plant_mask = np.array([s in NOISE["plant_sites"] for s in sites])
+    return sites, list(zones), W, sigma, plant, upstream, plant_mask
+
+
 def main(out: Path | None = None) -> None:
     """out: folder holding sensitivities.npz and receiving the outputs (default scenarios/greenway)."""
     global OUT
     OUT = Path(out) if out else OUT
     sites, zones, W, dk = load()
-    sigma = np.array([NOISE["sigma_ln_plant"] if s in NOISE["plant_sites"] else NOISE["sigma_ln_upstream"]
-                      for s in sites])
+    sigma = site_sigma(sites)
     J, H = rows(W, dk)
     contrasts = [f"d{i + 1:02d}" for i in range(len(zones) - 1)]
     names = contrasts + ["m", "log_k"]
     ix = {s: i for i, s in enumerate(sites)}
     outlet = sites[0]
-    inlets = [s for s in ("WT2203", "WT1420", "OS2272") if s in ix]
+    inlets = [s for s in INLETS if s in ix]
 
     def summarise(label, counts, W_=W, J_=J):
         F = fisher(J_, counts, sigma)
@@ -188,9 +225,9 @@ def main(out: Path | None = None) -> None:
     plans.to_csv(OUT / "plans.csv", index=False, float_format="%.4f")
     print(plans.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
 
-    # Greedy: one site-day at a time, WT6011 (the plant) always in, budget 3 site-days per site.
+    # Greedy: one site-day at a time, the plant always in, budget GREEDY_DAYS_PER_SITE site-days per site.
     counts, steps = {ix[outlet]: 1}, []
-    for _ in range(3 * len(sites) - 1):
+    for _ in range(GREEDY_DAYS_PER_SITE * len(sites) - 1):
         best = None
         for c in range(len(sites)):
             trial = dict(counts)
@@ -198,7 +235,7 @@ def main(out: Path | None = None) -> None:
             F = fisher(J, trial, sigma)
             Ds, rank, _ = score(F, names, contrasts, np.vstack([J[sorted(trial)], prior_row(J.shape[1])]))
             key = (rank, Ds if np.isfinite(Ds) else -np.inf,
-                   np.linalg.slogdet(F + 1e-9 * np.eye(len(F)))[1])
+                   np.linalg.slogdet(F + GREEDY_RIDGE * np.eye(len(F)))[1])
             if best is None or key > best[0]:
                 best = (key, c)
         counts[best[1]] = counts.get(best[1], 0) + 1
@@ -223,7 +260,7 @@ def main(out: Path | None = None) -> None:
 
     counts, steps = {ix[outlet]: 1}, []
     n_pairs = len(zones) * (len(zones) - 1)
-    for _ in range(120):  # cap; stops as soon as every pair is separable
+    for _ in range(HOT_CAP):
         best = max(((objective({**counts, c: counts.get(c, 0) + 1}), c) for c in range(len(sites))),
                    key=lambda x: x[0])
         counts[best[1]] = counts.get(best[1], 0) + 1

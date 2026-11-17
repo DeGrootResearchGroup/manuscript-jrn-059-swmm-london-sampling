@@ -29,9 +29,9 @@
 
 \input{../generated_values}
 \input{ga_values}
-% As in main.tex, results that rest on placeholder parameters print in red until
-% the parameters are settled. Make this {#1} once they are final.
-\newcommand{\provisional}[1]{\textcolor{red!70!black}{#1}}
+% As in main.tex, results that rest on placeholder parameters are marked with
+% \provisional{} and print as normal text; \textcolor{red!70!black}{#1} shows them in red.
+\newcommand{\provisional}[1]{#1}
 
 \begin{document}
 \begin{tikzpicture}[
@@ -89,7 +89,7 @@
         rounded corners=3pt]
     (13.20,1.98) -- (13.20,1.58) -- (9.80,1.58) -- (9.80,3.62);
   \node[font=\footnotesize, text=black, anchor=north, align=center] at (11.50,1.50)
-       {results in \LagTurnaround\ days choose\\[-1pt] which held composites to analyse};
+       {results in \LagTurnaround\ days choose\\[-1pt] which held composites to analyze};
 
   \node[font=\small\bfseries, text=black] at (8.30,0.25)
        {\provisional{\HotSpotFactor-fold} hot spot\ \ $\cdot$\ \

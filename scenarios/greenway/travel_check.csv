@@ -1,8 +1,8 @@
 metric,value
-max_travel_h,47.47564083109677
-capture_check_near_nodes,0.9991271924342819
-mass_over_24h_pct,0.03079125261184078
-mass_missed_pct,0.02699888205602646
+max_travel_h,47.475549497736694
+capture_check_near_nodes,0.9991369134413747
+mass_over_24h_pct,0.03179401381111919
+mass_missed_pct,0.02800224026914399
 nodes_over_24h,9.0
 population_over_24h_pct,0.014953230969503028
-zone_share_max_change_pp,0.005624757122021928
+zone_share_max_change_pp,0.004546624758108853

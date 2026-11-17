@@ -1,4 +1,4 @@
-"""How SWMM applies the two kinds of load used in the Greenway model (Supplementary Section S1).
+"""How SWMM applies the two kinds of load used in the Greenway model (Supplementary Information).
 
 A three-node model, each node draining to its own outfall, is run for six hours:
 - A: a dry-weather flow ([DWF]) of 1 L/s with an hourly pattern whose multiplier is hour + 1;

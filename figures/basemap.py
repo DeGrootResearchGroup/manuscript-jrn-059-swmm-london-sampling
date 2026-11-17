@@ -1,21 +1,25 @@
-"""Static vector basemap for study figures (decided 2026-11-02): filled water bodies, light-blue
-watercourse lines, and roads styled by City street class. All layers are City of London open
-data in `data/basemap/` (see data/README.md).
+"""Static vector basemap for the map figures: filled water bodies, light-blue watercourse lines, and
+roads styled by City street class. All layers are City of London open data in `data/basemap/` (see
+data/README.md; water_polygons.geojson is derived by figures/prepare_basemap.py). Maps are drawn in
+METRIC_CRS of scenarios/common.py (UTM zone 17N, metres), which this module also exports.
 
-Usage:
+A module, not run on its own; it reads data/basemap/ and writes nothing. Usage:
     fig, ax = plt.subplots()
     layers = load_basemap()
     draw_basemap(ax, layers)          # then draw study layers on top
 """
 
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scenarios.common import METRIC_CRS  # noqa: E402,F401 (re-exported for the figure scripts)
+
 BASEMAP = ROOT / "data" / "basemap"
-METRIC_CRS = 32617  # UTM 17N; all figures are drawn in metres
 
 STYLE = {
     "water_fill": "#a9cfe8",

@@ -1,7 +1,11 @@
-"""Minimal .xlsx reader (stdlib only: the project venv has no openpyxl). Returns each sheet as a
-DataFrame of strings/numbers with the first row as header.
+"""Minimal reader for .xlsx and .xlsm workbooks, with the standard library's zipfile and XML parser and
+no Excel package. Returns each sheet as a DataFrame of strings and numbers with the first row as the
+header; cell values are read as stored (dates as Excel serial numbers, formulas as their last values).
 
-Use: from scenarios.read_xlsx import read_xlsx; sheets = read_xlsx(path)
+Used for the monitoring workbook data/odm/OntarioDataTemplate_ODM1.xlsx and the plant summaries in
+data/plant/mps/ (neither distributed). A module, not run on its own; it writes nothing.
+
+Use: from scenarios.read_xlsx import read_xlsx; sheets = read_xlsx(path, sheets=["sheet name"])
 """
 
 import re

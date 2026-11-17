@@ -4,12 +4,10 @@
 \newcommand{\InfiltrationRate}{0.1}
 \newcommand{\ManningN}{0.013}
 \newcommand{\SewerTemp}{15}
-\newcommand{\RefTemp}{20}
 \newcommand{\KRefRNA}{0.3}
 \newcommand{\ThetaRNA}{1.04}
 \newcommand{\SigmaPlant}{0.61}
 \newcommand{\SigmaUpstream}{0.83}
-\newcommand{\KPriorSigmaLn}{1.10}
 \newcommand{\KPriorFactor}{3}
 \newcommand{\HotSpotFactor}{5}
 \newcommand{\MinVelocity}{$10^{-4}$}
@@ -31,45 +29,32 @@
 \newcommand{\NetCycles}{2}
 \newcommand{\NetForceMainPipes}{57}
 \newcommand{\NetPopulation}{234{,}261}
-\newcommand{\DAMedianPop}{519}
-\newcommand{\DACount}{715}
 \newcommand{\NetLoadedNodes}{8{,}937}
 \newcommand{\DBCount}{2{,}774}
 \newcommand{\DBMedianPop}{84}
 \newcommand{\BlockPipeDistance}{30}
 \newcommand{\BlockNearestMax}{500}
-\newcommand{\NetConnections}{53{,}070}
 \newcommand{\CityPopulation}{420{,}342}
-\newcommand{\NetFootprintHa}{9{,}448}
 \newcommand{\NetFootprintD}{122}
 \newcommand{\NetInfiltrationLs}{677}
 \newcommand{\NetSanitaryLs}{499}
 \newcommand{\NetDesignInfiltrationLs}{945}
-\newcommand{\NonresLs}{168}
-\newcommand{\PlantMinOverMean}{0.59}
+\newcommand{\NonresLs}{169}
 \newcommand{\InfiltrationSharePct}{50}
 \newcommand{\CalTolLs}{2}
 \newcommand{\CalMaxIter}{4}
-\newcommand{\CalIterations}{2}
-\newcommand{\CalConverged}{yes}
-\newcommand{\CalGMin}{621}
-\newcommand{\CalGMax}{678}
-\newcommand{\CalNMin}{168}
-\newcommand{\CalNMax}{224}
+\newcommand{\CalIterations}{1}
 \newcommand{\CalAMin}{0.18}
 \newcommand{\CalAMax}{0.18}
 \newcommand{\CalResidual}{0.18}
-\newcommand{\CalTableRows}{1 & 621.3 & 224.3 & 1344.5 & 1344.6 & 0.560 & 0.182 \\
-2 & 678.1 & 167.6 & 1344.6 & 1344.7 & 0.595 & 0.183 \\
-Next & 677.4 & 168.2 & & & & \\}
+\newcommand{\CalTableRows}{1 & 677.4 & 168.2 & 1344.5 & 1343.9 & 0.595 & 0.183 \\
+Next & 677.3 & 169.1 & & & & \\}
 \newcommand{\NetPumps}{21}
 \newcommand{\NetNoRim}{30}
 \newcommand{\NetMedianDepth}{3.56}
 \newcommand{\RimCompared}{11{,}862}
 \newcommand{\RimOffset}{0.49}
 \newcommand{\RimIQR}{0.15}
-\newcommand{\RimPfive}{0.10}
-\newcommand{\RimPninetyfive}{0.86}
 \newcommand{\RimFilled}{890}
 \newcommand{\RimFlagged}{423}
 \newcommand{\RimReplaced}{319}
@@ -100,10 +85,10 @@ Next & 677.4 & 168.2 & & & & \\}
 \newcommand{\HydMaxOverMean}{1.38}
 \newcommand{\HydMinOverMean}{0.59}
 \newcommand{\HydDayAgreeMaxPct}{0.4}
-\newcommand{\HydDayAgreeMeanPct}{0.04}
+\newcommand{\HydDayAgreeMeanPct}{0.01}
 \newcommand{\HydDayAgreeTolPct}{1}
 \newcommand{\HydDayAgreeMinutes}{0}
-\newcommand{\HydDayAgreeHourlyPct}{0.2}
+\newcommand{\HydDayAgreeHourlyPct}{0.3}
 \newcommand{\HydFloodingPct}{0.00}
 \newcommand{\HydContinuityPct}{0.3}
 \newcommand{\HydPlantFlow}{116.2}
@@ -154,8 +139,6 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\SnowAltDays}{79}
 \newcommand{\SnowAltFlow}{110.2}
 \newcommand{\SnowBaseFlow}{116.2}
-\newcommand{\SnowAltMin}{0.59}
-\newcommand{\SnowBaseMin}{0.59}
 \newcommand{\SnowAltDeltaG}{44}
 \newcommand{\SnowAltDeltaN}{25}
 \newcommand{\SnowFebNoRecord}{135}
@@ -168,24 +151,24 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\SnowMinRecorded}{0.51}
 \newcommand{\ZoneCutCount}{14}
 \newcommand{\ZoneCount}{14}
-\newcommand{\RestMinPct}{1}
-\newcommand{\ZoneRestPlantShare}{0.0}
 \newcommand{\ZoneShareMin}{4.7}
 \newcommand{\ZoneShareMax}{8.9}
-\newcommand{\ZoneRestPopulation}{0}
 \newcommand{\TransWPlantMaxDiff}{0.5}
 \newcommand{\TransDkMin}{1.0}
 \newcommand{\TransDkMax}{5.9}
 \newcommand{\TransCandidateSites}{15}
-\newcommand{\InletOneZones}{Z08, Z09, Z10, and Z11}
 \newcommand{\InletOneZoneCount}{4}
 \newcommand{\InletTwoZoneCount}{7}
-\newcommand{\PassThroughZones}{Z04, Z05, Z06, Z07, Z08, Z10, Z11, Z12, Z14}
-\newcommand{\PassThroughCount}{9}
+\newcommand{\InletOneSepCount}{10}
+\newcommand{\InletThreeZone}{Z12}
+\newcommand{\InletThreeZoneShare}{0.86}
+\newcommand{\ForceMainZoneCount}{2}
+\newcommand{\PassThroughZones}{Z01, Z04, Z05, Z06, Z07, Z08, Z10, Z11, Z12, Z14}
+\newcommand{\PassThroughCount}{10}
 \newcommand{\TransMaxTravelH}{47.5}
 \newcommand{\TransLateMassPct}{0.03}
 \newcommand{\TransMissedMassPct}{0.03}
-\newcommand{\TransLateZoneMaxPP}{0.01}
+\newcommand{\TransLateZoneMaxPP}{0.00}
 \newcommand{\DesignPlantMaxRank}{3}
 \newcommand{\PlantArrivingSewers}{3}
 \newcommand{\DesignContrasts}{13}
@@ -195,37 +178,29 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\DesignFullRankSites}{14}
 \newcommand{\DesignGreedyFullRankMedianSd}{2.01}
 \newcommand{\DesignGreedyFullRankMaxSd}{11.66}
-\newcommand{\DesignInletsSevenRank}{2}
+\newcommand{\DesignFullRankLeftOut}{WT1420}
+\newcommand{\DesignFullRankWorstZone}{Z07}
+\newcommand{\DesignAllOneWorstZoneSd}{6.34}
 \newcommand{\DesignAllOnePairsPct}{75}
+\newcommand{\DesignTenDays}{10}
+\newcommand{\SepThreshold}{2}
+\newcommand{\SepConfusePct}{16}
 \newcommand{\DesignTenDaysPairsPct}{56}
 \newcommand{\DesignTenDaysSites}{9}
 \newcommand{\DesignFullSiteDays}{38}
 \newcommand{\DesignFullSites}{15}
 \newcommand{\DesignLeafDays}{1--2}
 \newcommand{\DesignTopSites}{OK48 (6), OK332 (5), and WT160 (4)}
+\newcommand{\NoiseInclSelfPct}{20}
+\newcommand{\NoiseInclShrinkPct}{27}
 \newcommand{\NoiseTrendDates}{4}
 \newcommand{\NoiseCLoo}{0.30}
 \newcommand{\NoiseLagDays}{4}
 \newcommand{\NoisePlantSigmaTwo}{0.72}
-\newcommand{\NoisePlantSigmaOne}{0.78}
-\newcommand{\NoisePlantSigmaTwoClassical}{0.81}
-\newcommand{\NoisePlantQpcr}{0.28}
-\newcommand{\NoisePlantBiorep}{0.39}
 \newcommand{\NoisePlantDay}{0.65}
-\newcommand{\NoisePlantDayLag}{0.57}
-\newcommand{\NoisePlantSigmaTwoPMMoV}{0.92}
 \newcommand{\NoisePlantDays}{534}
 \newcommand{\NoiseHospSigmaTwo}{1.00}
-\newcommand{\NoiseHospSigmaOne}{1.05}
-\newcommand{\NoiseHospSigmaTwoClassical}{1.07}
-\newcommand{\NoiseHospQpcr}{0.41}
-\newcommand{\NoiseHospBiorep}{0.36}
-\newcommand{\NoiseHospDay}{0.96}
-\newcommand{\NoiseHospDayLag}{0.83}
-\newcommand{\NoiseHospSigmaTwoPMMoV}{1.37}
-\newcommand{\NoiseHospDays}{207}
 \newcommand{\NoisePlantSigmaTwoPost}{0.61}
-\newcommand{\NoisePlantSigmaOnePost}{0.67}
 \newcommand{\NoisePlantSigmaTwoClassicalPost}{0.69}
 \newcommand{\NoisePlantQpcrPost}{0.26}
 \newcommand{\NoisePlantBiorepPost}{0.36}
@@ -234,20 +209,16 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\NoisePlantSigmaTwoPMMoVPost}{0.75}
 \newcommand{\NoisePlantDaysPost}{276}
 \newcommand{\NoiseHospSigmaTwoPost}{0.83}
-\newcommand{\NoiseHospSigmaOnePost}{0.88}
 \newcommand{\NoiseHospSigmaTwoClassicalPost}{1.07}
-\newcommand{\NoiseHospQpcrPost}{0.36}
-\newcommand{\NoiseHospBiorepPost}{0.34}
 \newcommand{\NoiseHospDayPost}{0.78}
 \newcommand{\NoiseHospDayLagPost}{0.67}
 \newcommand{\NoiseHospSigmaTwoPMMoVPost}{1.31}
-\newcommand{\NoiseHospDaysPost}{91}
 \newcommand{\NoiseTailBoot}{200}
-\newcommand{\NoiseTailCalReps}{60}
+\newcommand{\NoiseTailCalReps}{600}
 \newcommand{\NoiseTailCalLo}{1.5}
 \newcommand{\NoiseTailCalHi}{50}
 \newcommand{\NoiseTailCut}{3}
-\newcommand{\NoiseTailNuPlant}{5.4}
+\newcommand{\NoiseTailNuPlant}{5.6}
 \newcommand{\NoiseTailNuPlantLo}{3.1}
 \newcommand{\NoiseTailNuPlantHi}{10.7}
 \newcommand{\NoiseTailNuPlantRaw}{10.8}
@@ -258,17 +229,17 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\NoiseTailBeyondPlantT}{1.9}
 \newcommand{\NoiseTailBeyondPlantNormal}{0.4}
 \newcommand{\NoiseTailNuHosp}{3.0}
-\newcommand{\NoiseTailNuHospLo}{1.5}
-\newcommand{\NoiseTailNuHospHi}{6.4}
+\newcommand{\NoiseTailNuHospLo}{1.7}
+\newcommand{\NoiseTailNuHospHi}{7.7}
 \newcommand{\NoiseTailNuHospRaw}{6.1}
-\newcommand{\NoiseTailNuHospDiff}{2.7}
+\newcommand{\NoiseTailNuHospDiff}{2.8}
 \newcommand{\NoiseTailDaysHosp}{93}
 \newcommand{\NoiseTailDaysHospDiff}{40}
 \newcommand{\NoiseTailBeyondHosp}{2.2}
-\newcommand{\NoiseTailBeyondHospT}{4.5}
-\newcommand{\NoiseTailBeyondHospNormal}{0.6}
+\newcommand{\NoiseTailBeyondHospT}{4.3}
+\newcommand{\NoiseTailBeyondHospNormal}{0.5}
 \newcommand{\XPMMoVSameRho}{0.33}
-\newcommand{\XPMMoVSameLo}{0.17}
+\newcommand{\XPMMoVSameLo}{0.16}
 \newcommand{\XPMMoVSameHi}{0.48}
 \newcommand{\XPMMoVDiffRho}{-0.19}
 \newcommand{\XNOneRho}{0.18}
@@ -287,21 +258,12 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\BatchRNeasyEnd}{30 March 2023}
 \newcommand{\BatchSwitchDate}{3 April 2023}
 \newcommand{\BatchRneVxPm}{0.32}
-\newcommand{\BatchRneVxPmN}{175}
 \newcommand{\BatchRneVxNone}{0.49}
-\newcommand{\BatchRneVxNoneN}{94}
-\newcommand{\BatchRneVictPm}{0.29}
-\newcommand{\BatchRneVictPmN}{76}
-\newcommand{\BatchRneVictNone}{0.21}
-\newcommand{\BatchRneVictNoneN}{50}
 \newcommand{\BatchPostVxPm}{0.06}
-\newcommand{\BatchPostVxPmN}{76}
 \newcommand{\BatchPostVxNone}{0.19}
-\newcommand{\BatchPostVxNoneN}{76}
 \newcommand{\BatchPostVictPm}{0.39}
 \newcommand{\BatchPostVictPmN}{59}
 \newcommand{\BatchPostVictNone}{0.14}
-\newcommand{\BatchPostVictNoneN}{52}
 \newcommand{\BatchPostVictPmLo}{0.13}
 \newcommand{\BatchPostVictPmHi}{0.61}
 \newcommand{\BatchPostVictPmDiff}{-0.25}
@@ -311,107 +273,54 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\BatchGrwyPmDayPost}{0.47}
 \newcommand{\BatchVictPmDay}{1.10}
 \newcommand{\LocGreedyFullCorrect}{70}
-\newcommand{\LocGreedyFullWorst}{44}
-\newcommand{\LocGreedyFullWorstZone}{Z07}
-\newcommand{\LocGreedyFullTthree}{55}
-\newcommand{\LocGreedyFullTau}{63}
-\newcommand{\LocGreedyTenCorrect}{38}
-\newcommand{\LocAllOneCorrect}{49}
-\newcommand{\LocAllOneWorst}{16}
-\newcommand{\LocAllThreeCorrect}{78}
-\newcommand{\LocAllThreeWorst}{51}
 \newcommand{\LocAllSevenCorrect}{93}
-\newcommand{\LocAllSevenWorst}{78}
-\newcommand{\LocAllFourteenCorrect}{98}
-\newcommand{\LocAllFourteenWorst}{92}
-\newcommand{\LocAllSevenTthree}{80}
-\newcommand{\LocAllSevenTau}{84}
+\newcommand{\LocAllSevenTthree}{79}
+\newcommand{\LocAllSevenTau}{83}
 \newcommand{\LocPlantCorrect}{7}
-\newcommand{\LocInletsCorrect}{17}
+\newcommand{\LocInletsCorrect}{28}
 \newcommand{\LocChance}{7}
-\newcommand{\AdaptKOneSiteDays}{74}
-\newcommand{\AdaptKOneDays}{37}
-\newcommand{\AdaptKOneCorrect}{52}
-\newcommand{\AdaptKOnePNinety}{80}
-\newcommand{\AdaptKOneMean}{56}
-\newcommand{\AdaptKOneGivenLoc}{97}
-\newcommand{\AdaptKOneInconclusive}{46}
-\newcommand{\AdaptKTwoSiteDays}{57}
-\newcommand{\AdaptKTwoDays}{19}
-\newcommand{\AdaptKTwoCorrect}{73}
-\newcommand{\AdaptKTwoPNinety}{120}
-\newcommand{\AdaptKTwoMean}{65}
+\newcommand{\ConfSepNeighbourPct}{43}
+\newcommand{\ConfNeighbourChancePct}{11}
+\newcommand{\ConfAllSevenNeighbourPct}{73}
+\newcommand{\SplitShareMinPct}{1}
+\newcommand{\AdaptKOneDays}{33}
+\newcommand{\AdaptKOneCorrect}{55}
+\newcommand{\AdaptKTwoSiteDays}{60}
+\newcommand{\AdaptKTwoDays}{20}
+\newcommand{\AdaptKTwoCorrect}{71}
 \newcommand{\AdaptKTwoGivenLoc}{98}
-\newcommand{\AdaptKTwoInconclusive}{26}
-\newcommand{\AdaptKFourSiteDays}{65}
 \newcommand{\AdaptKFourDays}{13}
-\newcommand{\AdaptKFourCorrect}{84}
-\newcommand{\AdaptKFourPNinety}{200}
-\newcommand{\AdaptKFourMean}{88}
-\newcommand{\AdaptKFourGivenLoc}{99}
-\newcommand{\AdaptKFourInconclusive}{15}
-\newcommand{\AdaptKTwoMinZone}{22}
+\newcommand{\AdaptKFourCorrect}{82}
+\newcommand{\AdaptKTwoMinZone}{21}
 \newcommand{\AdaptLevelSd}{0.3}
 \newcommand{\LagTurnaround}{2}
+\newcommand{\LagSteerDay}{3}
 \newcommand{\LagHold}{7}
-\newcommand{\LagKOneSiteDays}{78}
-\newcommand{\LagKOneDays}{40}
-\newcommand{\LagKOneCorrect}{51}
-\newcommand{\LagKOnePNinety}{80}
-\newcommand{\LagKOneMean}{60}
-\newcommand{\LagKOneGivenLoc}{98}
-\newcommand{\LagKOneInconclusive}{48}
 \newcommand{\LagKTwoSiteDays}{69}
 \newcommand{\LagKTwoDays}{24}
 \newcommand{\LagKTwoCorrect}{69}
-\newcommand{\LagKTwoPNinety}{120}
-\newcommand{\LagKTwoMean}{75}
 \newcommand{\LagKTwoGivenLoc}{98}
-\newcommand{\LagKTwoInconclusive}{30}
-\newcommand{\LagKTwoMinZone}{15}
-\newcommand{\LagKFourSiteDays}{80}
-\newcommand{\LagKFourDays}{17}
-\newcommand{\LagKFourCorrect}{81}
-\newcommand{\LagKFourPNinety}{200}
-\newcommand{\LagKFourMean}{100}
-\newcommand{\LagKFourGivenLoc}{98}
-\newcommand{\LagKFourInconclusive}{17}
-\newcommand{\LagNullFalse}{7}
-\newcommand{\LagLevelCorrect}{68}
-\newcommand{\HeldKOneSiteDays}{71}
-\newcommand{\HeldKOneDays}{36}
+\newcommand{\HeldKOneDays}{37}
 \newcommand{\HeldKOneCorrect}{54}
-\newcommand{\HeldKOnePNinety}{80}
-\newcommand{\HeldKOneMean}{58}
-\newcommand{\HeldKOneGivenLoc}{97}
-\newcommand{\HeldKOneInconclusive}{44}
 \newcommand{\HeldKTwoSiteDays}{63}
 \newcommand{\HeldKTwoDays}{22}
 \newcommand{\HeldKTwoCorrect}{71}
-\newcommand{\HeldKTwoPNinety}{120}
-\newcommand{\HeldKTwoMean}{71}
 \newcommand{\HeldKTwoGivenLoc}{97}
-\newcommand{\HeldKTwoInconclusive}{27}
-\newcommand{\HeldKTwoMinZone}{20}
 \newcommand{\HeldKFourSiteDays}{65}
 \newcommand{\HeldKFourDays}{14}
-\newcommand{\HeldKFourCorrect}{81}
-\newcommand{\HeldKFourPNinety}{200}
-\newcommand{\HeldKFourMean}{92}
-\newcommand{\HeldKFourGivenLoc}{98}
-\newcommand{\HeldKFourInconclusive}{18}
+\newcommand{\HeldKFourCorrect}{83}
 \newcommand{\HeldNullFalse}{5}
-\newcommand{\HeldLevelCorrect}{70}
-\newcommand{\MultiOneFirstCorrect}{62}
-\newcommand{\MultiOneFirstGivenNamed}{98}
+\newcommand{\HeldLevelCorrect}{69}
+\newcommand{\MultiOneFirstCorrect}{63}
+\newcommand{\MultiOneFirstGivenNamed}{97}
 \newcommand{\MultiOneFirstSiteDays}{45}
 \newcommand{\MultiOneFirstDays}{16}
-\newcommand{\MultiOneConfirmed}{3}
+\newcommand{\MultiOneConfirmed}{4}
 \newcommand{\MultiTwoFirstNamed}{79}
-\newcommand{\MultiTwoFirstGivenNamed}{99}
-\newcommand{\MultiTwoPair}{31}
+\newcommand{\MultiTwoFirstGivenNamed}{98}
+\newcommand{\MultiTwoPair}{32}
 \newcommand{\MultiNullFalse}{0}
-\newcommand{\OneZoneTwoHotAlone}{79}
+\newcommand{\OneZoneTwoHotAlone}{77}
 \newcommand{\AdaptMaxDays}{40}
 \newcommand{\AdaptTau}{0.3}
 \newcommand{\AdaptIRLSSteps}{20}
@@ -419,51 +328,37 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\AdaptNuUp}{3}
 \newcommand{\AdaptHypotheses}{56}
 \newcommand{\AdaptHypothesesTwo}{420}
-\newcommand{\AdaptNRep}{40}
-\newcommand{\AdaptNaiveRealCorrect}{68}
-\newcommand{\AdaptNaiveRealGivenLoc}{70}
+\newcommand{\AdaptNRep}{100}
+\newcommand{\AdaptNaiveRealGivenLoc}{72}
 \newcommand{\AdaptNaiveNullFalse}{86}
-\newcommand{\AdaptRobustNullFalse}{6}
-\newcommand{\AdaptRobustNullInconclusive}{94}
+\newcommand{\AdaptRobustNullFalse}{5}
 \newcommand{\AdaptNullHypNullFalse}{1}
-\newcommand{\AdaptNullHypCorrect}{61}
-\newcommand{\AdaptNullHypSiteDays}{81}
-\newcommand{\AdaptIdealCorrect}{81}
-\newcommand{\AdaptIdealSiteDays}{48}
-\newcommand{\AdaptLevelCorrect}{68}
-\newcommand{\AdaptTauHalfCorrect}{54}
-\newcommand{\AdaptTwoHotCorrect}{0}
-\newcommand{\AdaptKappaTwoCorrect}{12}
-\newcommand{\AdaptKappaThreeCorrect}{34}
-\newcommand{\AdaptKappaTenCorrect}{96}
-\newcommand{\AdaptTOnlyGivenLoc}{88}
+\newcommand{\AdaptNullHypSiteDays}{87}
+\newcommand{\AdaptLevelCorrect}{69}
+\newcommand{\AdaptTauHalfCorrect}{58}
+\newcommand{\AdaptTOnlyGivenLoc}{89}
 \newcommand{\AdaptBgOnlyGivenLoc}{78}
-\newcommand{\FixRobGreedyCorrect}{58}
-\newcommand{\FixRobGreedyConfident}{7}
-\newcommand{\FixNaiveRealGreedyCorrect}{51}
-\newcommand{\FixRobAllThreeCorrect}{65}
-\newcommand{\FixRobAllThreeConfident}{14}
-\newcommand{\FixNaiveRealAllThreeCorrect}{60}
-\newcommand{\FixRobAllSevenCorrect}{80}
-\newcommand{\FixRobAllSevenConfident}{38}
-\newcommand{\FixNaiveRealAllSevenCorrect}{74}
-\newcommand{\FixRobAllFourteenCorrect}{90}
-\newcommand{\FixRobAllFourteenConfident}{59}
-\newcommand{\FixNaiveRealAllFourteenCorrect}{82}
+\newcommand{\FixRobGreedyCorrect}{57}
+\newcommand{\FixRobGreedyConfident}{6}
+\newcommand{\FixRobAllSevenCorrect}{82}
+\newcommand{\FixRobAllSevenConfident}{39}
+\newcommand{\FixRobAllFourteenCorrect}{91}
+\newcommand{\FixRobAllFourteenConfident}{63}
 \newcommand{\SweepUpLo}{0.50}
 \newcommand{\SweepUpHi}{1.00}
 \newcommand{\SweepGreedyLo}{18}
 \newcommand{\SweepGreedyHi}{54}
-\newcommand{\SweepAdaptLo}{21}
-\newcommand{\SweepAdaptHi}{79}
+\newcommand{\SweepAdaptLo}{27}
+\newcommand{\SweepAdaptHi}{81}
 \newcommand{\SweepClassicalGreedy}{59}
-\newcommand{\SweepClassicalAdapt}{85}
-\newcommand{\IncMaxDiffPct}{12.3}
+\newcommand{\SweepClassicalAdapt}{90}
 \newcommand{\IncMaxSite}{OS2272}
 \newcommand{\IncMaxZone}{Z07}
-\newcommand{\IncMaxPopPct}{0.0}
 \newcommand{\IncMaxWPct}{12.3}
 \newcommand{\IncNextDiffPct}{2.1}
+\newcommand{\IncMaxOwnZone}{Z12}
+\newcommand{\IncMaxOwnWPct}{86.0}
+\newcommand{\IncMaxOwnPopPct}{97.8}
 \newcommand{\IncGreedyPop}{44}
 \newcommand{\IncGreedyTransport}{38}
 \newcommand{\IncAllSevenPop}{92}
@@ -471,62 +366,49 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\RobBiasZero}{38}
 \newcommand{\RobBiasOne}{42}
 \newcommand{\RobBiasTwo}{48}
-\newcommand{\RobBiasThreeReached}{yes}
 \newcommand{\RobBiasThree}{78}
-\newcommand{\RobPmmovGreedy}{82}
+\newcommand{\RobBiasLevelList}{0.1, 0.2, and 0.3}
 \newcommand{\RobFloorAllTwo}{1.83}
 \newcommand{\RobFloorUpTwo}{1.17}
-\newcommand{\RobFloorAllThree}{2.74}
-\newcommand{\RobTlikGreedy}{46}
-\newcommand{\RobLSGreedy}{84}
-\newcommand{\RobPanelEightDays}{25}
+\newcommand{\RobPanelEightDays}{27}
 \newcommand{\RobPanelFourDays}{44}
+\newcommand{\RobPanelKHigh}{8}
+\newcommand{\RobPanelKLow}{4}
+\newcommand{\RobPanelAccPct}{95}
 \newcommand{\RobPanelEightDaysNoRef}{28}
-\newcommand{\RobPanelFourDaysNoRef}{44}
+\newcommand{\RobPanelFourDaysNoRef}{43}
 \newcommand{\PanelLevelStep}{0.1}
-\newcommand{\PanelZoneStep}{0.05}
 \newcommand{\PanelPhi}{0.98}
 \newcommand{\PanelZoneSd}{0.25}
-\newcommand{\PanelMaxDays}{60}
-\newcommand{\PanelNMC}{200}
 \newcommand{\RobBiasCap}{150}
-\newcommand{\RobCensPct}{95}
-\newcommand{\RobCensTobit}{71}
-\newcommand{\RobCensSub}{26}
-\newcommand{\RobCensPrev}{0.05}
-\newcommand{\RobPopNone}{93}
-\newcommand{\RobPopRob}{93}
-\newcommand{\RobPopTau}{0.04}
-\newcommand{\RobPopTauLo}{0.04}
-\newcommand{\RobPopTauHi}{0.11}
 \newcommand{\RobPopTauRobust}{0.04}
 \newcommand{\RobPopTauSd}{0.11}
 \newcommand{\RobPopTauHalf}{0.08}
-\newcommand{\RobPopAccLo}{91.7}
-\newcommand{\RobPopAccHi}{92.6}
-\newcommand{\RobPopNoneOne}{93.3}
+\newcommand{\RobPopAccLo}{91.8}
+\newcommand{\RobPopAccHi}{92.9}
+\newcommand{\RobPopNoneOne}{92.9}
 \newcommand{\RobPopNMC}{300}
-\newcommand{\RobPopSEPts}{0.5}
-\newcommand{\RobPopDropLo}{1.4}
-\newcommand{\RobPopDropHi}{1.6}
+\newcommand{\RobPopSEPts}{0.6}
+\newcommand{\ZoneResBudget}{30}
 \newcommand{\ZoneResFour}{100}
-\newcommand{\ZoneResEight}{94}
-\newcommand{\ZoneResThirteen}{71}
-\newcommand{\ZoneResTwenty}{61}
+\newcommand{\ZoneResEight}{85}
+\newcommand{\ZoneResThirteen}{73}
+\newcommand{\ZoneResTwenty}{63}
 \newcommand{\ZoneResTwentySix}{48}
-\newcommand{\ZoneResThirteenCurrent}{68}
-\newcommand{\ZoneResFourN}{5}
-\newcommand{\ZoneResEightN}{9}
-\newcommand{\ZoneResThirteenN}{15}
-\newcommand{\ZoneResTwentyN}{21}
-\newcommand{\ZoneResTwentySixN}{27}
-\newcommand{\ZoneLargeNinety}{100}
-\newcommand{\ZoneLargeCandidates}{114}
-\newcommand{\SubZoneHot}{22}
-\newcommand{\SubZoneLoad}{64}
+\newcommand{\ZoneResThirteenCurrent}{67}
+\newcommand{\ZoneResFourN}{4}
+\newcommand{\ZoneResEightN}{8}
+\newcommand{\ZoneResThirteenN}{14}
+\newcommand{\ZoneResTwentyN}{20}
+\newcommand{\ZoneResTwentySixN}{26}
+\newcommand{\ZoneLargeCandidates}{115}
+\newcommand{\SubZoneSiteDays}{100}
+\newcommand{\SubZoneHot}{26}
+\newcommand{\SubZoneLoad}{73}
 \newcommand{\DecayHighMinRatio}{0.14}
 \newcommand{\DecayHighMaxRatio}{2.00}
 \newcommand{\DecayOneMaxDiff}{1.5}
+\newcommand{\DecayOneK}{1.2}
 \newcommand{\DecayKLo}{0.1}
 \newcommand{\DecayKHi}{13}
 \newcommand{\DecayGreedyAtKLo}{38}
@@ -549,75 +431,61 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\DataIssuesOpen}{4}
 \newcommand{\DataIssuesProvisional}{15}
 \newcommand{\DataIssuesResolved}{13}
-\newcommand{\OnmMergeMinPct}{2.5}
-\newcommand{\EqDAs}{357}
-\newcommand{\EqDAsSplit}{119}
+\newcommand{\AltZoneLoPct}{5}
+\newcommand{\AltZoneHiPct}{15}
 \newcommand{\EqMatBetween}{0.45}
 \newcommand{\EqMatWithin}{0.92}
 \newcommand{\EqMatQFiveLo}{2}
 \newcommand{\EqMatQFiveHi}{59}
-\newcommand{\EqRhoMat}{0.11}
-\newcommand{\EqPMat}{0.714}
-\newcommand{\EqRhoAge}{0.29}
-\newcommand{\EqPAge}{0.306}
-\newcommand{\EqRhoHouse}{0.45}
-\newcommand{\EqPHouse}{0.104}
-\newcommand{\EqRhoRace}{0.01}
-\newcommand{\EqPRace}{0.982}
+\newcommand{\EqRhoMat}{0.13}
+\newcommand{\EqPMat}{0.670}
+\newcommand{\EqRhoAge}{0.30}
+\newcommand{\EqPAge}{0.303}
+\newcommand{\EqRhoHouse}{0.43}
+\newcommand{\EqPHouse}{0.126}
+\newcommand{\EqRhoRace}{0.02}
+\newcommand{\EqPRace}{0.958}
 \newcommand{\EqOwnCount}{4}
 \newcommand{\EqDiffCount}{10}
 \newcommand{\EqOwnSdLo}{1.04}
 \newcommand{\EqOwnSdHi}{1.05}
 \newcommand{\EqDiffSdLo}{1.32}
 \newcommand{\EqDiffSdHi}{11.66}
-\newcommand{\EqWorstZone}{Z07}
-\newcommand{\EqWorstBest}{11.2}
 \newcommand{\EqOwnMat}{0.00}
 \newcommand{\EqDiffMat}{0.31}
-\newcommand{\EqSdThreeDs}{71}
-\newcommand{\EqSdThreeMm}{29}
-\newcommand{\EqSdTwoDs}{154}
-\newcommand{\EqSdTwoMm}{55}
-\newcommand{\EqSdOneHalfMm}{100}
-\newcommand{\EqDsMaxDays}{1281}
 \newcommand{\EqFactorThreeSd}{1.10}
 \newcommand{\EqFactorThreeDs}{517}
-\newcommand{\EqFactorThreeMm}{188}
-\newcommand{\EqFactorTwoSd}{0.69}
+\newcommand{\EqFactorThreeMm}{177}
 \newcommand{\EqFactorTwoDs}{1{,}281}
-\newcommand{\EqFactorTwoMm}{491}
+\newcommand{\EqFactorTwoMm}{519}
 \newcommand{\EqStart}{14}
-\newcommand{\EqWorstDsFortyFive}{3.75}
-\newcommand{\EqWorstMmFortyFive}{2.21}
+\newcommand{\EqWorstMmFortyFive}{2.24}
 \newcommand{\EqBestDsFortyFive}{0.46}
 \newcommand{\EqBestMmFortyFive}{0.62}
-\newcommand{\EqWorstDsTwoHundred}{1.74}
-\newcommand{\EqWorstMmTwoHundred}{1.07}
-\newcommand{\EqBestDsTwoHundred}{0.24}
-\newcommand{\EqBestMmTwoHundred}{0.30}
+\newcommand{\EqWorstMmTwoHundred}{1.05}
+\newcommand{\EqRatioDsFrom}{30}
+\newcommand{\EqRatioMmFrom}{45}
 \newcommand{\EqRatioDsLo}{7.2}
 \newcommand{\EqRatioDsHi}{8.5}
-\newcommand{\EqRatioMmLo}{3.3}
-\newcommand{\EqRatioMmHi}{3.9}
+\newcommand{\EqRatioMmLo}{3.5}
+\newcommand{\EqRatioMmHi}{3.8}
 \newcommand{\EqCIDsLo}{-0.05}
 \newcommand{\EqCIDsHi}{0.01}
-\newcommand{\EqCIMmLo}{-0.18}
-\newcommand{\EqCIMmHi}{-0.01}
-\newcommand{\EqRelaxGapLo}{5}
-\newcommand{\EqRelaxGapHi}{8}
+\newcommand{\EqCIMmLo}{-0.19}
+\newcommand{\EqCIMmHi}{-0.00}
+\newcommand{\EqRelaxGapLo}{3}
+\newcommand{\EqRelaxGapHi}{7}
 \newcommand{\EqRelaxFortyFive}{2.10}
 \newcommand{\EqRelaxFourteen}{3.85}
 \newcommand{\EqGreedyFourteen}{11.66}
 \newcommand{\EqMmTopSites}{WT1420, OK332, WT160}
-\newcommand{\EqMmTopDays}{277}
+\newcommand{\EqMmTopDays}{270}
 \newcommand{\EqRTwoMaxDays}{200}
-\newcommand{\EqMmMaxDays}{491}
-\newcommand{\EqRTwoReached}{false}
+\newcommand{\EqMmMaxDays}{519}
 \newcommand{\EqRTwoBestRatio}{2.45}
-\newcommand{\EqRTwoFirst}{not reached}
-\newcommand{\EqRTwoDsEquiv}{n/a}
-\newcommand{\EqRTwoWorstTwoHundred}{1.82}
+\newcommand{\EqRTwoWorstTwoHundred}{1.81}
 \newcommand{\EqRTwoBestTwoHundred}{0.74}
+\newcommand{\EqWithinMainPct}{79}
 \newcommand{\EqRSqMain}{0.21}
 \newcommand{\EqRSqOnm}{0.23}
 \newcommand{\EqOnmZones}{14}
@@ -638,65 +506,33 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\EqRatioTarget}{2}
 \newcommand{\EqPoolMinPop}{5{,}000}
 \newcommand{\AltOnmSites}{15}
-\newcommand{\AltOnmOwnZones}{3}
-\newcommand{\AltOnmStartWorst}{11.85}
-\newcommand{\AltOnmStartBest}{1.15}
 \newcommand{\AltOnmStartRatio}{10.3}
 \newcommand{\AltOnmStartWorstZone}{E08}
 \newcommand{\AltOnmStartCI}{-0.43}
 \newcommand{\AltOnmStartRho}{-0.05}
 \newcommand{\AltOnmStartRhoP}{0.85}
-\newcommand{\AltOnmMmThree}{35}
-\newcommand{\AltOnmDsThree}{71}
-\newcommand{\AltOnmMmTwo}{66}
-\newcommand{\AltOnmMmFactorThree}{233}
-\newcommand{\AltOnmDsFactorThree}{532}
-\newcommand{\AltOnmMmFactorTwo}{645}
-\newcommand{\AltOnmDsFactorTwo}{1{,}323}
+\newcommand{\AltOnmMmFactorThree}{221}
 \newcommand{\AltOnmRelaxFortyFive}{2.25}
-\newcommand{\AltOnmRelaxHundred}{1.50}
 \newcommand{\AltOnmHotSiteDays}{48}
 \newcommand{\AltOnmHotSites}{15}
-\newcommand{\AltPoolSites}{129}
-\newcommand{\AltPoolOwnZones}{11}
-\newcommand{\AltPoolStartWorst}{10.09}
-\newcommand{\AltPoolStartBest}{1.01}
-\newcommand{\AltPoolStartRatio}{10.0}
-\newcommand{\AltPoolStartWorstZone}{Z06}
-\newcommand{\AltPoolStartCI}{-0.38}
-\newcommand{\AltPoolStartRho}{-0.09}
-\newcommand{\AltPoolStartRhoP}{0.77}
-\newcommand{\AltPoolMmThree}{18}
-\newcommand{\AltPoolDsThree}{32}
-\newcommand{\AltPoolMmTwo}{31}
-\newcommand{\AltPoolMmFactorThree}{123}
-\newcommand{\AltPoolDsFactorThree}{250}
-\newcommand{\AltPoolMmFactorTwo}{269}
-\newcommand{\AltPoolDsFactorTwo}{614}
+\newcommand{\AltPoolMmFactorThree}{113}
+\newcommand{\AltPoolMmFactorTwo}{358}
 \newcommand{\AltPoolRelaxFortyFive}{1.36}
-\newcommand{\AltPoolRelaxHundred}{0.91}
 \newcommand{\AltPoolHotSiteDays}{27}
 \newcommand{\AltPoolHotSites}{19}
 \newcommand{\PoolCandidates}{154}
-\newcommand{\PoolKept}{129}
 \newcommand{\PoolDropped}{25}
 \newcommand{\PoolPumps}{3}
 \newcommand{\PoolFlowMonitors}{16}
 \newcommand{\PoolOffRoad}{94}
+\newcommand{\PoolSeePct}{80}
+\newcommand{\PoolFigSiteDays}{100}
 \newcommand{\PoolNoEightyZones}{Z05, Z06, and Z11}
-\newcommand{\PoolNoEightyCount}{3}
-\newcommand{\PoolTrunkSite}{OS737}
-\newcommand{\PoolTrunkZone}{Z07}
-\newcommand{\PoolTrunkSharePct}{51}
 \newcommand{\PoolTopTwoSites}{OK332 and OK48}
 \newcommand{\PoolTopTwoPct}{54}
 \newcommand{\PoolHotNewSites}{10}
 \newcommand{\AltMainRelaxFortyFive}{2.10}
-\newcommand{\AltMainRelaxHundred}{1.40}
 \newcommand{\AltMainStartCI}{-0.01}
-\newcommand{\AltOnmZones}{14}
-\newcommand{\AltOnmMerged}{false}
-\newcommand{\AltOnmSmallPop}{12{,}000}
 \newcommand{\AltOnmTopZone}{E09}
 \newcommand{\AltOnmTopScore}{0.97}
 \newcommand{\AltOnmTopSd}{1.33}
@@ -706,7 +542,7 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\DetLOQmL}{2.5}
 \newcommand{\DetCpMin}{300}
 \newcommand{\DetCpMax}{16{,}000}
-\newcommand{\DetNRep}{40}
+\newcommand{\DetNRep}{100}
 \newcommand{\DetLevelPriorSd}{5}
 \newcommand{\DetShedLow}{2\times10^{8}}
 \newcommand{\DetShedHigh}{2\times10^{10}}
@@ -715,244 +551,49 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\DetRhoHi}{1.22}
 \newcommand{\DetPlantDates}{281}
 \newcommand{\DetPlantQuant}{96}
-\newcommand{\DetPlantDNQ}{3}
-\newcommand{\DetPlantBelowLOD}{1}
 \newcommand{\DetPlantQFive}{2{,}700}
 \newcommand{\DetPlantMedian}{19{,}400}
-\newcommand{\DetPlantQNinety}{131{,}000}
 \newcommand{\DetHospDates}{111}
 \newcommand{\DetHospQuant}{74}
 \newcommand{\DetHospDNQ}{13}
 \newcommand{\DetHospBelowLOD}{14}
-\newcommand{\DetHospQFive}{900}
 \newcommand{\DetHospMedian}{6{,}900}
-\newcommand{\DetHospQNinety}{66{,}000}
-\newcommand{\DetPlantND}{0}
-\newcommand{\DetHospND}{6}
-\newcommand{\DetAdaptThreeHundredCorrect}{52}
-\newcommand{\DetAdaptThreeHundredSiteDays}{111}
-\newcommand{\DetAdaptSixHundredCorrect}{65}
-\newcommand{\DetAdaptSixHundredSiteDays}{75}
-\newcommand{\DetAdaptThousandCorrect}{70}
-\newcommand{\DetAdaptThousandSiteDays}{66}
-\newcommand{\DetAdaptTwoThousandCorrect}{70}
-\newcommand{\DetAdaptTwoThousandSiteDays}{66}
-\newcommand{\DetAdaptFourThousandCorrect}{68}
-\newcommand{\DetAdaptFourThousandSiteDays}{69}
-\newcommand{\DetAdaptEightThousandCorrect}{71}
-\newcommand{\DetAdaptEightThousandSiteDays}{66}
-\newcommand{\DetAdaptSixteenThousandCorrect}{70}
-\newcommand{\DetAdaptSixteenThousandSiteDays}{64}
-\newcommand{\DetAdaptNoLimitCorrect}{72}
-\newcommand{\DetAdaptNoLimitSiteDays}{60}
+\newcommand{\DetAdaptThreeHundredCorrect}{51}
+\newcommand{\DetAdaptThousandCorrect}{68}
+\newcommand{\DetAdaptNoLimitCorrect}{71}
 \newcommand{\DetAllThreeHundredCorrect}{24}
-\newcommand{\DetAllThreeHundredGuess}{69}
 \newcommand{\DetAllThreeHundredND}{86}
-\newcommand{\DetAllThreeHundredDNQ}{10}
-\newcommand{\DetAllSixHundredCorrect}{31}
-\newcommand{\DetAllSixHundredGuess}{79}
-\newcommand{\DetAllSixHundredND}{65}
-\newcommand{\DetAllSixHundredDNQ}{24}
-\newcommand{\DetAllThousandCorrect}{34}
-\newcommand{\DetAllThousandGuess}{77}
-\newcommand{\DetAllThousandND}{43}
-\newcommand{\DetAllThousandDNQ}{36}
-\newcommand{\DetAllTwoThousandCorrect}{35}
-\newcommand{\DetAllTwoThousandGuess}{82}
-\newcommand{\DetAllTwoThousandND}{17}
-\newcommand{\DetAllTwoThousandDNQ}{36}
-\newcommand{\DetAllFourThousandCorrect}{36}
-\newcommand{\DetAllFourThousandGuess}{82}
-\newcommand{\DetAllFourThousandND}{6}
-\newcommand{\DetAllFourThousandDNQ}{18}
-\newcommand{\DetAllEightThousandCorrect}{39}
-\newcommand{\DetAllEightThousandGuess}{83}
-\newcommand{\DetAllEightThousandND}{2}
-\newcommand{\DetAllEightThousandDNQ}{6}
-\newcommand{\DetAllSixteenThousandCorrect}{39}
-\newcommand{\DetAllSixteenThousandGuess}{80}
-\newcommand{\DetAllSixteenThousandND}{1}
-\newcommand{\DetAllSixteenThousandDNQ}{2}
-\newcommand{\DetAllNoLimitCorrect}{40}
-\newcommand{\DetAllNoLimitGuess}{84}
-\newcommand{\DetAllNoLimitND}{0}
-\newcommand{\DetAllNoLimitDNQ}{0}
-\newcommand{\DetGreedyThreeHundredCorrect}{3}
-\newcommand{\DetGreedyThreeHundredGuess}{47}
-\newcommand{\DetGreedyThreeHundredND}{85}
-\newcommand{\DetGreedyThreeHundredDNQ}{11}
-\newcommand{\DetGreedySixHundredCorrect}{4}
-\newcommand{\DetGreedySixHundredGuess}{55}
-\newcommand{\DetGreedySixHundredND}{64}
-\newcommand{\DetGreedySixHundredDNQ}{25}
-\newcommand{\DetGreedyThousandCorrect}{5}
-\newcommand{\DetGreedyThousandGuess}{60}
-\newcommand{\DetGreedyThousandND}{42}
-\newcommand{\DetGreedyThousandDNQ}{36}
-\newcommand{\DetGreedyTwoThousandCorrect}{6}
-\newcommand{\DetGreedyTwoThousandGuess}{58}
-\newcommand{\DetGreedyTwoThousandND}{16}
-\newcommand{\DetGreedyTwoThousandDNQ}{35}
-\newcommand{\DetGreedyFourThousandCorrect}{6}
-\newcommand{\DetGreedyFourThousandGuess}{55}
-\newcommand{\DetGreedyFourThousandND}{6}
-\newcommand{\DetGreedyFourThousandDNQ}{17}
-\newcommand{\DetGreedyEightThousandCorrect}{6}
-\newcommand{\DetGreedyEightThousandGuess}{54}
-\newcommand{\DetGreedyEightThousandND}{2}
-\newcommand{\DetGreedyEightThousandDNQ}{6}
-\newcommand{\DetGreedySixteenThousandCorrect}{6}
-\newcommand{\DetGreedySixteenThousandGuess}{54}
-\newcommand{\DetGreedySixteenThousandND}{1}
-\newcommand{\DetGreedySixteenThousandDNQ}{2}
-\newcommand{\DetGreedyNoLimitCorrect}{5}
-\newcommand{\DetGreedyNoLimitGuess}{59}
-\newcommand{\DetGreedyNoLimitND}{0}
-\newcommand{\DetGreedyNoLimitDNQ}{0}
+\newcommand{\DetAllThousandCorrect}{35}
+\newcommand{\DetAllNoLimitCorrect}{37}
 \newcommand{\DetAdaptHighLo}{68}
-\newcommand{\DetAdaptHighHi}{71}
-\newcommand{\DetPrevThreeHundred}{0.08}
-\newcommand{\DetPrevHighThreeHundred}{0.0008}
-\newcommand{\DetPrevSixHundred}{0.16}
-\newcommand{\DetPrevHighSixHundred}{0.0016}
+\newcommand{\DetAdaptHighHi}{72}
 \newcommand{\DetPrevThousand}{0.3}
 \newcommand{\DetPrevHighThousand}{0.003}
-\newcommand{\DetPrevTwoThousand}{0.5}
-\newcommand{\DetPrevHighTwoThousand}{0.005}
-\newcommand{\DetPrevFourThousand}{1.1}
-\newcommand{\DetPrevHighFourThousand}{0.011}
-\newcommand{\DetPrevEightThousand}{2.2}
-\newcommand{\DetPrevHighEightThousand}{0.022}
-\newcommand{\DetPrevSixteenThousand}{4.3}
-\newcommand{\DetPrevHighSixteenThousand}{0.043}
+\newcommand{\DetHypothesesMillions}{16}
 \newcommand{\DetBadEvidences}{0}
-\newcommand{\DetHypothesesMillions}{33}
-\newcommand{\DetLoqAdaptThreeHundredCorrect}{16}
-\newcommand{\DetLoqAdaptSixHundredCorrect}{43}
-\newcommand{\DetLoqAdaptThousandCorrect}{61}
-\newcommand{\DetLoqAdaptTwoThousandCorrect}{71}
-\newcommand{\DetLoqAdaptFourThousandCorrect}{68}
-\newcommand{\DetLoqAdaptEightThousandCorrect}{72}
+\newcommand{\DetLoqAdaptThreeHundredCorrect}{15}
+\newcommand{\DetLoqAdaptThousandCorrect}{60}
+\newcommand{\DetLoqAdaptTwoThousandCorrect}{70}
 \newcommand{\DetLoqAdaptSixteenThousandCorrect}{71}
-\newcommand{\DetLoqAllThreeHundredCorrect}{6}
-\newcommand{\DetLoqAllSixHundredCorrect}{22}
-\newcommand{\DetLoqAllThousandCorrect}{34}
-\newcommand{\DetLoqAllTwoThousandCorrect}{36}
-\newcommand{\DetLoqAllFourThousandCorrect}{39}
-\newcommand{\DetLoqAllEightThousandCorrect}{36}
-\newcommand{\DetLoqAllSixteenThousandCorrect}{39}
-\newcommand{\DetLoqGreedyThreeHundredCorrect}{0}
-\newcommand{\DetLoqGreedySixHundredCorrect}{2}
-\newcommand{\DetLoqGreedyThousandCorrect}{5}
-\newcommand{\DetLoqGreedyTwoThousandCorrect}{5}
-\newcommand{\DetLoqGreedyFourThousandCorrect}{5}
-\newcommand{\DetLoqGreedyEightThousandCorrect}{6}
-\newcommand{\DetLoqGreedySixteenThousandCorrect}{6}
-\newcommand{\KappaAdaptTwoCorrect}{12}
-\newcommand{\KappaAdaptTwoSiteDays}{120}
-\newcommand{\KappaAdaptTwoInconclusive}{86}
-\newcommand{\KappaAdaptTwoGivenLoc}{87}
-\newcommand{\KappaAdaptThreeCorrect}{35}
-\newcommand{\KappaAdaptThreeSiteDays}{120}
-\newcommand{\KappaAdaptThreeInconclusive}{63}
-\newcommand{\KappaAdaptThreeGivenLoc}{96}
-\newcommand{\KappaAdaptFiveCorrect}{73}
-\newcommand{\KappaAdaptFiveSiteDays}{60}
-\newcommand{\KappaAdaptFiveInconclusive}{25}
-\newcommand{\KappaAdaptFiveGivenLoc}{98}
-\newcommand{\KappaAdaptSevenCorrect}{86}
-\newcommand{\KappaAdaptSevenSiteDays}{42}
-\newcommand{\KappaAdaptSevenInconclusive}{13}
-\newcommand{\KappaAdaptSevenGivenLoc}{99}
+\newcommand{\KappaAdaptTwoCorrect}{8}
+\newcommand{\KappaAdaptTwoInconclusive}{89}
+\newcommand{\KappaAdaptTwoWrong}{3}
+\newcommand{\KappaAdaptThreeCorrect}{33}
 \newcommand{\KappaAdaptTenCorrect}{95}
-\newcommand{\KappaAdaptTenSiteDays}{30}
-\newcommand{\KappaAdaptTenInconclusive}{4}
-\newcommand{\KappaAdaptTenGivenLoc}{99}
-\newcommand{\KappaAllTwoCorrect}{1}
-\newcommand{\KappaAllTwoGuess}{34}
-\newcommand{\KappaAllThreeCorrect}{14}
-\newcommand{\KappaAllThreeGuess}{61}
-\newcommand{\KappaAllFiveCorrect}{37}
-\newcommand{\KappaAllFiveGuess}{80}
-\newcommand{\KappaAllSevenCorrect}{60}
-\newcommand{\KappaAllSevenGuess}{89}
-\newcommand{\KappaAllTenCorrect}{77}
-\newcommand{\KappaAllTenGuess}{96}
+\newcommand{\KappaAllTwoCorrect}{3}
+\newcommand{\KappaAllTenCorrect}{76}
 \newcommand{\KappaGreedyTwoCorrect}{0}
-\newcommand{\KappaGreedyTwoGuess}{24}
-\newcommand{\KappaGreedyThreeCorrect}{1}
-\newcommand{\KappaGreedyThreeGuess}{42}
-\newcommand{\KappaGreedyFiveCorrect}{6}
-\newcommand{\KappaGreedyFiveGuess}{57}
-\newcommand{\KappaGreedySevenCorrect}{15}
-\newcommand{\KappaGreedySevenGuess}{68}
-\newcommand{\KappaGreedyTenCorrect}{30}
-\newcommand{\KappaGreedyTenGuess}{80}
-\newcommand{\KappaEightyPct}{6.0}
-\newcommand{\KappaBgAdaptTwoCorrect}{14}
-\newcommand{\KappaBgAdaptTwoSiteDays}{120}
-\newcommand{\KappaBgAdaptTwoInconclusive}{75}
-\newcommand{\KappaBgAdaptTwoGivenLoc}{56}
-\newcommand{\KappaBgAdaptThreeCorrect}{31}
-\newcommand{\KappaBgAdaptThreeSiteDays}{120}
-\newcommand{\KappaBgAdaptThreeInconclusive}{59}
-\newcommand{\KappaBgAdaptThreeGivenLoc}{76}
-\newcommand{\KappaBgAdaptFiveCorrect}{64}
-\newcommand{\KappaBgAdaptFiveSiteDays}{62}
-\newcommand{\KappaBgAdaptFiveInconclusive}{31}
-\newcommand{\KappaBgAdaptFiveGivenLoc}{94}
-\newcommand{\KappaBgAdaptSevenCorrect}{74}
-\newcommand{\KappaBgAdaptSevenSiteDays}{42}
-\newcommand{\KappaBgAdaptSevenInconclusive}{21}
-\newcommand{\KappaBgAdaptSevenGivenLoc}{94}
-\newcommand{\KappaBgAdaptTenCorrect}{87}
-\newcommand{\KappaBgAdaptTenSiteDays}{34}
-\newcommand{\KappaBgAdaptTenInconclusive}{10}
-\newcommand{\KappaBgAdaptTenGivenLoc}{97}
-\newcommand{\KappaBgAllTwoCorrect}{4}
-\newcommand{\KappaBgAllTwoGuess}{28}
-\newcommand{\KappaBgAllThreeCorrect}{13}
-\newcommand{\KappaBgAllThreeGuess}{42}
-\newcommand{\KappaBgAllFiveCorrect}{36}
-\newcommand{\KappaBgAllFiveGuess}{69}
-\newcommand{\KappaBgAllSevenCorrect}{53}
-\newcommand{\KappaBgAllSevenGuess}{81}
-\newcommand{\KappaBgAllTenCorrect}{68}
-\newcommand{\KappaBgAllTenGuess}{91}
-\newcommand{\KappaBgGreedyTwoCorrect}{1}
-\newcommand{\KappaBgGreedyTwoGuess}{19}
-\newcommand{\KappaBgGreedyThreeCorrect}{2}
-\newcommand{\KappaBgGreedyThreeGuess}{35}
-\newcommand{\KappaBgGreedyFiveCorrect}{10}
-\newcommand{\KappaBgGreedyFiveGuess}{50}
-\newcommand{\KappaBgGreedySevenCorrect}{16}
-\newcommand{\KappaBgGreedySevenGuess}{60}
-\newcommand{\KappaBgGreedyTenCorrect}{24}
-\newcommand{\KappaBgGreedyTenGuess}{73}
-\newcommand{\KappaBgEightyPct}{8.3}
+\newcommand{\KappaGreedyTenCorrect}{23}
+\newcommand{\KappaEightyPct}{6.1}
+\newcommand{\KappaBgEightyPct}{8.0}
+\newcommand{\KappaTargetPct}{80}
 \newcommand{\KappaPlantRiseLo}{1.19}
 \newcommand{\KappaPlantRiseHi}{1.35}
-\newcommand{\KappaPlantRiseSigmaLo}{0.28}
-\newcommand{\KappaPlantRiseSigmaHi}{0.50}
 \newcommand{\ExZone}{Z09}
-\newcommand{\ExSiteDays}{60}
-\newcommand{\ExNamedDay}{22}
-\newcommand{\ExSeeds}{40}
-\newcommand{\ExSeedsNamed}{39}
-\newcommand{\ExPeakDay}{20}
-\newcommand{\ExPeak}{93}
-\newcommand{\ExDip}{92}
-\newcommand{\ExRivalZone}{Z05}
-\newcommand{\ExRivalPeak}{53}
-\newcommand{\ExFirstSiteOne}{OS2272}
-\newcommand{\ExFirstSiteOneZones}{Z07 and Z12}
-\newcommand{\ExFirstSiteTwo}{WT2203}
-\newcommand{\ExFirstSiteTwoZones}{Z08, Z09, Z10 and Z11}
-\newcommand{\ExHotSharePct}{42}
-\newcommand{\ExFocusSiteOne}{WO635}
-\newcommand{\ExFocusSiteOneShare}{100}
-\newcommand{\ExFocusSiteTwo}{WT2203}
-\newcommand{\ExFocusSiteTwoShare}{25}
+\newcommand{\ExSiteDays}{63}
+\newcommand{\ExNamedDay}{23}
+\newcommand{\ExSeeds}{100}
+\newcommand{\ExSeedsNamed}{86}
 \newcommand{\AdaptStopPct}{95}
 \newcommand{\AdaptKappaList}{2, 3, 5, and 10}
 \newcommand{\AdaptLevelPrecision}{10^{-8}}
@@ -965,656 +606,153 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\GreedyHotCap}{120}
 \newcommand{\WkMorningOne}{4}
 \newcommand{\WkMorningTwo}{5}
-\newcommand{\WkMorningNamed}{21}
+\newcommand{\WkMorningNamed}{23}
 \newcommand{\WkCompositesOne}{3}
-\newcommand{\WkLogdetSpreadOne}{0.02}
+\newcommand{\WkLogdetSpreadOne}{0.01}
 \newcommand{\WkCompositesTwo}{6}
-\newcommand{\WkLogdetSpreadTwo}{0.03}
-\newcommand{\WkCompositesNamed}{54}
-\newcommand{\WkLogdetSpreadNamed}{0.11}
-\newcommand{\WkLowZone}{Z08}
-\newcommand{\WkLowP}{1.5}
-\newcommand{\WkLowSite}{WM1369}
-\newcommand{\WkLowSiteRel}{-0.83}
-\newcommand{\WkLowMisfit}{1.37}
-\newcommand{\WkOtherMisfit}{0.29}
+\newcommand{\WkCompositesNamed}{60}
+\newcommand{\WkLogdetSpreadNamed}{0.09}
+\newcommand{\WkLowZone}{Z12}
+\newcommand{\WkLowP}{2.1}
+\newcommand{\WkLowSite}{OS2272}
+\newcommand{\WkLowSiteRel}{-0.20}
+\newcommand{\WkLowShare}{0.86}
+\newcommand{\WkLowMisfit}{0.61}
+\newcommand{\WkOtherMisfit}{0.03}
 \newcommand{\WkHotZone}{Z09}
-\newcommand{\WkHotP}{99.0}
+\newcommand{\WkHotP}{97.0}
 \newcommand{\WkHotKappa}{5}
-\newcommand{\WkHotMisfit}{37.8}
-\newcommand{\WkNextMisfit}{44.0}
-\newcommand{\WkCompositeRows}{WT6011 & $0.00$ & each zone 0.06--0.07, residual 0.24 \\
-WM1369 & $-0.83$ & Z08 1.00 \\
-OS1134 & $-0.08$ & Z03 0.71, Z02 0.29 \\}
-\newcommand{\WkTermRows}{Z01 & 10 & 0.29 & 8.6 & 2 & 6.93 & 0.6 & 2 & 45.93 & 0.0 \\
-Z02 & 3 & 0.35 & 8.0 & 2 & 5.90 & 2.9 & 2 & 45.92 & 0.0 \\
-Z03 & 2 & 0.44 & 5.4 & 2 & 6.07 & 1.7 & 2 & 45.03 & 0.1 \\
-Z04 & 10 & 0.29 & 8.6 & 10 & 3.24 & 19.3 & 2 & 46.05 & 0.0 \\
-Z05 & 10 & 0.29 & 8.6 & 10 & 3.24 & 19.3 & 2 & 46.65 & 0.0 \\
-Z06 & 10 & 0.29 & 8.6 & 10 & 3.21 & 19.8 & 2 & 45.23 & 0.1 \\
-Z07 & 10 & 0.29 & 8.5 & 10 & 3.47 & 15.9 & 2 & 45.03 & 0.1 \\
-Z08 & 2 & 1.37 & 1.5 & 2 & 6.89 & 0.6 & 3 & 44.81 & 0.2 \\
-Z09 & 10 & 0.30 & 8.6 & 5 & 5.77 & 3.6 & 5 & 37.75 & 99.0 \\
-Z10 & 10 & 0.29 & 8.6 & 5 & 5.78 & 3.6 & 3 & 44.00 & 0.3 \\
-Z11 & 10 & 0.29 & 8.5 & 10 & 5.77 & 3.6 & 2 & 44.86 & 0.1 \\
-Z12 & 10 & 0.29 & 8.5 & 10 & 5.77 & 3.6 & 2 & 44.86 & 0.1 \\
-residual & 3 & 0.29 & 8.1 & 5 & 5.25 & 5.4 & 2 & 45.39 & 0.0 \\}
+\newcommand{\WkHotMisfit}{39.2}
+\newcommand{\WkNextMisfit}{44.4}
+\newcommand{\WkCompositeRows}{WT6011 & $0.00$ & each zone 0.05--0.09 \\
+OS2272 & $-0.20$ & Z12 0.86, Z07 0.12, Z01 0.02 \\
+WT2203 & $-0.02$ & Z08 0.26, Z10 0.25, Z09 0.25, Z11 0.24 \\}
+\newcommand{\WkTermRows}{Z01 & 2 & 0.04 & 7.9 & 2 & 0.13 & 7.9 & 2 & 44.54 & 0.3 \\
+Z02 & 2 & 0.03 & 7.9 & 2 & 0.13 & 7.4 & 2 & 45.84 & 0.1 \\
+Z03 & 3 & 0.03 & 8.1 & 2 & 0.12 & 8.0 & 2 & 44.74 & 0.3 \\
+Z04 & 2 & 0.03 & 7.8 & 2 & 0.13 & 7.3 & 2 & 45.54 & 0.1 \\
+Z05 & 3 & 0.03 & 8.0 & 2 & 0.12 & 8.0 & 2 & 44.85 & 0.2 \\
+Z06 & 3 & 0.03 & 8.1 & 2 & 0.12 & 8.0 & 2 & 44.62 & 0.3 \\
+Z07 & 2 & 0.08 & 6.7 & 2 & 0.14 & 7.8 & 2 & 44.37 & 0.5 \\
+Z08 & 2 & 0.03 & 6.7 & 2 & 0.04 & 8.2 & 2 & 45.37 & 0.1 \\
+Z09 & 2 & 0.03 & 6.8 & 2 & 0.04 & 8.4 & 5 & 39.19 & 97.0 \\
+Z10 & 2 & 0.03 & 6.7 & 2 & 0.04 & 8.3 & 2 & 44.92 & 0.2 \\
+Z11 & 2 & 0.03 & 6.9 & 2 & 0.04 & 8.5 & 2 & 44.86 & 0.2 \\
+Z12 & 2 & 0.61 & 2.1 & 2 & 0.61 & 2.7 & 2 & 45.46 & 0.1 \\
+Z13 & 3 & 0.03 & 8.1 & 2 & 0.34 & 4.6 & 2 & 45.46 & 0.1 \\
+Z14 & 3 & 0.03 & 8.2 & 2 & 0.31 & 5.0 & 2 & 44.49 & 0.4 \\}
 \newcommand{\AdaptTauCautious}{0.5}
 \newcommand{\MisRep}{100}
-\newcommand{\MisTauLow}{0.2}
 \newcommand{\MisTauHigh}{0.8}
 \newcommand{\MisBiasNonzero}{0.1, 0.2, and 0.3}
-\newcommand{\MisBiasMax}{0.3}
 \newcommand{\MisTauList}{0.2, 0.3, 0.5, and 0.8}
 \newcommand{\MisKappaList}{2, 3, 5, and 10}
 \newcommand{\MisBiasList}{0, 0.1, 0.2, and 0.3}
 \newcommand{\MisCorrectSEMax}{1.3}
-\newcommand{\MisGivenLocSEMax}{3}
-\newcommand{\MisTwoTauTwoBiasZeroCorrect}{9}
-\newcommand{\MisTwoTauTwoBiasZeroGivenLoc}{85}
-\newcommand{\MisTwoTauTwoBiasZeroInconclusive}{90}
-\newcommand{\MisTwoTauTwoBiasZeroSiteDays}{120}
-\newcommand{\MisTwoTauTwoBiasOneCorrect}{8}
-\newcommand{\MisTwoTauTwoBiasOneGivenLoc}{79}
-\newcommand{\MisTwoTauTwoBiasOneInconclusive}{89}
-\newcommand{\MisTwoTauTwoBiasOneSiteDays}{120}
-\newcommand{\MisTwoTauTwoBiasTwoCorrect}{12}
-\newcommand{\MisTwoTauTwoBiasTwoGivenLoc}{77}
-\newcommand{\MisTwoTauTwoBiasTwoInconclusive}{84}
-\newcommand{\MisTwoTauTwoBiasTwoSiteDays}{120}
-\newcommand{\MisTwoTauTwoBiasThreeCorrect}{12}
-\newcommand{\MisTwoTauTwoBiasThreeGivenLoc}{52}
-\newcommand{\MisTwoTauTwoBiasThreeInconclusive}{78}
-\newcommand{\MisTwoTauTwoBiasThreeSiteDays}{120}
-\newcommand{\MisThreeTauTwoBiasZeroCorrect}{39}
-\newcommand{\MisThreeTauTwoBiasZeroGivenLoc}{97}
-\newcommand{\MisThreeTauTwoBiasZeroInconclusive}{60}
-\newcommand{\MisThreeTauTwoBiasZeroSiteDays}{120}
-\newcommand{\MisThreeTauTwoBiasOneCorrect}{37}
-\newcommand{\MisThreeTauTwoBiasOneGivenLoc}{96}
-\newcommand{\MisThreeTauTwoBiasOneInconclusive}{61}
-\newcommand{\MisThreeTauTwoBiasOneSiteDays}{120}
-\newcommand{\MisThreeTauTwoBiasTwoCorrect}{35}
-\newcommand{\MisThreeTauTwoBiasTwoGivenLoc}{92}
-\newcommand{\MisThreeTauTwoBiasTwoInconclusive}{62}
-\newcommand{\MisThreeTauTwoBiasTwoSiteDays}{120}
-\newcommand{\MisThreeTauTwoBiasThreeCorrect}{35}
-\newcommand{\MisThreeTauTwoBiasThreeGivenLoc}{83}
-\newcommand{\MisThreeTauTwoBiasThreeInconclusive}{58}
-\newcommand{\MisThreeTauTwoBiasThreeSiteDays}{120}
-\newcommand{\MisFiveTauTwoBiasZeroCorrect}{75}
-\newcommand{\MisFiveTauTwoBiasZeroGivenLoc}{99}
-\newcommand{\MisFiveTauTwoBiasZeroInconclusive}{24}
-\newcommand{\MisFiveTauTwoBiasZeroSiteDays}{60}
-\newcommand{\MisFiveTauTwoBiasOneCorrect}{74}
-\newcommand{\MisFiveTauTwoBiasOneGivenLoc}{98}
-\newcommand{\MisFiveTauTwoBiasOneInconclusive}{25}
-\newcommand{\MisFiveTauTwoBiasOneSiteDays}{57}
-\newcommand{\MisFiveTauTwoBiasTwoCorrect}{71}
-\newcommand{\MisFiveTauTwoBiasTwoGivenLoc}{96}
-\newcommand{\MisFiveTauTwoBiasTwoInconclusive}{26}
-\newcommand{\MisFiveTauTwoBiasTwoSiteDays}{60}
-\newcommand{\MisFiveTauTwoBiasThreeCorrect}{67}
-\newcommand{\MisFiveTauTwoBiasThreeGivenLoc}{93}
-\newcommand{\MisFiveTauTwoBiasThreeInconclusive}{29}
-\newcommand{\MisFiveTauTwoBiasThreeSiteDays}{66}
-\newcommand{\MisTenTauTwoBiasZeroCorrect}{96}
-\newcommand{\MisTenTauTwoBiasZeroGivenLoc}{99}
-\newcommand{\MisTenTauTwoBiasZeroInconclusive}{3}
-\newcommand{\MisTenTauTwoBiasZeroSiteDays}{30}
-\newcommand{\MisTenTauTwoBiasOneCorrect}{96}
-\newcommand{\MisTenTauTwoBiasOneGivenLoc}{99}
-\newcommand{\MisTenTauTwoBiasOneInconclusive}{3}
-\newcommand{\MisTenTauTwoBiasOneSiteDays}{30}
-\newcommand{\MisTenTauTwoBiasTwoCorrect}{95}
-\newcommand{\MisTenTauTwoBiasTwoGivenLoc}{99}
-\newcommand{\MisTenTauTwoBiasTwoInconclusive}{4}
-\newcommand{\MisTenTauTwoBiasTwoSiteDays}{30}
-\newcommand{\MisTenTauTwoBiasThreeCorrect}{91}
-\newcommand{\MisTenTauTwoBiasThreeGivenLoc}{97}
-\newcommand{\MisTenTauTwoBiasThreeInconclusive}{6}
-\newcommand{\MisTenTauTwoBiasThreeSiteDays}{33}
-\newcommand{\MisTwoTauThreeBiasZeroCorrect}{9}
-\newcommand{\MisTwoTauThreeBiasZeroGivenLoc}{77}
-\newcommand{\MisTwoTauThreeBiasZeroInconclusive}{88}
-\newcommand{\MisTwoTauThreeBiasZeroSiteDays}{120}
-\newcommand{\MisTwoTauThreeBiasOneCorrect}{12}
-\newcommand{\MisTwoTauThreeBiasOneGivenLoc}{78}
-\newcommand{\MisTwoTauThreeBiasOneInconclusive}{85}
-\newcommand{\MisTwoTauThreeBiasOneSiteDays}{120}
-\newcommand{\MisTwoTauThreeBiasTwoCorrect}{11}
-\newcommand{\MisTwoTauThreeBiasTwoGivenLoc}{60}
-\newcommand{\MisTwoTauThreeBiasTwoInconclusive}{82}
-\newcommand{\MisTwoTauThreeBiasTwoSiteDays}{120}
-\newcommand{\MisTwoTauThreeBiasThreeCorrect}{13}
-\newcommand{\MisTwoTauThreeBiasThreeGivenLoc}{50}
-\newcommand{\MisTwoTauThreeBiasThreeInconclusive}{74}
-\newcommand{\MisTwoTauThreeBiasThreeSiteDays}{120}
-\newcommand{\MisThreeTauThreeBiasZeroCorrect}{34}
-\newcommand{\MisThreeTauThreeBiasZeroGivenLoc}{94}
-\newcommand{\MisThreeTauThreeBiasZeroInconclusive}{64}
-\newcommand{\MisThreeTauThreeBiasZeroSiteDays}{120}
-\newcommand{\MisThreeTauThreeBiasOneCorrect}{34}
-\newcommand{\MisThreeTauThreeBiasOneGivenLoc}{92}
-\newcommand{\MisThreeTauThreeBiasOneInconclusive}{63}
-\newcommand{\MisThreeTauThreeBiasOneSiteDays}{120}
-\newcommand{\MisThreeTauThreeBiasTwoCorrect}{34}
-\newcommand{\MisThreeTauThreeBiasTwoGivenLoc}{89}
-\newcommand{\MisThreeTauThreeBiasTwoInconclusive}{62}
-\newcommand{\MisThreeTauThreeBiasTwoSiteDays}{120}
-\newcommand{\MisThreeTauThreeBiasThreeCorrect}{33}
-\newcommand{\MisThreeTauThreeBiasThreeGivenLoc}{80}
-\newcommand{\MisThreeTauThreeBiasThreeInconclusive}{59}
-\newcommand{\MisThreeTauThreeBiasThreeSiteDays}{120}
-\newcommand{\MisFiveTauThreeBiasZeroCorrect}{72}
-\newcommand{\MisFiveTauThreeBiasZeroGivenLoc}{98}
-\newcommand{\MisFiveTauThreeBiasZeroInconclusive}{26}
-\newcommand{\MisFiveTauThreeBiasZeroSiteDays}{63}
-\newcommand{\MisFiveTauThreeBiasOneCorrect}{71}
-\newcommand{\MisFiveTauThreeBiasOneGivenLoc}{98}
-\newcommand{\MisFiveTauThreeBiasOneInconclusive}{28}
-\newcommand{\MisFiveTauThreeBiasOneSiteDays}{63}
-\newcommand{\MisFiveTauThreeBiasTwoCorrect}{68}
+\newcommand{\MisGivenLocSEMax}{4}
+\newcommand{\MisTwoTauThreeBiasZeroGivenLoc}{72}
+\newcommand{\MisTwoTauThreeBiasZeroInconclusive}{89}
+\newcommand{\MisFiveTauThreeBiasZeroCorrect}{71}
+\newcommand{\MisFiveTauThreeBiasZeroGivenLoc}{97}
+\newcommand{\MisFiveTauThreeBiasOneGivenLoc}{97}
 \newcommand{\MisFiveTauThreeBiasTwoGivenLoc}{96}
-\newcommand{\MisFiveTauThreeBiasTwoInconclusive}{29}
-\newcommand{\MisFiveTauThreeBiasTwoSiteDays}{63}
-\newcommand{\MisFiveTauThreeBiasThreeCorrect}{62}
-\newcommand{\MisFiveTauThreeBiasThreeGivenLoc}{91}
-\newcommand{\MisFiveTauThreeBiasThreeInconclusive}{32}
-\newcommand{\MisFiveTauThreeBiasThreeSiteDays}{60}
-\newcommand{\MisTenTauThreeBiasZeroCorrect}{94}
-\newcommand{\MisTenTauThreeBiasZeroGivenLoc}{99}
-\newcommand{\MisTenTauThreeBiasZeroInconclusive}{6}
-\newcommand{\MisTenTauThreeBiasZeroSiteDays}{30}
-\newcommand{\MisTenTauThreeBiasOneCorrect}{95}
-\newcommand{\MisTenTauThreeBiasOneGivenLoc}{99}
-\newcommand{\MisTenTauThreeBiasOneInconclusive}{4}
-\newcommand{\MisTenTauThreeBiasOneSiteDays}{30}
-\newcommand{\MisTenTauThreeBiasTwoCorrect}{92}
-\newcommand{\MisTenTauThreeBiasTwoGivenLoc}{98}
-\newcommand{\MisTenTauThreeBiasTwoInconclusive}{6}
-\newcommand{\MisTenTauThreeBiasTwoSiteDays}{30}
-\newcommand{\MisTenTauThreeBiasThreeCorrect}{89}
-\newcommand{\MisTenTauThreeBiasThreeGivenLoc}{97}
-\newcommand{\MisTenTauThreeBiasThreeInconclusive}{8}
-\newcommand{\MisTenTauThreeBiasThreeSiteDays}{33}
-\newcommand{\MisTwoTauFiveBiasZeroCorrect}{13}
-\newcommand{\MisTwoTauFiveBiasZeroGivenLoc}{49}
-\newcommand{\MisTwoTauFiveBiasZeroInconclusive}{74}
-\newcommand{\MisTwoTauFiveBiasZeroSiteDays}{120}
-\newcommand{\MisTwoTauFiveBiasOneCorrect}{14}
-\newcommand{\MisTwoTauFiveBiasOneGivenLoc}{47}
-\newcommand{\MisTwoTauFiveBiasOneInconclusive}{71}
-\newcommand{\MisTwoTauFiveBiasOneSiteDays}{120}
-\newcommand{\MisTwoTauFiveBiasTwoCorrect}{16}
-\newcommand{\MisTwoTauFiveBiasTwoGivenLoc}{47}
-\newcommand{\MisTwoTauFiveBiasTwoInconclusive}{66}
-\newcommand{\MisTwoTauFiveBiasTwoSiteDays}{120}
-\newcommand{\MisTwoTauFiveBiasThreeCorrect}{14}
-\newcommand{\MisTwoTauFiveBiasThreeGivenLoc}{36}
-\newcommand{\MisTwoTauFiveBiasThreeInconclusive}{61}
-\newcommand{\MisTwoTauFiveBiasThreeSiteDays}{120}
-\newcommand{\MisThreeTauFiveBiasZeroCorrect}{30}
-\newcommand{\MisThreeTauFiveBiasZeroGivenLoc}{73}
-\newcommand{\MisThreeTauFiveBiasZeroInconclusive}{59}
-\newcommand{\MisThreeTauFiveBiasZeroSiteDays}{120}
-\newcommand{\MisThreeTauFiveBiasOneCorrect}{30}
-\newcommand{\MisThreeTauFiveBiasOneGivenLoc}{75}
-\newcommand{\MisThreeTauFiveBiasOneInconclusive}{60}
-\newcommand{\MisThreeTauFiveBiasOneSiteDays}{120}
-\newcommand{\MisThreeTauFiveBiasTwoCorrect}{29}
-\newcommand{\MisThreeTauFiveBiasTwoGivenLoc}{68}
-\newcommand{\MisThreeTauFiveBiasTwoInconclusive}{58}
-\newcommand{\MisThreeTauFiveBiasTwoSiteDays}{120}
-\newcommand{\MisThreeTauFiveBiasThreeCorrect}{30}
-\newcommand{\MisThreeTauFiveBiasThreeGivenLoc}{58}
-\newcommand{\MisThreeTauFiveBiasThreeInconclusive}{48}
-\newcommand{\MisThreeTauFiveBiasThreeSiteDays}{114}
-\newcommand{\MisFiveTauFiveBiasZeroCorrect}{58}
-\newcommand{\MisFiveTauFiveBiasZeroGivenLoc}{90}
-\newcommand{\MisFiveTauFiveBiasZeroInconclusive}{36}
-\newcommand{\MisFiveTauFiveBiasZeroSiteDays}{72}
-\newcommand{\MisFiveTauFiveBiasOneCorrect}{59}
-\newcommand{\MisFiveTauFiveBiasOneGivenLoc}{90}
-\newcommand{\MisFiveTauFiveBiasOneInconclusive}{34}
-\newcommand{\MisFiveTauFiveBiasOneSiteDays}{66}
-\newcommand{\MisFiveTauFiveBiasTwoCorrect}{56}
-\newcommand{\MisFiveTauFiveBiasTwoGivenLoc}{87}
-\newcommand{\MisFiveTauFiveBiasTwoInconclusive}{35}
-\newcommand{\MisFiveTauFiveBiasTwoSiteDays}{69}
-\newcommand{\MisFiveTauFiveBiasThreeCorrect}{55}
-\newcommand{\MisFiveTauFiveBiasThreeGivenLoc}{80}
-\newcommand{\MisFiveTauFiveBiasThreeInconclusive}{31}
-\newcommand{\MisFiveTauFiveBiasThreeSiteDays}{60}
-\newcommand{\MisTenTauFiveBiasZeroCorrect}{87}
+\newcommand{\MisFiveTauThreeBiasThreeGivenLoc}{92}
+\newcommand{\MisTenTauThreeBiasZeroCorrect}{95}
+\newcommand{\MisTwoTauFiveBiasZeroGivenLoc}{48}
+\newcommand{\MisFiveTauFiveBiasZeroGivenLoc}{91}
 \newcommand{\MisTenTauFiveBiasZeroGivenLoc}{97}
-\newcommand{\MisTenTauFiveBiasZeroInconclusive}{10}
-\newcommand{\MisTenTauFiveBiasZeroSiteDays}{33}
-\newcommand{\MisTenTauFiveBiasOneCorrect}{88}
-\newcommand{\MisTenTauFiveBiasOneGivenLoc}{97}
-\newcommand{\MisTenTauFiveBiasOneInconclusive}{9}
-\newcommand{\MisTenTauFiveBiasOneSiteDays}{36}
-\newcommand{\MisTenTauFiveBiasTwoCorrect}{86}
-\newcommand{\MisTenTauFiveBiasTwoGivenLoc}{96}
-\newcommand{\MisTenTauFiveBiasTwoInconclusive}{11}
-\newcommand{\MisTenTauFiveBiasTwoSiteDays}{33}
-\newcommand{\MisTenTauFiveBiasThreeCorrect}{83}
-\newcommand{\MisTenTauFiveBiasThreeGivenLoc}{92}
-\newcommand{\MisTenTauFiveBiasThreeInconclusive}{10}
-\newcommand{\MisTenTauFiveBiasThreeSiteDays}{33}
-\newcommand{\MisTwoTauEightBiasZeroCorrect}{14}
-\newcommand{\MisTwoTauEightBiasZeroGivenLoc}{26}
-\newcommand{\MisTwoTauEightBiasZeroInconclusive}{47}
-\newcommand{\MisTwoTauEightBiasZeroSiteDays}{104}
-\newcommand{\MisTwoTauEightBiasOneCorrect}{15}
-\newcommand{\MisTwoTauEightBiasOneGivenLoc}{27}
-\newcommand{\MisTwoTauEightBiasOneInconclusive}{45}
-\newcommand{\MisTwoTauEightBiasOneSiteDays}{99}
-\newcommand{\MisTwoTauEightBiasTwoCorrect}{14}
-\newcommand{\MisTwoTauEightBiasTwoGivenLoc}{24}
-\newcommand{\MisTwoTauEightBiasTwoInconclusive}{41}
-\newcommand{\MisTwoTauEightBiasTwoSiteDays}{90}
-\newcommand{\MisTwoTauEightBiasThreeCorrect}{14}
-\newcommand{\MisTwoTauEightBiasThreeGivenLoc}{24}
-\newcommand{\MisTwoTauEightBiasThreeInconclusive}{40}
-\newcommand{\MisTwoTauEightBiasThreeSiteDays}{84}
-\newcommand{\MisThreeTauEightBiasZeroCorrect}{26}
-\newcommand{\MisThreeTauEightBiasZeroGivenLoc}{44}
-\newcommand{\MisThreeTauEightBiasZeroInconclusive}{40}
-\newcommand{\MisThreeTauEightBiasZeroSiteDays}{84}
-\newcommand{\MisThreeTauEightBiasOneCorrect}{24}
-\newcommand{\MisThreeTauEightBiasOneGivenLoc}{41}
-\newcommand{\MisThreeTauEightBiasOneInconclusive}{41}
-\newcommand{\MisThreeTauEightBiasOneSiteDays}{81}
-\newcommand{\MisThreeTauEightBiasTwoCorrect}{25}
-\newcommand{\MisThreeTauEightBiasTwoGivenLoc}{40}
-\newcommand{\MisThreeTauEightBiasTwoInconclusive}{39}
-\newcommand{\MisThreeTauEightBiasTwoSiteDays}{77}
-\newcommand{\MisThreeTauEightBiasThreeCorrect}{26}
-\newcommand{\MisThreeTauEightBiasThreeGivenLoc}{40}
-\newcommand{\MisThreeTauEightBiasThreeInconclusive}{35}
-\newcommand{\MisThreeTauEightBiasThreeSiteDays}{69}
-\newcommand{\MisFiveTauEightBiasZeroCorrect}{46}
-\newcommand{\MisFiveTauEightBiasZeroGivenLoc}{66}
-\newcommand{\MisFiveTauEightBiasZeroInconclusive}{31}
-\newcommand{\MisFiveTauEightBiasZeroSiteDays}{59}
-\newcommand{\MisFiveTauEightBiasOneCorrect}{44}
-\newcommand{\MisFiveTauEightBiasOneGivenLoc}{62}
-\newcommand{\MisFiveTauEightBiasOneInconclusive}{29}
-\newcommand{\MisFiveTauEightBiasOneSiteDays}{57}
-\newcommand{\MisFiveTauEightBiasTwoCorrect}{43}
-\newcommand{\MisFiveTauEightBiasTwoGivenLoc}{61}
-\newcommand{\MisFiveTauEightBiasTwoInconclusive}{29}
-\newcommand{\MisFiveTauEightBiasTwoSiteDays}{54}
-\newcommand{\MisFiveTauEightBiasThreeCorrect}{42}
-\newcommand{\MisFiveTauEightBiasThreeGivenLoc}{58}
-\newcommand{\MisFiveTauEightBiasThreeInconclusive}{26}
-\newcommand{\MisFiveTauEightBiasThreeSiteDays}{48}
-\newcommand{\MisTenTauEightBiasZeroCorrect}{70}
-\newcommand{\MisTenTauEightBiasZeroGivenLoc}{83}
-\newcommand{\MisTenTauEightBiasZeroInconclusive}{16}
-\newcommand{\MisTenTauEightBiasZeroSiteDays}{36}
-\newcommand{\MisTenTauEightBiasOneCorrect}{68}
-\newcommand{\MisTenTauEightBiasOneGivenLoc}{82}
-\newcommand{\MisTenTauEightBiasOneInconclusive}{17}
-\newcommand{\MisTenTauEightBiasOneSiteDays}{36}
-\newcommand{\MisTenTauEightBiasTwoCorrect}{69}
-\newcommand{\MisTenTauEightBiasTwoGivenLoc}{80}
-\newcommand{\MisTenTauEightBiasTwoInconclusive}{14}
-\newcommand{\MisTenTauEightBiasTwoSiteDays}{36}
-\newcommand{\MisTenTauEightBiasThreeCorrect}{65}
-\newcommand{\MisTenTauEightBiasThreeGivenLoc}{77}
-\newcommand{\MisTenTauEightBiasThreeInconclusive}{16}
-\newcommand{\MisTenTauEightBiasThreeSiteDays}{36}
-\newcommand{\MisCCorrectSEMax}{1.3}
-\newcommand{\MisCGivenLocSEMax}{10}
-\newcommand{\MisCTwoTauTwoBiasZeroCorrect}{1}
-\newcommand{\MisCTwoTauTwoBiasZeroGivenLoc}{48}
-\newcommand{\MisCTwoTauTwoBiasZeroInconclusive}{98}
-\newcommand{\MisCTwoTauTwoBiasZeroSiteDays}{120}
-\newcommand{\MisCTwoTauTwoBiasOneCorrect}{1}
-\newcommand{\MisCTwoTauTwoBiasOneGivenLoc}{67}
-\newcommand{\MisCTwoTauTwoBiasOneInconclusive}{98}
-\newcommand{\MisCTwoTauTwoBiasOneSiteDays}{120}
-\newcommand{\MisCTwoTauTwoBiasTwoCorrect}{2}
-\newcommand{\MisCTwoTauTwoBiasTwoGivenLoc}{63}
-\newcommand{\MisCTwoTauTwoBiasTwoInconclusive}{97}
-\newcommand{\MisCTwoTauTwoBiasTwoSiteDays}{120}
-\newcommand{\MisCTwoTauTwoBiasThreeCorrect}{3}
-\newcommand{\MisCTwoTauTwoBiasThreeGivenLoc}{46}
-\newcommand{\MisCTwoTauTwoBiasThreeInconclusive}{94}
-\newcommand{\MisCTwoTauTwoBiasThreeSiteDays}{120}
-\newcommand{\MisCThreeTauTwoBiasZeroCorrect}{8}
-\newcommand{\MisCThreeTauTwoBiasZeroGivenLoc}{94}
-\newcommand{\MisCThreeTauTwoBiasZeroInconclusive}{92}
-\newcommand{\MisCThreeTauTwoBiasZeroSiteDays}{120}
-\newcommand{\MisCThreeTauTwoBiasOneCorrect}{8}
-\newcommand{\MisCThreeTauTwoBiasOneGivenLoc}{94}
-\newcommand{\MisCThreeTauTwoBiasOneInconclusive}{91}
-\newcommand{\MisCThreeTauTwoBiasOneSiteDays}{120}
-\newcommand{\MisCThreeTauTwoBiasTwoCorrect}{10}
-\newcommand{\MisCThreeTauTwoBiasTwoGivenLoc}{86}
-\newcommand{\MisCThreeTauTwoBiasTwoInconclusive}{89}
-\newcommand{\MisCThreeTauTwoBiasTwoSiteDays}{120}
-\newcommand{\MisCThreeTauTwoBiasThreeCorrect}{10}
-\newcommand{\MisCThreeTauTwoBiasThreeGivenLoc}{77}
-\newcommand{\MisCThreeTauTwoBiasThreeInconclusive}{87}
-\newcommand{\MisCThreeTauTwoBiasThreeSiteDays}{120}
-\newcommand{\MisCFiveTauTwoBiasZeroCorrect}{44}
-\newcommand{\MisCFiveTauTwoBiasZeroGivenLoc}{99}
-\newcommand{\MisCFiveTauTwoBiasZeroInconclusive}{55}
-\newcommand{\MisCFiveTauTwoBiasZeroSiteDays}{120}
-\newcommand{\MisCFiveTauTwoBiasOneCorrect}{45}
-\newcommand{\MisCFiveTauTwoBiasOneGivenLoc}{99}
-\newcommand{\MisCFiveTauTwoBiasOneInconclusive}{55}
-\newcommand{\MisCFiveTauTwoBiasOneSiteDays}{120}
-\newcommand{\MisCFiveTauTwoBiasTwoCorrect}{45}
-\newcommand{\MisCFiveTauTwoBiasTwoGivenLoc}{97}
-\newcommand{\MisCFiveTauTwoBiasTwoInconclusive}{54}
-\newcommand{\MisCFiveTauTwoBiasTwoSiteDays}{120}
-\newcommand{\MisCFiveTauTwoBiasThreeCorrect}{42}
-\newcommand{\MisCFiveTauTwoBiasThreeGivenLoc}{95}
-\newcommand{\MisCFiveTauTwoBiasThreeInconclusive}{56}
-\newcommand{\MisCFiveTauTwoBiasThreeSiteDays}{120}
-\newcommand{\MisCTenTauTwoBiasZeroCorrect}{94}
-\newcommand{\MisCTenTauTwoBiasZeroGivenLoc}{100}
-\newcommand{\MisCTenTauTwoBiasZeroInconclusive}{6}
-\newcommand{\MisCTenTauTwoBiasZeroSiteDays}{36}
-\newcommand{\MisCTenTauTwoBiasOneCorrect}{93}
-\newcommand{\MisCTenTauTwoBiasOneGivenLoc}{99}
-\newcommand{\MisCTenTauTwoBiasOneInconclusive}{6}
-\newcommand{\MisCTenTauTwoBiasOneSiteDays}{36}
-\newcommand{\MisCTenTauTwoBiasTwoCorrect}{91}
-\newcommand{\MisCTenTauTwoBiasTwoGivenLoc}{99}
-\newcommand{\MisCTenTauTwoBiasTwoInconclusive}{8}
-\newcommand{\MisCTenTauTwoBiasTwoSiteDays}{39}
-\newcommand{\MisCTenTauTwoBiasThreeCorrect}{87}
-\newcommand{\MisCTenTauTwoBiasThreeGivenLoc}{98}
-\newcommand{\MisCTenTauTwoBiasThreeInconclusive}{11}
-\newcommand{\MisCTenTauTwoBiasThreeSiteDays}{39}
-\newcommand{\MisCTwoTauThreeBiasZeroCorrect}{2}
-\newcommand{\MisCTwoTauThreeBiasZeroGivenLoc}{74}
-\newcommand{\MisCTwoTauThreeBiasZeroInconclusive}{98}
-\newcommand{\MisCTwoTauThreeBiasZeroSiteDays}{120}
-\newcommand{\MisCTwoTauThreeBiasOneCorrect}{2}
-\newcommand{\MisCTwoTauThreeBiasOneGivenLoc}{72}
-\newcommand{\MisCTwoTauThreeBiasOneInconclusive}{98}
-\newcommand{\MisCTwoTauThreeBiasOneSiteDays}{120}
-\newcommand{\MisCTwoTauThreeBiasTwoCorrect}{2}
-\newcommand{\MisCTwoTauThreeBiasTwoGivenLoc}{54}
-\newcommand{\MisCTwoTauThreeBiasTwoInconclusive}{96}
-\newcommand{\MisCTwoTauThreeBiasTwoSiteDays}{120}
-\newcommand{\MisCTwoTauThreeBiasThreeCorrect}{3}
-\newcommand{\MisCTwoTauThreeBiasThreeGivenLoc}{52}
-\newcommand{\MisCTwoTauThreeBiasThreeInconclusive}{94}
-\newcommand{\MisCTwoTauThreeBiasThreeSiteDays}{120}
-\newcommand{\MisCThreeTauThreeBiasZeroCorrect}{10}
-\newcommand{\MisCThreeTauThreeBiasZeroGivenLoc}{90}
-\newcommand{\MisCThreeTauThreeBiasZeroInconclusive}{89}
-\newcommand{\MisCThreeTauThreeBiasZeroSiteDays}{120}
-\newcommand{\MisCThreeTauThreeBiasOneCorrect}{9}
-\newcommand{\MisCThreeTauThreeBiasOneGivenLoc}{95}
-\newcommand{\MisCThreeTauThreeBiasOneInconclusive}{90}
-\newcommand{\MisCThreeTauThreeBiasOneSiteDays}{120}
-\newcommand{\MisCThreeTauThreeBiasTwoCorrect}{11}
-\newcommand{\MisCThreeTauThreeBiasTwoGivenLoc}{84}
-\newcommand{\MisCThreeTauThreeBiasTwoInconclusive}{87}
-\newcommand{\MisCThreeTauThreeBiasTwoSiteDays}{120}
-\newcommand{\MisCThreeTauThreeBiasThreeCorrect}{12}
-\newcommand{\MisCThreeTauThreeBiasThreeGivenLoc}{75}
-\newcommand{\MisCThreeTauThreeBiasThreeInconclusive}{85}
-\newcommand{\MisCThreeTauThreeBiasThreeSiteDays}{120}
-\newcommand{\MisCFiveTauThreeBiasZeroCorrect}{46}
-\newcommand{\MisCFiveTauThreeBiasZeroGivenLoc}{98}
-\newcommand{\MisCFiveTauThreeBiasZeroInconclusive}{53}
-\newcommand{\MisCFiveTauThreeBiasZeroSiteDays}{120}
-\newcommand{\MisCFiveTauThreeBiasOneCorrect}{42}
-\newcommand{\MisCFiveTauThreeBiasOneGivenLoc}{97}
-\newcommand{\MisCFiveTauThreeBiasOneInconclusive}{56}
-\newcommand{\MisCFiveTauThreeBiasOneSiteDays}{120}
-\newcommand{\MisCFiveTauThreeBiasTwoCorrect}{43}
-\newcommand{\MisCFiveTauThreeBiasTwoGivenLoc}{97}
-\newcommand{\MisCFiveTauThreeBiasTwoInconclusive}{56}
-\newcommand{\MisCFiveTauThreeBiasTwoSiteDays}{120}
-\newcommand{\MisCFiveTauThreeBiasThreeCorrect}{40}
-\newcommand{\MisCFiveTauThreeBiasThreeGivenLoc}{94}
-\newcommand{\MisCFiveTauThreeBiasThreeInconclusive}{57}
-\newcommand{\MisCFiveTauThreeBiasThreeSiteDays}{120}
-\newcommand{\MisCTenTauThreeBiasZeroCorrect}{91}
-\newcommand{\MisCTenTauThreeBiasZeroGivenLoc}{99}
-\newcommand{\MisCTenTauThreeBiasZeroInconclusive}{8}
-\newcommand{\MisCTenTauThreeBiasZeroSiteDays}{39}
-\newcommand{\MisCTenTauThreeBiasOneCorrect}{89}
-\newcommand{\MisCTenTauThreeBiasOneGivenLoc}{99}
-\newcommand{\MisCTenTauThreeBiasOneInconclusive}{10}
-\newcommand{\MisCTenTauThreeBiasOneSiteDays}{39}
-\newcommand{\MisCTenTauThreeBiasTwoCorrect}{87}
-\newcommand{\MisCTenTauThreeBiasTwoGivenLoc}{99}
-\newcommand{\MisCTenTauThreeBiasTwoInconclusive}{12}
-\newcommand{\MisCTenTauThreeBiasTwoSiteDays}{39}
-\newcommand{\MisCTenTauThreeBiasThreeCorrect}{83}
-\newcommand{\MisCTenTauThreeBiasThreeGivenLoc}{98}
-\newcommand{\MisCTenTauThreeBiasThreeInconclusive}{15}
-\newcommand{\MisCTenTauThreeBiasThreeSiteDays}{42}
-\newcommand{\MisCTwoTauFiveBiasZeroCorrect}{4}
-\newcommand{\MisCTwoTauFiveBiasZeroGivenLoc}{60}
-\newcommand{\MisCTwoTauFiveBiasZeroInconclusive}{93}
-\newcommand{\MisCTwoTauFiveBiasZeroSiteDays}{120}
-\newcommand{\MisCTwoTauFiveBiasOneCorrect}{5}
-\newcommand{\MisCTwoTauFiveBiasOneGivenLoc}{62}
-\newcommand{\MisCTwoTauFiveBiasOneInconclusive}{93}
-\newcommand{\MisCTwoTauFiveBiasOneSiteDays}{120}
-\newcommand{\MisCTwoTauFiveBiasTwoCorrect}{4}
-\newcommand{\MisCTwoTauFiveBiasTwoGivenLoc}{43}
-\newcommand{\MisCTwoTauFiveBiasTwoInconclusive}{90}
-\newcommand{\MisCTwoTauFiveBiasTwoSiteDays}{120}
-\newcommand{\MisCTwoTauFiveBiasThreeCorrect}{6}
-\newcommand{\MisCTwoTauFiveBiasThreeGivenLoc}{44}
-\newcommand{\MisCTwoTauFiveBiasThreeInconclusive}{85}
-\newcommand{\MisCTwoTauFiveBiasThreeSiteDays}{120}
-\newcommand{\MisCThreeTauFiveBiasZeroCorrect}{16}
-\newcommand{\MisCThreeTauFiveBiasZeroGivenLoc}{85}
-\newcommand{\MisCThreeTauFiveBiasZeroInconclusive}{82}
-\newcommand{\MisCThreeTauFiveBiasZeroSiteDays}{120}
-\newcommand{\MisCThreeTauFiveBiasOneCorrect}{15}
-\newcommand{\MisCThreeTauFiveBiasOneGivenLoc}{83}
-\newcommand{\MisCThreeTauFiveBiasOneInconclusive}{82}
-\newcommand{\MisCThreeTauFiveBiasOneSiteDays}{120}
-\newcommand{\MisCThreeTauFiveBiasTwoCorrect}{14}
-\newcommand{\MisCThreeTauFiveBiasTwoGivenLoc}{75}
-\newcommand{\MisCThreeTauFiveBiasTwoInconclusive}{81}
-\newcommand{\MisCThreeTauFiveBiasTwoSiteDays}{120}
-\newcommand{\MisCThreeTauFiveBiasThreeCorrect}{16}
-\newcommand{\MisCThreeTauFiveBiasThreeGivenLoc}{70}
-\newcommand{\MisCThreeTauFiveBiasThreeInconclusive}{77}
-\newcommand{\MisCThreeTauFiveBiasThreeSiteDays}{120}
-\newcommand{\MisCFiveTauFiveBiasZeroCorrect}{40}
-\newcommand{\MisCFiveTauFiveBiasZeroGivenLoc}{96}
-\newcommand{\MisCFiveTauFiveBiasZeroInconclusive}{58}
-\newcommand{\MisCFiveTauFiveBiasZeroSiteDays}{120}
-\newcommand{\MisCFiveTauFiveBiasOneCorrect}{41}
-\newcommand{\MisCFiveTauFiveBiasOneGivenLoc}{96}
-\newcommand{\MisCFiveTauFiveBiasOneInconclusive}{58}
-\newcommand{\MisCFiveTauFiveBiasOneSiteDays}{120}
-\newcommand{\MisCFiveTauFiveBiasTwoCorrect}{37}
-\newcommand{\MisCFiveTauFiveBiasTwoGivenLoc}{95}
-\newcommand{\MisCFiveTauFiveBiasTwoInconclusive}{61}
-\newcommand{\MisCFiveTauFiveBiasTwoSiteDays}{120}
-\newcommand{\MisCFiveTauFiveBiasThreeCorrect}{36}
-\newcommand{\MisCFiveTauFiveBiasThreeGivenLoc}{85}
-\newcommand{\MisCFiveTauFiveBiasThreeInconclusive}{57}
-\newcommand{\MisCFiveTauFiveBiasThreeSiteDays}{120}
-\newcommand{\MisCTenTauFiveBiasZeroCorrect}{79}
-\newcommand{\MisCTenTauFiveBiasZeroGivenLoc}{98}
-\newcommand{\MisCTenTauFiveBiasZeroInconclusive}{20}
-\newcommand{\MisCTenTauFiveBiasZeroSiteDays}{45}
-\newcommand{\MisCTenTauFiveBiasOneCorrect}{79}
-\newcommand{\MisCTenTauFiveBiasOneGivenLoc}{99}
-\newcommand{\MisCTenTauFiveBiasOneInconclusive}{20}
-\newcommand{\MisCTenTauFiveBiasOneSiteDays}{45}
-\newcommand{\MisCTenTauFiveBiasTwoCorrect}{76}
-\newcommand{\MisCTenTauFiveBiasTwoGivenLoc}{98}
-\newcommand{\MisCTenTauFiveBiasTwoInconclusive}{22}
-\newcommand{\MisCTenTauFiveBiasTwoSiteDays}{45}
-\newcommand{\MisCTenTauFiveBiasThreeCorrect}{75}
-\newcommand{\MisCTenTauFiveBiasThreeGivenLoc}{96}
-\newcommand{\MisCTenTauFiveBiasThreeInconclusive}{22}
-\newcommand{\MisCTenTauFiveBiasThreeSiteDays}{45}
-\newcommand{\MisCTwoTauEightBiasZeroCorrect}{8}
-\newcommand{\MisCTwoTauEightBiasZeroGivenLoc}{34}
-\newcommand{\MisCTwoTauEightBiasZeroInconclusive}{75}
-\newcommand{\MisCTwoTauEightBiasZeroSiteDays}{120}
-\newcommand{\MisCTwoTauEightBiasOneCorrect}{8}
-\newcommand{\MisCTwoTauEightBiasOneGivenLoc}{32}
-\newcommand{\MisCTwoTauEightBiasOneInconclusive}{74}
-\newcommand{\MisCTwoTauEightBiasOneSiteDays}{120}
-\newcommand{\MisCTwoTauEightBiasTwoCorrect}{9}
-\newcommand{\MisCTwoTauEightBiasTwoGivenLoc}{31}
-\newcommand{\MisCTwoTauEightBiasTwoInconclusive}{70}
-\newcommand{\MisCTwoTauEightBiasTwoSiteDays}{120}
-\newcommand{\MisCTwoTauEightBiasThreeCorrect}{8}
-\newcommand{\MisCTwoTauEightBiasThreeGivenLoc}{26}
-\newcommand{\MisCTwoTauEightBiasThreeInconclusive}{68}
-\newcommand{\MisCTwoTauEightBiasThreeSiteDays}{120}
-\newcommand{\MisCThreeTauEightBiasZeroCorrect}{18}
-\newcommand{\MisCThreeTauEightBiasZeroGivenLoc}{55}
-\newcommand{\MisCThreeTauEightBiasZeroInconclusive}{68}
-\newcommand{\MisCThreeTauEightBiasZeroSiteDays}{120}
-\newcommand{\MisCThreeTauEightBiasOneCorrect}{17}
-\newcommand{\MisCThreeTauEightBiasOneGivenLoc}{54}
-\newcommand{\MisCThreeTauEightBiasOneInconclusive}{68}
-\newcommand{\MisCThreeTauEightBiasOneSiteDays}{120}
-\newcommand{\MisCThreeTauEightBiasTwoCorrect}{16}
-\newcommand{\MisCThreeTauEightBiasTwoGivenLoc}{49}
-\newcommand{\MisCThreeTauEightBiasTwoInconclusive}{67}
-\newcommand{\MisCThreeTauEightBiasTwoSiteDays}{120}
-\newcommand{\MisCThreeTauEightBiasThreeCorrect}{16}
-\newcommand{\MisCThreeTauEightBiasThreeGivenLoc}{42}
-\newcommand{\MisCThreeTauEightBiasThreeInconclusive}{62}
-\newcommand{\MisCThreeTauEightBiasThreeSiteDays}{120}
-\newcommand{\MisCFiveTauEightBiasZeroCorrect}{34}
+\newcommand{\MisTwoTauEightBiasZeroGivenLoc}{24}
+\newcommand{\MisTwoTauEightBiasZeroInconclusive}{44}
+\newcommand{\MisFiveTauEightBiasZeroGivenLoc}{63}
+\newcommand{\MisCFiveTauThreeBiasZeroCorrect}{42}
+\newcommand{\MisCTenTauThreeBiasZeroCorrect}{90}
 \newcommand{\MisCFiveTauEightBiasZeroGivenLoc}{75}
-\newcommand{\MisCFiveTauEightBiasZeroInconclusive}{55}
-\newcommand{\MisCFiveTauEightBiasZeroSiteDays}{120}
-\newcommand{\MisCFiveTauEightBiasOneCorrect}{34}
-\newcommand{\MisCFiveTauEightBiasOneGivenLoc}{77}
-\newcommand{\MisCFiveTauEightBiasOneInconclusive}{56}
-\newcommand{\MisCFiveTauEightBiasOneSiteDays}{120}
-\newcommand{\MisCFiveTauEightBiasTwoCorrect}{32}
-\newcommand{\MisCFiveTauEightBiasTwoGivenLoc}{70}
-\newcommand{\MisCFiveTauEightBiasTwoInconclusive}{54}
-\newcommand{\MisCFiveTauEightBiasTwoSiteDays}{120}
-\newcommand{\MisCFiveTauEightBiasThreeCorrect}{35}
-\newcommand{\MisCFiveTauEightBiasThreeGivenLoc}{68}
-\newcommand{\MisCFiveTauEightBiasThreeInconclusive}{49}
-\newcommand{\MisCFiveTauEightBiasThreeSiteDays}{117}
-\newcommand{\MisCTenTauEightBiasZeroCorrect}{63}
-\newcommand{\MisCTenTauEightBiasZeroGivenLoc}{90}
-\newcommand{\MisCTenTauEightBiasZeroInconclusive}{30}
-\newcommand{\MisCTenTauEightBiasZeroSiteDays}{51}
-\newcommand{\MisCTenTauEightBiasOneCorrect}{64}
-\newcommand{\MisCTenTauEightBiasOneGivenLoc}{91}
-\newcommand{\MisCTenTauEightBiasOneInconclusive}{29}
-\newcommand{\MisCTenTauEightBiasOneSiteDays}{50}
-\newcommand{\MisCTenTauEightBiasTwoCorrect}{60}
-\newcommand{\MisCTenTauEightBiasTwoGivenLoc}{89}
-\newcommand{\MisCTenTauEightBiasTwoInconclusive}{32}
-\newcommand{\MisCTenTauEightBiasTwoSiteDays}{54}
-\newcommand{\MisCTenTauEightBiasThreeCorrect}{60}
-\newcommand{\MisCTenTauEightBiasThreeGivenLoc}{86}
-\newcommand{\MisCTenTauEightBiasThreeInconclusive}{30}
-\newcommand{\MisCTenTauEightBiasThreeSiteDays}{48}
-\newcommand{\MisTableRows}{2 & 0.2 & 0 & 9 & 85 & 120 & 1 & 48 & 120 \\
-2 & 0.2 & 0.1 & 8 & 79 & 120 & 1 & 67 & 120 \\
-2 & 0.2 & 0.2 & 12 & 77 & 120 & 2 & 63 & 120 \\
-2 & 0.2 & 0.3 & 12 & 52 & 120 & 3 & 46 & 120 \\\addlinespace
-2 & 0.3 & 0 & 9 & 77 & 120 & 2 & 74 & 120 \\
-2 & 0.3 & 0.1 & 12 & 78 & 120 & 2 & 72 & 120 \\
-2 & 0.3 & 0.2 & 11 & 60 & 120 & 2 & 54 & 120 \\
-2 & 0.3 & 0.3 & 13 & 50 & 120 & 3 & 52 & 120 \\\addlinespace
-2 & 0.5 & 0 & 13 & 49 & 120 & 4 & 60 & 120 \\
-2 & 0.5 & 0.1 & 14 & 47 & 120 & 5 & 62 & 120 \\
-2 & 0.5 & 0.2 & 16 & 47 & 120 & 4 & 43 & 120 \\
-2 & 0.5 & 0.3 & 14 & 36 & 120 & 6 & 44 & 120 \\\addlinespace
-2 & 0.8 & 0 & 14 & 26 & 104 & 8 & 34 & 120 \\
-2 & 0.8 & 0.1 & 15 & 27 & 99 & 8 & 32 & 120 \\
-2 & 0.8 & 0.2 & 14 & 24 & 90 & 9 & 31 & 120 \\
-2 & 0.8 & 0.3 & 14 & 24 & 84 & 8 & 26 & 120 \\\addlinespace
-3 & 0.2 & 0 & 39 & 97 & 120 & 8 & 94 & 120 \\
-3 & 0.2 & 0.1 & 37 & 96 & 120 & 8 & 94 & 120 \\
-3 & 0.2 & 0.2 & 35 & 92 & 120 & 10 & 86 & 120 \\
-3 & 0.2 & 0.3 & 35 & 83 & 120 & 10 & 77 & 120 \\\addlinespace
-3 & 0.3 & 0 & 34 & 94 & 120 & 10 & 90 & 120 \\
-3 & 0.3 & 0.1 & 34 & 92 & 120 & 9 & 95 & 120 \\
-3 & 0.3 & 0.2 & 34 & 89 & 120 & 11 & 84 & 120 \\
-3 & 0.3 & 0.3 & 33 & 80 & 120 & 12 & 75 & 120 \\\addlinespace
-3 & 0.5 & 0 & 30 & 73 & 120 & 16 & 85 & 120 \\
-3 & 0.5 & 0.1 & 30 & 75 & 120 & 15 & 83 & 120 \\
-3 & 0.5 & 0.2 & 29 & 68 & 120 & 14 & 75 & 120 \\
-3 & 0.5 & 0.3 & 30 & 58 & 114 & 16 & 70 & 120 \\\addlinespace
-3 & 0.8 & 0 & 26 & 44 & 84 & 18 & 55 & 120 \\
-3 & 0.8 & 0.1 & 24 & 41 & 81 & 17 & 54 & 120 \\
-3 & 0.8 & 0.2 & 25 & 40 & 77 & 16 & 49 & 120 \\
-3 & 0.8 & 0.3 & 26 & 40 & 69 & 16 & 42 & 120 \\\addlinespace
-5 & 0.2 & 0 & 75 & 99 & 60 & 44 & 99 & 120 \\
-5 & 0.2 & 0.1 & 74 & 98 & 57 & 45 & 99 & 120 \\
-5 & 0.2 & 0.2 & 71 & 96 & 60 & 45 & 97 & 120 \\
-5 & 0.2 & 0.3 & 67 & 93 & 66 & 42 & 95 & 120 \\\addlinespace
-5 & 0.3 & 0 & 72 & 98 & 63 & 46 & 98 & 120 \\
-5 & 0.3 & 0.1 & 71 & 98 & 63 & 42 & 97 & 120 \\
-5 & 0.3 & 0.2 & 68 & 96 & 63 & 43 & 97 & 120 \\
-5 & 0.3 & 0.3 & 62 & 91 & 60 & 40 & 94 & 120 \\\addlinespace
-5 & 0.5 & 0 & 58 & 90 & 72 & 40 & 96 & 120 \\
-5 & 0.5 & 0.1 & 59 & 90 & 66 & 41 & 96 & 120 \\
-5 & 0.5 & 0.2 & 56 & 87 & 69 & 37 & 95 & 120 \\
-5 & 0.5 & 0.3 & 55 & 80 & 60 & 36 & 85 & 120 \\\addlinespace
-5 & 0.8 & 0 & 46 & 66 & 59 & 34 & 75 & 120 \\
-5 & 0.8 & 0.1 & 44 & 62 & 57 & 34 & 77 & 120 \\
-5 & 0.8 & 0.2 & 43 & 61 & 54 & 32 & 70 & 120 \\
-5 & 0.8 & 0.3 & 42 & 58 & 48 & 35 & 68 & 117 \\\addlinespace
-10 & 0.2 & 0 & 96 & 99 & 30 & 94 & 100 & 36 \\
-10 & 0.2 & 0.1 & 96 & 99 & 30 & 93 & 99 & 36 \\
-10 & 0.2 & 0.2 & 95 & 99 & 30 & 91 & 99 & 39 \\
-10 & 0.2 & 0.3 & 91 & 97 & 33 & 87 & 98 & 39 \\\addlinespace
-10 & 0.3 & 0 & 94 & 99 & 30 & 91 & 99 & 39 \\
-10 & 0.3 & 0.1 & 95 & 99 & 30 & 89 & 99 & 39 \\
-10 & 0.3 & 0.2 & 92 & 98 & 30 & 87 & 99 & 39 \\
-10 & 0.3 & 0.3 & 89 & 97 & 33 & 83 & 98 & 42 \\\addlinespace
-10 & 0.5 & 0 & 87 & 97 & 33 & 79 & 98 & 45 \\
-10 & 0.5 & 0.1 & 88 & 97 & 36 & 79 & 99 & 45 \\
-10 & 0.5 & 0.2 & 86 & 96 & 33 & 76 & 98 & 45 \\
-10 & 0.5 & 0.3 & 83 & 92 & 33 & 75 & 96 & 45 \\\addlinespace
-10 & 0.8 & 0 & 70 & 83 & 36 & 63 & 90 & 51 \\
-10 & 0.8 & 0.1 & 68 & 82 & 36 & 64 & 91 & 50 \\
-10 & 0.8 & 0.2 & 69 & 80 & 36 & 60 & 89 & 54 \\
-10 & 0.8 & 0.3 & 65 & 77 & 36 & 60 & 86 & 48 \\\addlinespace}
-\newcommand{\TwoKappaFirstFiveOne}{62}
-\newcommand{\TwoKappaSetTenOne}{26}
-\newcommand{\TwoKappaFirstFiveTwo}{76}
-\newcommand{\TwoKappaSetTenTwo}{75}
-\newcommand{\TwoStressNullFalse}{0.7}
-\newcommand{\TwoStressPairTen}{75}
+\newcommand{\MisTableRows}{2 & 0.2 & 0 & 7 & 77 & 120 & 1 & 67 & 120 \\
+2 & 0.2 & 0.1 & 9 & 85 & 120 & 1 & 59 & 120 \\
+2 & 0.2 & 0.2 & 10 & 73 & 120 & 2 & 56 & 120 \\
+2 & 0.2 & 0.3 & 12 & 55 & 120 & 3 & 48 & 120 \\\addlinespace
+2 & 0.3 & 0 & 8 & 72 & 120 & 1 & 63 & 120 \\
+2 & 0.3 & 0.1 & 10 & 78 & 120 & 2 & 77 & 120 \\
+2 & 0.3 & 0.2 & 12 & 67 & 120 & 2 & 53 & 120 \\
+2 & 0.3 & 0.3 & 13 & 52 & 120 & 3 & 47 & 120 \\\addlinespace
+2 & 0.5 & 0 & 13 & 48 & 120 & 4 & 58 & 120 \\
+2 & 0.5 & 0.1 & 13 & 48 & 120 & 4 & 57 & 120 \\
+2 & 0.5 & 0.2 & 13 & 41 & 120 & 4 & 49 & 120 \\
+2 & 0.5 & 0.3 & 13 & 34 & 120 & 5 & 42 & 120 \\\addlinespace
+2 & 0.8 & 0 & 13 & 24 & 99 & 7 & 30 & 120 \\
+2 & 0.8 & 0.1 & 13 & 23 & 99 & 8 & 31 & 120 \\
+2 & 0.8 & 0.2 & 13 & 23 & 87 & 8 & 28 & 120 \\
+2 & 0.8 & 0.3 & 13 & 22 & 81 & 8 & 27 & 120 \\\addlinespace
+3 & 0.2 & 0 & 35 & 97 & 120 & 7 & 94 & 120 \\
+3 & 0.2 & 0.1 & 36 & 97 & 120 & 6 & 94 & 120 \\
+3 & 0.2 & 0.2 & 37 & 92 & 120 & 9 & 88 & 120 \\
+3 & 0.2 & 0.3 & 35 & 82 & 120 & 11 & 78 & 120 \\\addlinespace
+3 & 0.3 & 0 & 33 & 92 & 120 & 10 & 90 & 120 \\
+3 & 0.3 & 0.1 & 33 & 93 & 120 & 10 & 91 & 120 \\
+3 & 0.3 & 0.2 & 34 & 89 & 120 & 10 & 82 & 120 \\
+3 & 0.3 & 0.3 & 33 & 79 & 120 & 12 & 77 & 120 \\\addlinespace
+3 & 0.5 & 0 & 29 & 75 & 120 & 13 & 82 & 120 \\
+3 & 0.5 & 0.1 & 30 & 73 & 120 & 15 & 86 & 120 \\
+3 & 0.5 & 0.2 & 30 & 67 & 120 & 14 & 74 & 120 \\
+3 & 0.5 & 0.3 & 28 & 59 & 120 & 14 & 69 & 120 \\\addlinespace
+3 & 0.8 & 0 & 24 & 41 & 87 & 15 & 50 & 120 \\
+3 & 0.8 & 0.1 & 26 & 44 & 84 & 16 & 50 & 120 \\
+3 & 0.8 & 0.2 & 24 & 40 & 75 & 16 & 50 & 120 \\
+3 & 0.8 & 0.3 & 22 & 36 & 69 & 15 & 43 & 120 \\\addlinespace
+5 & 0.2 & 0 & 76 & 99 & 57 & 44 & 98 & 120 \\
+5 & 0.2 & 0.1 & 73 & 99 & 60 & 43 & 99 & 120 \\
+5 & 0.2 & 0.2 & 72 & 97 & 60 & 42 & 97 & 120 \\
+5 & 0.2 & 0.3 & 68 & 93 & 63 & 40 & 94 & 120 \\\addlinespace
+5 & 0.3 & 0 & 71 & 97 & 63 & 42 & 98 & 120 \\
+5 & 0.3 & 0.1 & 70 & 97 & 63 & 42 & 98 & 120 \\
+5 & 0.3 & 0.2 & 68 & 96 & 63 & 40 & 96 & 120 \\
+5 & 0.3 & 0.3 & 63 & 92 & 69 & 38 & 93 & 120 \\\addlinespace
+5 & 0.5 & 0 & 59 & 91 & 69 & 39 & 94 & 120 \\
+5 & 0.5 & 0.1 & 59 & 89 & 69 & 38 & 96 & 120 \\
+5 & 0.5 & 0.2 & 57 & 86 & 69 & 38 & 93 & 120 \\
+5 & 0.5 & 0.3 & 54 & 80 & 63 & 36 & 87 & 120 \\\addlinespace
+5 & 0.8 & 0 & 44 & 63 & 57 & 32 & 75 & 120 \\
+5 & 0.8 & 0.1 & 42 & 62 & 57 & 32 & 74 & 120 \\
+5 & 0.8 & 0.2 & 42 & 60 & 57 & 31 & 72 & 120 \\
+5 & 0.8 & 0.3 & 41 & 56 & 54 & 31 & 67 & 120 \\\addlinespace
+10 & 0.2 & 0 & 96 & 99 & 30 & 94 & 99 & 39 \\
+10 & 0.2 & 0.1 & 96 & 99 & 30 & 93 & 100 & 39 \\
+10 & 0.2 & 0.2 & 94 & 99 & 33 & 91 & 99 & 39 \\
+10 & 0.2 & 0.3 & 90 & 97 & 32 & 85 & 97 & 39 \\\addlinespace
+10 & 0.3 & 0 & 95 & 99 & 33 & 90 & 99 & 39 \\
+10 & 0.3 & 0.1 & 94 & 99 & 30 & 89 & 100 & 39 \\
+10 & 0.3 & 0.2 & 91 & 98 & 33 & 86 & 99 & 39 \\
+10 & 0.3 & 0.3 & 88 & 96 & 33 & 82 & 97 & 42 \\\addlinespace
+10 & 0.5 & 0 & 87 & 97 & 33 & 80 & 99 & 44 \\
+10 & 0.5 & 0.1 & 86 & 97 & 33 & 79 & 99 & 45 \\
+10 & 0.5 & 0.2 & 84 & 96 & 33 & 77 & 98 & 45 \\
+10 & 0.5 & 0.3 & 80 & 93 & 33 & 73 & 96 & 45 \\\addlinespace
+10 & 0.8 & 0 & 70 & 83 & 36 & 63 & 92 & 54 \\
+10 & 0.8 & 0.1 & 70 & 82 & 33 & 62 & 92 & 54 \\
+10 & 0.8 & 0.2 & 68 & 80 & 33 & 62 & 90 & 54 \\
+10 & 0.8 & 0.3 & 66 & 77 & 33 & 60 & 87 & 54 \\\addlinespace}
+\newcommand{\TwoKappaFirstFiveOne}{63}
+\newcommand{\TwoKappaSetTenOne}{27}
+\newcommand{\TwoKappaFirstFiveTwo}{78}
+\newcommand{\TwoKappaSetTenTwo}{73}
+\newcommand{\TwoStressNullFalse}{0.1}
+\newcommand{\TwoStressPairTen}{74}
 \newcommand{\ExMultiZone}{Z09}
-\newcommand{\ExMultiSeeds}{40}
-\newcommand{\ExMultiSeedsNamed}{36}
+\newcommand{\ExMultiSeeds}{100}
+\newcommand{\ExMultiSeedsNamed}{79}
 \newcommand{\ExMultiSiteDays}{45}
 \newcommand{\ExMultiNamedDay}{17}
 \newcommand{\TwoMisTauMax}{0.8}
-\newcommand{\TwoMisFirstHiLo}{25}
+\newcommand{\TwoMisFirstHiLo}{22}
 \newcommand{\TwoMisFirstHiHi}{78}
 \newcommand{\KSweepList}{1, 2, 3, 4, 6, 8, and 14}
 \newcommand{\KSweepMax}{14}
-\newcommand{\KSweepCorrectLo}{84}
+\newcommand{\KSweepCorrectLo}{83}
 \newcommand{\KSweepCorrectHi}{88}
-\newcommand{\KSweepHeldBestK}{3}
-\newcommand{\KSweepHeldBestSiteDays}{60}
-\newcommand{\KSweepHeldBestCorrect}{78}
-\newcommand{\KSweepHeldMaxDays}{11}
+\newcommand{\KSweepHeldBestK}{2}
+\newcommand{\KSweepHeldBestSiteDays}{63}
 \newcommand{\KSweepHeldMaxSiteDays}{150}
-\newcommand{\KSweepHeldMaxCorrect}{87}
-\newcommand{\KSweepSameMaxDays}{9}
-\newcommand{\KSweepSameMaxSiteDays}{135}
-\newcommand{\KSweepLagMaxCorrect}{88}
+\newcommand{\KSweepLagMaxCorrect}{87}
 \newcommand{\KSweepLagMaxDays}{11}
 \newcommand{\KSweepLagMaxSiteDays}{150}
-\newcommand{\KSweepLagFourSiteDays}{80}
+\newcommand{\KSweepLagFourSiteDays}{75}

@@ -1,0 +1,11 @@
+case,sigma_factor,plan,median_zone_sd,max_zone_sd,min_separation,pairs_separable,greedy_site_days_all_pairs
+Gaussian at sigma_r 0.61/0.83 (design),1.0,all 15 x 7 d,0.6020,2.3959,2.3635,1.0000,38
+Gaussian at sigma_r 0.61/0.83 (design),1.0,greedy hot-spot (38 site-days),1.1099,5.0266,2.0114,1.0000,38
+t3-likelihood analysis,1.08,all 15 x 7 d,0.6501,2.5875,2.1884,1.0000,46
+t3-likelihood analysis,1.08,greedy hot-spot (38 site-days),1.1987,5.4287,1.8624,0.9341,46
+Gaussian LS analysis of t3 errors,1.5273,all 15 x 7 d,0.9193,3.6592,1.5475,0.9670,84
+Gaussian LS analysis of t3 errors,1.5273,greedy hot-spot (38 site-days),1.6952,7.6773,1.3169,0.7253,84
+"t-likelihood, fitted nu (5.6 plant/inlets, 3 upstream)",1.068/1.080,all 15 x 7 d,0.6477,2.5735,2.1890,1.0000,46
+"t-likelihood, fitted nu (5.6 plant/inlets, 3 upstream)",1.068/1.080,greedy hot-spot (38 site-days),1.1925,5.3828,1.8669,0.9341,46
+"Gaussian LS, fitted nu (5.6 plant/inlets, 3 upstream)",1.167/1.527,all 15 x 7 d,0.8947,3.2592,1.5569,0.9670,77
+"Gaussian LS, fitted nu (5.6 plant/inlets, 3 upstream)",1.167/1.527,greedy hot-spot (38 site-days),1.5907,6.3214,1.3664,0.7802,77

@@ -6,9 +6,9 @@ import pytest
 
 pyswmm = pytest.importorskip("pyswmm")
 
-from transport.network import check_dag  # noqa: E402
+from transport.network import Network, check_dag  # noqa: E402
 from transport.parcel import build_parcel_operator  # noqa: E402
-from transport.swmm_reader import read_network  # noqa: E402
+from transport.swmm_reader import prune_for_transport, read_network  # noqa: E402
 
 # A (5 L/s) -> B (wet well, ideal pump) -> C -> force main -> D -> OUT junction -> dummy -> O.
 # E (2 L/s) drains to D through R1, which is drawn D -> E, so SWMM reports negative flow.
@@ -109,9 +109,6 @@ def test_operator_on_read_network(run):
 def test_prune_for_transport():
     """A zero-flow link closing a loop is dropped, the weakest link of a flowing loop is cut, and a
     node that only takes in flow is removed with its lateral inflow reported."""
-    from transport.network import Network
-    from transport.swmm_reader import prune_for_transport
-
     t = np.arange(0.0, 600.0, 60.0)
     one = np.ones_like(t)
     # a -> b -> o; b -> a (dry); c <-> d loop into b (d -> c weak); e takes flow from a and ends there.

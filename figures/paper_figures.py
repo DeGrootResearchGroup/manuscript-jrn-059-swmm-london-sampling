@@ -1,9 +1,8 @@
 """Results figures for the backing paper (paper/figures/*.pdf).
 
 Each figure is drawn from the project's result files, never from typed numbers, in the same way
-as paper/make_paper_values.py. Colours are the first three categorical slots of the dataviz
-reference palette (blue, orange, aqua; validated all-pairs for colour-vision deficiency), with
-grey for context. Model or upstream results are blue, plant-only results orange.
+as paper/make_paper_values.py. The main colours are blue, orange, and aqua, chosen so that every
+pair stays distinct under the common forms of colour-vision deficiency, with grey for context. Model or upstream results are blue, plant-only results orange.
 
 Figures:
 - fig_hydraulics.pdf     modelled day-3 inflow at the plant against the plant's dry-day range
@@ -17,13 +16,13 @@ Figures:
 - fig_map_separability.pdf  per zone, how many other zones a single hot spot there is separable from,
                          for three plans (small multiples)
 - fig_map_uncertainty.pdf   per zone, the standard deviation of its log shedding factor for three plans
-- fig_localisation.pdf   probability of naming the hot zone against site-days (fixed plans, and adaptive campaigns
+- fig_localization.pdf   probability of naming the hot zone against site-days (fixed plans, and adaptive campaigns
                          over the number of upstream composites a day), site-days needed against upstream noise,
                          and campaign length against the number of upstream composites a day
 - fig_zones_onmarg.pdf   the ON-Marg alternative zoning and its candidate sites
 - fig_candidates.pdf     the wider pool of candidate sites by kind, and those the best minimax plan uses
-- fig_limits.pdf         hot zone named with 95 % confidence against the hot-spot factor and against the plant
-                         concentration with the laboratory's limits
+- fig_kappa.pdf          hot zone named with 95 % confidence against the hot-spot factor
+- fig_si_limits.pdf      the same against the plant concentration with the laboratory's limits (SI)
 - fig_example_campaign.pdf  one held-composite adaptive campaign day by day: each zone's probability of
                          being hot, and the composites analyzed each lab day
 - fig_mismatch.pdf       held campaigns when the truth departs from the analysis model: names right and
@@ -58,11 +57,21 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 sys.path.insert(0, str(ROOT))
 from figures.basemap import METRIC_CRS, draw_basemap, load_basemap  # noqa: E402
+from scenarios.common import OWN_SHARE, PLANT  # noqa: E402
 
 OUT = ROOT / "paper" / "figures"
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 GREY, INK, MUTED = "#8a8984", "#0b0b0b", "#52514e"
+PURPLE, GOLD = "#8e5bd6", "#c79a1a"
+# The four streams that reach the plant: the three arriving sewers and the Berkshire Village force main
+STREAMS = pd.Series({
+    "WT1420": ("Arriving sewer WT1420", "s", AQUA),
+    "OS2272": ("Arriving sewer OS2272", "D", PURPLE),
+    "WT2203": ("South (Westminster) inlet, WT2203", "^", ORANGE),
+    "WT6005": ("Berkshire Village force main, WT6005", "v", GOLD),
+})
 FULL_W, HALF_W = 6.5, 3.2  # inches, for a 6.5 in text block
+POOL_FIG_SITE_DAYS = 100  # fig_candidates.pdf marks the sites of the best minimax plan at this budget
 
 
 # Counts and plan labels that depend on the zoning are read from the results, as in
@@ -118,12 +127,12 @@ def ring(radii=(9, 14, 20, 28, 38, 50), n=8, centre=True):
     return offs
 
 
-def place_labels(ax, labels, obstacles, pad=1.5):
+def place_labels(ax, labels, obstacles, pad=1.5, avoid=()):
     """Place each label at the first of its offsets where it clears the point obstacles and the labels
     already placed, so that no label covers a marker or another label. Call it once the axes and the
     figure layout are final. labels: dicts with xy (data), text, kw (annotate arguments), offsets
     (points, tried in order) and leader (a thin line back to xy when the label is moved off it).
-    obstacles: (x, y, radius in points)."""
+    obstacles: (x, y, radius in points). avoid: artists (e.g. a legend) that no label may cover."""
     fig = ax.figure
     fig.canvas.draw()
     rend = fig.canvas.get_renderer()
@@ -132,6 +141,9 @@ def place_labels(ax, labels, obstacles, pad=1.5):
     for x, y, rad in obstacles:
         X, Y = ax.transData.transform((x, y))
         boxes.append((X - rad * k, Y - rad * k, X + rad * k, Y + rad * k))
+    for a in avoid:
+        e = a.get_window_extent(rend)
+        boxes.append((e.x0, e.y0, e.x1, e.y1))
 
     def extent(L, dx, dy):
         t = ax.annotate(L["text"], L["xy"], xytext=(dx, dy), textcoords="offset points", **L["kw"])
@@ -348,9 +360,9 @@ def fig_zones_plan():
 
 
 def fig_zones_onmarg():
-    """The ON-Marg alternative zoning (scenarios/equity/zoning_onm_material_merged/), as fig_zones_plan:
+    """The ON-Marg alternative zoning (scenarios/equity/zoning_onm_material/), as fig_zones_plan:
     zones labelled with their material resources score, and its candidate sites."""
-    Z = ROOT / "scenarios" / "equity" / "zoning_onm_material_merged"
+    Z = ROOT / "scenarios" / "equity" / "zoning_onm_material"
     zones = pd.read_csv(Z / "zones_proposed.csv", index_col="node")["zone"]
     summary = pd.read_csv(Z / "zones_summary.csv")
     score = summary.set_index("zone")["onm_material"]
@@ -374,7 +386,7 @@ def fig_candidates():
     k = pd.read_csv(E / "pool_min5000_flow" / "sites.csv")
     c = k[k["kept"].astype(bool)].set_index("node")["kind"]
     rel = pd.read_csv(E / "alternatives_relaxed.csv")
-    r = rel[(rel["case"] == "pool") & (rel["site_days"] == 100)].iloc[0]["plan"]
+    r = rel[(rel["case"] == "pool") & (rel["site_days"] == POOL_FIG_SITE_DAYS)].iloc[0]["plan"]
     used = dict(re.findall(r"(\w+) ([\d.]+)", r))
     fig, ax, N, wl, zl = zone_map(zones, summary)
     # Trunk maintenance holes come from the targeted search of equity_trunk_sites.py; each is labelled
@@ -399,11 +411,11 @@ def fig_candidates():
         if nodes:  # a kind with no site in the pool (e.g. a trunk site below the floor) gets no legend entry
             handles.append(Line2D([], [], marker=m, color="w", markeredgecolor=INK, markersize=5, label=lab))
     handles.append(Line2D([], [], marker="o", color="w", markerfacecolor=INK, markeredgecolor=INK, markersize=5,
-                          label="used by the best minimax plan, 100 site-days"))
+                          label="used by the best fair plan, 100 site-days"))
     # Upper right, where the map is empty: the sites along the south trunk reach down to the lower left.
-    ax.legend(handles=wl + handles, loc="upper right", fontsize=6.0, frameon=True, facecolor="white",
-              edgecolor="none", framealpha=0.9)
-    place_labels(ax, zl, obstacles)
+    leg = ax.legend(handles=wl + handles, loc="upper right", fontsize=6.0, frameon=True, facecolor="white",
+                    edgecolor="none", framealpha=0.9)
+    place_labels(ax, zl, obstacles, avoid=[leg])
     fig.savefig(OUT / "fig_candidates.pdf")
     plt.close(fig)
 
@@ -415,22 +427,33 @@ def fig_representation():
     zones = [str(z) for z in d["zones"]]
     W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=sites, columns=zones).drop(columns="rest")
     share = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv").set_index("zone")["share"]
-    z = list(W.columns)[::-1]
+    streams = STREAMS[[s for s in STREAMS.index if s in W.index]]
+    # Zones grouped by the stream that carries most of each zone's sewage (share times mean flow), in the order
+    # of STREAMS, top to bottom
+    q = pd.Series(d["Q_mean"], index=sites)
+    main = W.loc[streams.index].mul(q[streams.index], axis=0).idxmax()
+    z = sorted(W.columns, key=lambda zz: (list(streams.index).index(main[zz]), zz))[::-1]
     y = np.arange(len(z))
-    fig, ax = plt.subplots(figsize=(HALF_W * 1.25, 2.8))
+    fig, ax = plt.subplots(figsize=(HALF_W * 1.25, 3.0))
     grid(ax, "x")
     for i, zz in enumerate(z):
-        ax.plot([0, max(W.loc[["WT2203", "WT1420"], zz].max(), share[zz]) * 100], [i, i], color="#efeeea", lw=0.6,
+        ax.plot([0, max(W.loc[streams.index, zz].max(), share[zz]) * 100], [i, i], color="#efeeea", lw=0.6,
                 zorder=1)
+    for i in range(1, len(z)):  # a rule between the groups
+        if main[z[i]] != main[z[i - 1]]:
+            ax.axhline(i - 0.5, color=GREY, lw=0.4, ls=(0, (2, 2)), zorder=1)
     ax.scatter(share[z] * 100, y, s=42, facecolor="white", edgecolor=MUTED, linewidths=1.2, zorder=3,
                label="Population share")
-    ax.scatter(W.loc["WT6011", z] * 100, y, s=14, color=BLUE, zorder=4, label="Plant (WT6011)")
-    ax.scatter(W.loc["WT2203", z] * 100, y, s=16, marker="^", color=ORANGE, zorder=4, label="South (Westminster) inlet, WT2203")
-    ax.scatter(W.loc["WT1420", z] * 100, y, s=16, marker="s", color=AQUA, zorder=4, label="Inlet WT1420")
+    ax.scatter(W.loc[PLANT, z] * 100, y, s=14, color=BLUE, zorder=4, label=f"Plant ({PLANT})")
+    for s, (label, marker, colour) in streams.items():
+        w = W.loc[s, z]
+        keep = w > 0.005  # a stream gets a marker only for the zones it carries
+        ax.scatter(w[keep] * 100, y[keep.to_numpy()], s=18, marker=marker, color=colour, edgecolor="white",
+                   linewidths=0.4, zorder=4, label=label)  # the white edge parts overlapping markers
     ax.set_yticks(y, z)
     ax.set_xlabel("Share of the 24 h composite or of the population (%)")
     ax.set_xlim(-0.8, None)  # the 0 % markers clear the axis
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.17), ncol=2, fontsize=6.5, handletextpad=0.3)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.15), ncol=2, fontsize=6.5, handletextpad=0.3)
     fig.savefig(OUT / "fig_representation.pdf")
     plt.close(fig)
 
@@ -456,10 +479,10 @@ def fig_design():
         ax.scatter(d.loc[~new, "site_days"], d.loc[~new, y] * scale, s=11, facecolor="white", edgecolor=BLUE,
                    linewidths=0.8, zorder=4)
 
-    def legend(ax, extra, **kw):
-        ax.legend(handles=[Line2D([], [], color=BLUE, marker="o", ms=3.3, label="Greedy plan, new site"),
+    def legend(fig, extra, **kw):
+        fig.legend(handles=[Line2D([], [], color=BLUE, marker="o", ms=3.3, label="New site"),
                            Line2D([], [], color=BLUE, marker="o", ms=3.3, mfc="white", mew=0.8,
-                                  label="Greedy plan, repeat day")] + extra, fontsize=6.5, **kw)
+                                  label="Repeat day")] + extra, fontsize=6.5, **kw)
 
     plant_h = Line2D([], [], ls="", marker="D", ms=4.5, color=ORANGE, label="Plant and arriving sewers only")
     fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W, 2.4))
@@ -473,7 +496,6 @@ def fig_design():
     a.set_xlabel("Site-days")
     a.set_ylabel("Zone contrasts identified (rank)")
     a.set_ylim(-0.5, ncontr + 1.5)
-    legend(a, [plant_h], loc="center right")
     panel(a, "a")
     # (b) hot-spot discrimination, greedy plan for separation
     greedy_path(b, hot, "pairs_separable", 100)
@@ -483,12 +505,14 @@ def fig_design():
     b.set_ylabel("Zone pairs separable (%)")
     b.set_ylim(-3, 105)
     b.set_xlim(0, max(hot["site_days"].max(), 25) + 1)
-    legend(b, [plant_h, Line2D([], [], ls="", marker="s", ms=4.5, color=AQUA,
-                               label=f"All {n_sites} sites, 1 day each")], loc="lower right")
     panel(b, "b")
     a.set_xlim(0, plant["site_days"].max() + 2)
     fig.tight_layout(w_pad=2)
-    fig.savefig(OUT / "fig_design.pdf")
+    # One legend for both panels (the same marks), above them.
+    legend(fig, [plant_h, Line2D([], [], ls="", marker="s", ms=4.5, color=AQUA,
+                                 label=f"All {n_sites} sites, 1 day each (b)")],
+           loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, handlelength=1.8, columnspacing=1.2)
+    fig.savefig(OUT / "fig_design.pdf", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -535,7 +559,7 @@ def fig_noise():
 
 # ---------------------------------------------------------------------------------------------
 # Zone maps: one network drawing, coloured by a per-zone value, as small multiples over plans.
-SEQ_BLUE = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]  # palette 250..700 (visible on white)
+SEQ_BLUE = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]  # light to dark, one hue (the lightest still visible on white)
 NOT_IDENT = "#d9d8d4"
 
 
@@ -602,8 +626,8 @@ class ZoneMap:
 def fig_noise_tails():
     # The observed post-switch residuals about the leave-one-out trend against what the fitted Student-t
     # and a normal with the same median absolute deviation predict for them after the same trend removal
-    # (scenarios/review/noise_scaling.py: noise_tails*.csv).
-    R = ROOT / "scenarios" / "review"
+    # (scenarios/noise_scaling.py: noise_tails*.csv).
+    R = ROOT / "scenarios" / "odm"
     res = pd.read_csv(R / "noise_tails_residuals.csv")
     ref = pd.read_csv(R / "noise_tails_reference.csv")
     fits = pd.read_csv(R / "noise_tails.csv")
@@ -622,7 +646,8 @@ def fig_noise_tails():
         ax.plot(d.x, d.normal, color=ORANGE, ls=(0, (4, 2)), zorder=3)
         ax.text(0.02, 0.97, f"{len(r)} days\n{lab_t}\n90 % range {h.nu_lo90:.1f}–{h.nu_hi90:.1f}",
                 transform=ax.transAxes, ha="left", va="top", fontsize=6.5, color=MUTED)
-        ax.set_yscale("log"); ax.set_ylim(2e-3, 2); ax.set_xlim(-4, 4)
+        ax.set_yscale("log"); ax.set_ylim(2e-3, 12); ax.set_xlim(-4, 4)
+        ax.set_yticks([1e-2, 1e-1, 1])  # headroom above 1 keeps the note clear of the bars
         ax.set_xlabel("Residual (ln concentration)"); ax.set_ylabel("Density" if j == 0 else "")
         ax.set_title(title, loc="left", color=INK)
         panel(ax, "ab"[j])
@@ -659,7 +684,7 @@ def fig_zone_maps():
     # Map 1: separability of a single hot spot in each zone.
     panels = [("WWTP_7_days", "(a) Plant only, 7 days", {"WT6011": 7}),
               ("inlets_7_days_each", "(b) Arriving sewers, 7 days each", {"WT2203": 7, "WT1420": 7, "OS2272": 7}),
-              ("greedy_hotspot", f"(c) Greedy plan, {sum(hot_plan.values())} site-days", hot_plan)]
+              ("greedy_hotspot", f"(c) Separation plan, {sum(hot_plan.values())} site-days", hot_plan)]
     nz = len(zm.summary) - 1
     cmap = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
     norm = BoundaryNorm(np.arange(-0.5, nz), cmap.N)
@@ -685,7 +710,7 @@ def fig_zone_maps():
     gr = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy.csv")
     first_full = gr[gr["rank"] == gr["rank"].max()].index[0]
     full_sites = {"WT6011": 1} | {r.plan.split("+")[1]: 1 for r in gr.iloc[:first_full + 1].itertuples()}
-    panels = [("WWTP + inlets, 7 days", "(a) Plant and inlets, 7 days each",
+    panels = [("WWTP + inlets, 7 days", "(a) Plant and arriving sewers, 7 days each",
                {"WT6011": 7, "WT2203": 7, "WT1420": 7, "OS2272": 7}),
               (full, f"(b) {len(full_sites)} sites, 1 day each", full_sites),
               (f"all {len(sites)} sites, 7 days", f"(c) All {len(sites)} sites, 7 days each", {s: 7 for s in sites})]
@@ -705,14 +730,112 @@ def fig_zone_maps():
     plt.close(fig)
 
 
+SPLIT_SHARE_MIN = 0.01  # fig_zone_tree draws a split flow into another zone's outlet from this share of its composite
+
+
+def fig_zone_tree():
+    """(a) Which zone drains into which on the drainage tree, with the plant at the bottom, and the flow that a
+    split (or a pipe flowing against its drawn direction) sends into another zone's outlet. (b) The zone the
+    best guess names when each zone is hot, for the separation plan, with normal errors, no background, and
+    kappa known (localization_confusion_<plan>.csv; rows sum to one)."""
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import FancyArrowPatch
+    from scenarios.propose_zones import zone_parents
+    parent = zone_parents()
+    d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
+    W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=[str(s) for s in d["sites"]], columns=[str(z) for z in d["zones"]])
+    cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv", index_col="zone")["cut_node"]
+    through = {z: not W.loc[cut[z], z] > OWN_SHARE for z in parent}
+    kids: dict[str, list] = {}
+    for z, p in parent.items():
+        kids.setdefault(p, []).append(z)
+
+    def ancestors(z):
+        out = []
+        while z in parent:
+            z = parent[z]; out.append(z)
+        return out
+
+    # Leaves left to right; zone Z01 goes on the right of Z07's branches, next to Z12, so that the split
+    # arrows between Z07, Z01, and Z12 are short.
+    child_order = {"Z07": ["Z06", "Z03", "Z01"]}
+    roots = ["Z11", "Z07", "Z12", "Z14"]
+    assert sorted(roots) == sorted(kids["plant"])
+    pos, leaf = {}, [0]
+
+    def place(z, depth):
+        ch = child_order.get(z, sorted(kids.get(z, [])))
+        for c in ch:
+            place(c, depth + 1)
+        x = np.mean([pos[c][0] for c in ch]) if ch else leaf[0]
+        if not ch:
+            leaf[0] += 1
+        pos[z] = (x, depth)
+
+    for z in roots:
+        place(z, 1)
+    pos["plant"] = (np.mean([pos[z][0] for z in roots]), 0)
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W, 2.9), gridspec_kw=dict(width_ratios=[1.25, 1]))
+    a.axis("off")
+    for z, p in parent.items():
+        a.add_patch(FancyArrowPatch(pos[z], pos[p], arrowstyle="-|>", mutation_scale=7, color=MUTED, lw=0.9,
+                                    shrinkA=9, shrinkB=9, zorder=2))
+    for z in parent:
+        for y in parent:
+            if y != z and parent[y] != z and z not in ancestors(y) and W.loc[cut[z], y] >= SPLIT_SHARE_MIN:
+                a.add_patch(FancyArrowPatch(pos[y], pos[z], arrowstyle="-|>", mutation_scale=6, color=GREY, lw=0.7,
+                                            ls=(0, (3, 2)), shrinkA=9, shrinkB=9, connectionstyle="arc3,rad=-0.3",
+                                            zorder=1))
+    for z, (x, y) in pos.items():
+        if z == "plant":
+            a.scatter([x], [y], s=70, marker="*", color=INK, zorder=4)
+            a.text(x + 0.3, y, "plant", va="center", fontsize=7, color=INK)
+            continue
+        a.text(x, y, z, fontsize=6.5, color=INK, ha="center", va="center", zorder=4,
+               bbox=dict(boxstyle="round,pad=0.25", facecolor="#eef3fb" if through[z] else "white",
+                         edgecolor=BLUE if through[z] else MUTED, lw=0.7, ls="--" if through[z] else "-"))
+    xs = [p[0] for p in pos.values()]; ys = [p[1] for p in pos.values()]
+    a.set_xlim(min(xs) - 0.6, max(xs) + 0.6); a.set_ylim(-0.4, max(ys) + 0.4)
+    a.legend(handles=[Line2D([], [], color=MUTED, lw=0.9, label="drains into (largest flow at each split)"),
+                      Line2D([], [], color=GREY, lw=0.7, ls=(0, (3, 2)), label="smaller branch of a split, or a reversed pipe"),
+                      Line2D([], [], ls="", marker="s", ms=6, mfc="#eef3fb", mec=BLUE, label="pass-through zone")],
+             loc="upper center", bbox_to_anchor=(0.5, -0.02), fontsize=6, ncol=1, handlelength=2)
+    panel(a, "a")
+
+    fx = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_fixed.csv")
+    sep = fx[fx.plan.str.startswith("greedy hot-spot")].iloc[-1].plan
+    c = pd.read_csv(ROOT / "scenarios" / "greenway" / f"localization_confusion_{sep.replace(' ', '_').replace(',', '')}.csv",
+                    index_col=0)
+    cmap = LinearSegmentedColormap.from_list("share", ["#ffffff"] + SEQ_BLUE)
+    im = b.imshow(c.to_numpy(), cmap=cmap, vmin=0, vmax=1)
+    b.set_xticks(range(len(c)), list(c.columns), rotation=90, fontsize=6)
+    b.set_yticks(range(len(c)), list(c.index), fontsize=6)
+    b.tick_params(length=0)
+    for sp in b.spines.values():
+        sp.set_visible(False)
+    for i, z in enumerate(c.index):  # outline the zones next to the hot one on the tree
+        for j, y in enumerate(c.columns):
+            if parent.get(z) == y or parent.get(y) == z:
+                b.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE, lw=0.6))
+    b.set_xlabel("Zone named (best guess)")
+    b.set_ylabel("Zone that is hot")
+    cb = fig.colorbar(im, ax=b, fraction=0.046, pad=0.03)
+    cb.set_label("Share of runs", fontsize=7); cb.outline.set_visible(False)
+    panel(b, "b")
+    fig.tight_layout(w_pad=1.5)
+    fig.savefig(OUT / "fig_zone_tree.pdf")
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------------------------------
-def fig_localisation():
+def fig_localization():
     g_ = ROOT / "scenarios" / "greenway"
-    fx = pd.read_csv(g_ / "localisation_fixed.csv")
-    ad = pd.read_csv(g_ / "localisation_adaptive.csv").sort_values("K")  # same-day results, K up to every upstream site
-    lg = pd.read_csv(g_ / "localisation_adaptive_lag.csv")
+    fx = pd.read_csv(g_ / "localization_fixed.csv")
+    ad = pd.read_csv(g_ / "localization_adaptive.csv").sort_values("K")  # same-day results, K up to every upstream site
+    lg = pd.read_csv(g_ / "localization_adaptive_lag.csv")
     held = lg[(lg["mode"] == "held") & (lg.case == "realistic")].sort_values("K")
-    sw = pd.read_csv(g_ / "localisation_sigma_sweep.csv")
+    sw = pd.read_csv(g_ / "localization_sigma_sweep.csv")
     g = fx[fx.plan.str.startswith("greedy hot-spot")]
     al = fx[fx.plan.str.startswith("all ")]
     pl = fx[fx.plan.str.startswith(("plant", "inlets"))]
@@ -721,13 +844,13 @@ def fig_localisation():
     a = fig.add_subplot(gs[0, :]); b = fig.add_subplot(gs[1, 0]); c = fig.add_subplot(gs[1, 1])
     for ax in (a, b, c):
         grid(ax)
-    a.plot(g.site_days, 100 * g.correct_mean, color=BLUE, marker="o", ms=2.5, label="Greedy (2σ pairs), Gaussian")
+    a.plot(g.site_days, 100 * g.correct_mean, color=BLUE, marker="o", ms=2.5, label="Separation plan, Gaussian")
     a.plot(al.site_days, 100 * al.correct_mean, color=AQUA, marker="s", ms=4, label="All sites 1–14 d, Gaussian")
-    a.scatter(pl.site_days, 100 * pl.correct_mean, s=28, marker="D", color=ORANGE, zorder=5, label="Plant or inlets, 7 d")
-    fr = pd.read_csv(g_ / "localisation_fixed_robust.csv")
+    a.scatter(pl.site_days, 100 * pl.correct_mean, s=28, marker="D", color=ORANGE, zorder=5, label="Plant or arriving sewers, 7 d")
+    fr = pd.read_csv(g_ / "localization_fixed_robust.csv")
     fr = fr[fr.analysis == "robust"]
     a.scatter(fr.site_days, 100 * fr.correct, s=26, marker="o", facecolor="none", edgecolor=BLUE, lw=1, zorder=7,
-              label="Fixed, realistic + robust")
+              label="Fixed, heavy tails + background")
     a.plot(ad.site_days_median, 100 * ad.correct, color=INK, marker="*", ms=6, lw=1.1, zorder=8,
            label="Adaptive, same-day results")
     a.plot(held.site_days_median, 100 * held.correct, color=ORANGE, marker="*", ms=6, mfc="white", lw=1.1, zorder=8,
@@ -753,7 +876,7 @@ def fig_localisation():
     a.legend(loc="upper left", fontsize=6.5, frameon=False, handlelength=1.8)
     panel(a, "a")
     up = sw[sw.noise.str.startswith("upstream")]
-    b.plot(up.sigma_upstream, up.greedy_all_pairs_site_days, color=BLUE, marker="o", ms=3, label="Fixed plan, all pairs ≥ 2σ")
+    b.plot(up.sigma_upstream, up.greedy_all_pairs_site_days, color=BLUE, marker="o", ms=3, label="Separation plan")
     b.plot(up.sigma_upstream, up.adaptive_K2_site_days_median, color=INK, marker="*", ms=7, label="Adaptive, same-day, K = 2")
     b.axvline(float(yaml.safe_load(open(ROOT / "config" / "params.yaml"))["noise"]["sigma_ln_upstream"]), color=MUTED,
               lw=0.6, ls=":")
@@ -773,7 +896,7 @@ def fig_localisation():
     c.set_ylim(0, None)
     panel(c, "c")
     fig.tight_layout(h_pad=1.5, w_pad=2)
-    fig.savefig(OUT / "fig_localisation.pdf")
+    fig.savefig(OUT / "fig_localization.pdf")
     plt.close(fig)
 
 def fig_equity():
@@ -785,14 +908,14 @@ def fig_equity():
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=d["sites"], columns=d["zones"])
     cut = pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv", index_col="zone")["cut_node"]
-    own = pd.Series({z: W.loc[cut[z], z] > 0.99 for z in zs.index})
+    own = pd.Series({z: W.loc[cut[z], z] > OWN_SHARE for z in zs.index})
     st = pd.read_csv(E / "minimax_steps.csv")
     rx = pd.read_csv(E / "minimax_relaxed.csv")
     c2 = pd.read_csv(E / "constrained_steps_r2.csv")
     fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W, 2.5))
     for ax in (a, b):
         grid(ax)
-    for m, col, lab in ((own, AQUA, "Zone with its own site"), (~own, BLUE, "Zone resolved by differencing")):
+    for m, col, lab in ((own, AQUA, "Zone with its own site"), (~own, BLUE, "Pass-through zone")):
         z = zs.index[m.to_numpy()]
         a.scatter(zi.loc[z, "onm_material"], zs[z], s=22, color=col, label=lab, zorder=3)
     zone_labels = [dict(xy=(zi.loc[z, "onm_material"], zs[z]), text=z, leader=True,
@@ -806,7 +929,7 @@ def fig_equity():
     a.set_xlabel("Zone ON-Marg material resources score")
     a.set_ylabel("Zone SD, first full-rank plan")
     panel(a, "a")
-    for plan, col, lab in (("Ds", BLUE, "$D_s$"), ("minimax", AQUA, "Minimax")):
+    for plan, col, lab in (("Ds", BLUE, "Precision"), ("minimax", AQUA, "Fair")):
         q = st[st.plan == plan]
         b.plot(q.site_days, q.max_sd, color=col, label=f"{lab}, worst zone")
         b.plot(q.site_days, q.min_sd, color=col, lw=0.8, ls="--", label=f"{lab}, best zone")
@@ -834,10 +957,11 @@ def fig_equity():
 
 
 def fig_limits():
-    """(a) Hot zone named with 95 % confidence against the hot-spot factor (greenway_adaptive_lag.py --kappa);
-    (b) the same against the plant concentration, with the laboratory's limits (greenway_detection.py)."""
+    """Hot zone named with 95 % confidence against the hot-spot factor (greenway_adaptive_lag.py --kappa),
+    fig_kappa.pdf in the main text; and the same against the plant concentration, with the laboratory's
+    limits (greenway_detection.py), fig_si_limits.pdf in the SI."""
     G = ROOT / "scenarios" / "greenway"
-    k = pd.read_csv(G / "localisation_kappa.csv")
+    k = pd.read_csv(G / "localization_kappa.csv")
     d = pd.read_csv(G / "detection.csv")
     d["plant_conc"] = d.plant_conc.astype(float)
     lq = G / "detection_loq_only.csv"
@@ -847,8 +971,9 @@ def fig_limits():
     greedy = plan_named(d.plan, r"greedy hot-spot, \d+ site-days")
     plans = (("adaptive, held, K=2", INK, "*", 8, "Adaptive, held samples, 2 a day"),
              (f"all {n_sites} sites, 7 days", AQUA, "s", 4, f"All {n_sites} sites, 7 days"),
-             (greedy, BLUE, "o", 3.5, "Greedy plan, " + greedy.split(", ")[1]))
-    fig, (a, b) = plt.subplots(1, 2, figsize=(FULL_W, 2.6))
+             (greedy, BLUE, "o", 3.5, "Separation plan, " + greedy.split(", ")[1]))
+    fa, a = plt.subplots(figsize=(HALF_W + 0.4, 2.6))
+    fb, b = plt.subplots(figsize=(HALF_W + 0.4, 2.6))
     for ax in (a, b):
         grid(ax)
     for plan, col, mk, ms, lab in plans:
@@ -864,7 +989,6 @@ def fig_limits():
     a.set_ylabel("Named correctly, 95 % confidence (%)")
     a.set_ylim(0, 102)
     a.legend(loc="upper left", fontsize=5.5, handlelength=2)
-    panel(a, "a")
     gr = lv.loc["GRWY"]
     xmax, xnl = 16000, 32000  # last finite level; position of the no-limit points
     b.axvspan(gr.q05, xmax * 1.25, color=GREY, alpha=0.15, lw=0)
@@ -885,17 +1009,19 @@ def fig_limits():
             b.plot(q.plant_conc.astype(float), 100 * q.confident, color=col, lw=0.8, ls="--")
     if lq.exists():
         b.plot([], [], color=MUTED, ls="--", lw=0.8, label="sLOQ only")
-        b.legend(loc="upper right", fontsize=5.5)
+        b.legend(loc="center right", bbox_to_anchor=(1.0, 0.52), fontsize=5.5, frameon=False)
     b.set_xscale("log")
     b.set_xlim(240, xnl * 1.3)
     b.set_xticks([300, 1000, 3000, 10000, xnl], ["300", "1,000", "3,000", "10,000", "no\nlimits"])
     b.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    b.set_xlabel("Plant N1 concentration under uniform shedding (gc/L)")
+    b.set_xlabel("Plant N1 concentration under\nuniform shedding (gc/L)")
     b.set_ylim(0, 102)
-    panel(b, "b")
-    fig.tight_layout(w_pad=2)
-    fig.savefig(OUT / "fig_limits.pdf")
-    plt.close(fig)
+    for f in (fa, fb):
+        f.tight_layout()
+    fa.savefig(OUT / "fig_kappa.pdf")
+    fb.savefig(OUT / "fig_si_limits.pdf")
+    plt.close(fa)
+    plt.close(fb)
 
 
 def fig_example_campaign(tag: str = ""):
@@ -934,7 +1060,7 @@ def fig_example_campaign(tag: str = ""):
     a1.set_ylabel("Probability that the zone is hot\n(each morning)")
     panel(a1, "a")
     plant = "WT6011"
-    inlets = {"WT2203", "WT1420"}
+    arriving = {"WT2203", "WT1420", "OS2272"}  # the arriving sewers (the fourth stream is the WT6005 force main)
     first = an.groupby("site").lab_day.min()
     used = [plant] + [s for s in first.sort_values(kind="stable").index if s != plant]
     used = [plant] + sorted(used[1:], key=lambda s: (an.loc[an.site == s, share_col].iloc[0] > 0.01, first[s]))
@@ -951,7 +1077,7 @@ def fig_example_campaign(tag: str = ""):
         a2.text(1.01, row[s], f"{100 * share:.0f} %", transform=a2.get_yaxis_transform(), va="center",
                 fontsize=6.5, color=ORANGE if share > 0.01 else MUTED)
     a2.text(1.01, -0.9, f"from {hot}", transform=a2.get_yaxis_transform(), va="center", fontsize=6.5, color=MUTED)
-    a2.set_yticks(range(len(used)), [f"{s} (plant)" if s == plant else f"{s} (inlet)" if s in inlets else s
+    a2.set_yticks(range(len(used)), [f"{s} (plant)" if s == plant else f"{s} (arriving sewer)" if s in arriving else s
                                      for s in used])
     a2.invert_yaxis()
     a2.set_xlabel("Day of campaign")
@@ -969,15 +1095,15 @@ def fig_mismatch():
     # Held campaigns with K = 2 when the simulated truth departs from the analysis model
     # (scenarios/greenway_adaptive_lag.py --mismatch and --mismatch-cautious).
     g = ROOT / "scenarios" / "greenway"
-    d = pd.read_csv(g / "localisation_mismatch.csv")
-    c = pd.read_csv(g / "localisation_mismatch_cautious.csv")
+    d = pd.read_csv(g / "localization_mismatch.csv")
+    c = pd.read_csv(g / "localization_mismatch_cautious.csv")
     src = (ROOT / "scenarios" / "greenway_adaptive.py").read_text()
     tau_a = float(re.search(r"^TAU_A = ([\d.]+)", src, re.M).group(1))
     tau_c = float(re.search(r"^TAU_CAUTIOUS = ([\d.]+)", src, re.M).group(1))
     kappas = sorted(d.kappa.unique())
-    cols = dict(zip(kappas, ["#a9c8ee", "#5f97da", "#2a5ea8", "#0e2f5c"]))
+    cols = dict(zip(kappas, ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]))
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 2.4))
-    for ax, metric, ylab, letter in ((axes[0], "correct_given_localised", "Names that are right (%)", "a"),
+    for ax, metric, ylab, letter in ((axes[0], "correct_given_localized", "Names that are right (%)", "a"),
                                      (axes[1], "correct", "Campaigns that name\nthe right zone (%)", "b")):
         grid(ax)
         for k in kappas:
@@ -992,7 +1118,7 @@ def fig_mismatch():
     grid(ax)
     for k in kappas:
         q = d[(d.kappa == k) & (d.tau == tau_a)].sort_values("bias")
-        ax.plot(q.bias, 100 * q.correct_given_localised, color=cols[k], marker="o", ms=2.5, lw=1.2)
+        ax.plot(q.bias, 100 * q.correct_given_localized, color=cols[k], marker="o", ms=2.5, lw=1.2)
     ax.set_xlabel("Site bias (log standard deviation)"); ax.set_ylabel("Names that are right (%)")
     ax.set_ylim(0, 102); ax.set_xticks(sorted(d.bias.unique()))
     panel(ax, "c")
@@ -1011,9 +1137,9 @@ def fig_mismatch():
 # stopping level; "set named right" is a named set equal to the true set of hot zones.
 def fig_two_zone_kappa():
     """Hot zones named against the hot-spot factor, with one and two hot zones in the truth (--kappa)."""
-    d = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_kappa_multi.csv")
+    d = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_kappa_multi.csv")
     plans = [("adaptive", INK, "*", 6, "Adaptive, held samples"), ("all ", AQUA, "s", 3, "All sites, 7 d"),
-             ("greedy", BLUE, "o", 3, "Greedy hot-spot plan")]
+             ("greedy", BLUE, "o", 3, "Separation plan")]
     taus = sorted(d.tau.unique())
     styles = dict(zip(taus, ["-", (0, (3, 2))]))
     fig, axes = plt.subplots(2, 2, figsize=(FULL_W, 4.2), sharex=True, sharey=True)
@@ -1048,8 +1174,8 @@ def fig_two_zone_kappa():
 
 def fig_two_zone_stress():
     """Held-out stress tests of the same-day adaptive campaign with K = 2 (--stress)."""
-    s = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_stress_multi.csv")
-    a = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_multi.csv")
+    s = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_adaptive_stress_multi.csv")
+    a = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_adaptive_multi.csv")
     s = pd.concat([a[a.K == 2], s], ignore_index=True)
     s = s[s.case != "no hot spot"]
     labels = [c[0].upper() + c[1:] for c in s.case]
@@ -1064,9 +1190,9 @@ def fig_two_zone_stress():
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel("Campaigns (%)")
-    null = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_adaptive_stress_multi.csv")
+    null = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_adaptive_stress_multi.csv")
     null = null[null.case == "no hot spot"].iloc[0]
-    ax.text(1.0, -0.25, f"With no hot spot, {100 * null.false_localisation:.1f} % of campaigns name a set",
+    ax.text(1.0, -0.25, f"With no hot spot, {100 * null.false_localization:.1f} % of campaigns name a set",
             transform=ax.transAxes, ha="right", va="top", fontsize=6.5, color=MUTED)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=6.5, frameon=False)
     fig.tight_layout()
@@ -1076,11 +1202,11 @@ def fig_two_zone_stress():
 
 def fig_two_zone_mismatch():
     """Held campaigns with K = 2 and one hot zone when the truth departs from the analysis model (--mismatch)."""
-    d = pd.read_csv(ROOT / "scenarios" / "greenway" / "localisation_mismatch_multi.csv")
+    d = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_mismatch_multi.csv")
     src = (ROOT / "scenarios" / "greenway_adaptive.py").read_text()
     tau_a = float(re.search(r"^TAU_A = ([\d.]+)", src, re.M).group(1))
     kappas = sorted(d.kappa.unique())
-    cols = dict(zip(kappas, ["#a9c8ee", "#5f97da", "#2a5ea8", "#0e2f5c"]))
+    cols = dict(zip(kappas, ["#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]))
     fig, axes = plt.subplots(1, 3, figsize=(FULL_W, 2.4))
     for ax, metric, ylab, letter in ((axes[0], "first_correct_given_named", "First zones named\nthat are right (%)", "a"),
                                      (axes[1], "first_correct", "Campaigns whose first zone\nnamed is right (%)", "b")):
@@ -1115,7 +1241,7 @@ def fig_example_campaign_multi():
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    figs = (fig_hydraulics, fig_representation, fig_design, fig_noise, fig_noise_tails, fig_zones_plan, fig_zone_maps, fig_localisation,
+    figs = (fig_hydraulics, fig_representation, fig_design, fig_noise, fig_noise_tails, fig_zones_plan, fig_zone_maps, fig_zone_tree, fig_localization,
             fig_example_campaign, fig_mismatch, fig_equity, fig_zones_onmarg, fig_candidates, fig_limits,
             fig_two_zone_kappa, fig_two_zone_stress, fig_example_campaign_multi, fig_two_zone_mismatch)
     only = set(sys.argv[1:])

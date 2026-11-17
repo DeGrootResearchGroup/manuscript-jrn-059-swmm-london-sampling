@@ -1,15 +1,16 @@
 """An equity-informed alternative zoning: zone cuts chosen on the
 sewer graph so that zones differ as much as possible in a socio-economic indicator, instead of by
 trunk connection and population alone. The main trunk zoning is unchanged; this writes an
-alternative beside it. The onm_material zoning, with its smallest zone merged by
-equity_zoning_merge.py, is the alternative zoning compared in equity_alternatives.py.
+alternative beside it. The onm_material zoning (LO = 5 %) is the
+alternative zoning compared in equity_alternatives.py; the runs with LO = 3 % and 2 % give the R^2
+values of the smaller lower bounds quoted in the paper.
 
 Cut rule (the drainage trees, eligible cut nodes, and zone membership of scenarios/propose_zones.py,
 with a different objective): each sampled sewer arriving at the plant is cut on its own, and a zone
 is a cut node plus everything upstream of it down to the next cut, so each zone drains out through
 its one cut node; what the cuts leave of each arriving sewer is its own zone, cut at the sewer's
 sampled site. The cuts solve the p-regions problem (Duque, Church and Middleton, 2011) exactly, as a
-mixed-integer linear programme (scipy's HiGHS): ZONE_COUNT zones, each LO to HI of the catchment
+mixed-integer linear program (scipy's HiGHS): ZONE_COUNT zones, each LO to HI of the catchment
 population, that minimize the within-zone heterogeneity sum_{i<j same zone} p_i p_j (x_i - x_j)^2 over the
 units i of the tree contracted to the candidate cuts (each unit: the people that drain to it first,
 p_i, and their mean indicator x_i). On a tree, units i and j share a zone exactly when no cut lies on
@@ -22,11 +23,17 @@ pipe_population, with each block taking its DA's value).
 Score of a zoning: R^2, the share of the person-level variance of the DA indicator that lies between
 zones (1 = zones perfectly uniform inside).
 
-Outputs in scenarios/equity/zoning_<indicator>/: zones_proposed.csv and zones_summary.csv in the same
-format as scenarios/zones/ (so the design scripts can read them), and comparison.txt.
-
-Run: python scenarios/equity/equity_zoning.py [lim_at|onm_material] [LO]
-(LO: smallest zone as a share of the catchment population, default 0.05)
+Reads: the network and block allocation through hydraulics/greenway_data.py,
+hydraulics/greenway/node_loading.csv, scenarios/zones/zones_proposed.csv and zones_summary.csv, and the
+DA indicator (onm_material: scenarios/equity/indices/on_marg_2021/index-on-marg.xlsx, not distributed,
+see data/README.md; lim_at: scenarios/equity/da_indicators.csv from equity_explore.py).
+Writes scenarios/equity/zoning_<indicator>/ (with the suffix _lo<LO> when LO is not 0.05):
+zones_proposed.csv and zones_summary.csv in the same format as scenarios/zones/ (so the design scripts
+can read them), and comparison.txt (read by paper/make_paper_values.py for onm_material at LO = 0.05,
+0.03, and 0.02).
+Run: python scenarios/equity/equity_zoning.py [onm_material|lim_at] [LO]
+(default onm_material and 0.05; LO is the smallest zone as a share of the catchment population). The
+paper uses the runs onm_material, onm_material 0.03, and onm_material 0.02 (each about a minute).
 """
 
 import sys
@@ -199,4 +206,4 @@ def main(name: str, lo: float = LO) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "lim_at", float(sys.argv[2]) if len(sys.argv) > 2 else LO)
+    main(sys.argv[1] if len(sys.argv) > 1 else "onm_material", float(sys.argv[2]) if len(sys.argv) > 2 else LO)

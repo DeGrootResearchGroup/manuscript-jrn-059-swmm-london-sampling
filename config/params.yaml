@@ -7,20 +7,17 @@
 
 hydraulics:
   outlet: WT6011
-  samplers: [WT6011, OK0329, OK0070]
-  n_days: 3                  # repeated diurnal loading; day 3 is analysed
-  analysis_day: 3
+  n_days: 3                  # repeated diurnal loading; day 3 is analyzed
   report_step_s: 60          # must be <= 60 s to resolve the ~11 min outlet delay
   day_agreement_tol: 0.01    # day-2 vs day-3 outlet flow agreement
   min_velocity_m_s: 1.0e-4   # floor for dry/stagnant links in the parcel march
 
 loading:
   litres_per_person_day: 184         # DATA: Ontario residential potable water use per person served, 2024 [statcan2026water]
-                                     #   (Statistics Canada, Survey of Drinking Water Plants, Table 38-10-0271-01; 187 in 2021,
-                                     #   the plant data are from 2022-23). The City design value, 230 L (DSRM 2024, Ch. 3,
-                                     #   s. 3.8-3.9), includes a design margin and left almost no flow for the non-residential
-                                     #   zones once the loading was calibrated.
-  industrial_sheds: false            # PLACEHOLDER
+                                     #   (Statistics Canada, Survey of Drinking Water Plants, Table 38-10-0271-01; 187 in 2021;
+                                     #   the plant data are from 2022 to 2024). The City design value, 230 L (DSRM 2024, Ch. 3,
+                                     #   s. 3.8-3.9), includes a design margin; with it, the calibrated loading leaves almost no
+                                     #   flow for the non-residential zones.
   block_pipe_distance_m: 30          # each 2021 dissemination block's people go to the Built SAN gravity pipes within this
                                      #   distance of the block, by drain connections (15 m gives zone shares within 0.15 points)
   block_nearest_max_m: 500           # a mainly residential block with no pipe that close goes to its nearest pipe if within
@@ -68,26 +65,24 @@ loading:
   # Calibration targets (hydraulics/calibrate_loading.py, targets()), computed from the data: the all-season median
   # flow of the dry sampling days (scenarios/odm/dry_weather_summary.csv, 4d_1mm) and the median minimum over daily
   # total of the plant's dry days (data/plant/greenway_daily_mps.csv).
-  external_inflows: none            # Arva, A.E. Duffield, Wellington Heights, and Coves MHP are omitted: private
-                                     #   stations, and the City has no flow data for them (the City's answers to the
-                                     #   Greenway questions, November 2026). The 69 Waterloo St station, which serves one
-                                     #   house, is left out of the network (data issue D20)
+  # Stations with no upstream pipes in the open data (Arva, A.E. Duffield, Wellington Heights, and Coves MHP) get no
+  # inflow, since no flow data exist for them; the 69 Waterloo St station, which serves one house, is left out of the
+  # network (data issue D20).
 
 network:
-  gis: data/Sewer_Pipes.geojson      # City of London sewer pipes layer; built sanitary pipes
   split_tolerance_m: 50              # pipe ends of one node ID farther apart than this are different structures (an ID
                                      #   reused); below ~25 m pipes drawn short of their maintenance holes split falsely
   gap_fills:                         # swmmbuilder's gap-fill rules where the GIS has no value; every fill flagged
     invert_fill: interpolate
     headwater_slope: 0.005
     size_fill: downstream
-    shape_codes: {"": CIRCULAR, S: RECT_CLOSED}  # 'S' is square (the City's answers, November 2026; data issue
-                                       #   D07), closed rectangular with equal sides; no catchment pipe has it. A
-                                       #   blank code is not documented and is taken as circular
-    force_main_discharge: london_design   # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: 200 mm above the receiving invert
+    shape_codes: {"": CIRCULAR, S: RECT_CLOSED}  # 'S' is square (data issue D07), closed rectangular with equal
+                                       #   sides; no catchment pipe has it. A blank code is not documented and is
+                                       #   taken as circular
   manning_n: 0.013                   # City of London design value: Design Specifications & Requirements Manual (2024), Ch. 3; all gravity pipes
-  pumps: ideal                       # ideal pump per station, no wet-well storage; force mains as conduits
-  force_main_roughness: london_design     # City Design Specifications & Requirements Manual, Ch. 4, s. 4.8: Hazen-Williams C by diameter
+  # Pumps and force mains follow the design rules of hydraulics/build_greenway.py (DESIGN_RULES): an ideal pump per
+  # station with no wet-well storage, force mains as full conduits with the City's Hazen-Williams C by diameter, and
+  # discharge 200 mm above the receiving invert (Design Specifications & Requirements Manual, Ch. 4, s. 4.8).
   rims:                              # rims checked and filled from the lidar ground (swmmbuilder's estimate_rims); every fill
                                      #   and replacement flagged in data_gaps.csv
     dem: data/elevation/greenway_dtm.tif  # NRCan HRDEM 1 m bare-earth mosaic 8_1 (CGVD2013) over the catchment, written by
@@ -115,27 +110,17 @@ noise:                               # multiplicative (log-normal) error, natura
   # Design noise by site. DATA: robust σ of the mean of two replicates, N1, after the April 2023
   # extraction switch (scenarios/odm/noise_components_postswitch.csv): plant (GRWY) 0.613, hospital
   # sewershed (VICT) 0.833. The plant value applies at the plant and its inlets, the sewershed value at
-  # every upstream site. The trend leaves the date out; a centred median that includes the date biases
-  # the robust σ low (0.355 and 0.742).
+  # every upstream site. The trend leaves the date out, since a centred median that includes the date
+  # biases the robust σ low.
   sigma_ln_plant: 0.61
   sigma_ln_upstream: 0.83
   plant_sites: [WT6011, WT2203, WT1420, OS2272]  # the plant and its inlets. WT2203 is the last maintenance hole
                                      #   on the 1,350 mm south sewer before the Westminster inlet, which the plant
-                                     #   summaries meter as WIB (the City's answers to the Greenway questions,
-                                     #   November 2026); it replaces WT1392, on the former entry of that sewer
-  sigma_ln_composite: 0.5            # superseded in the design by the two values above (2026-11-03)
-                                     # LIT – 24 h composite, one target. Composites ≤ 0.41 [ahmed2021] and ≈ 0.35 [konig2023];
-                                     #   PMMoV composites 0.37–0.85 [rosengart2024][goitom2024]; recovery noise survives compositing [bivins2021]
-  sigma_ln_normalized: 0.7           # LIT – PMMoV-normalized composite ≈ √2 × 0.5 if target and PMMoV errors are
-                                     #   independent (recoveries differ [bivins2021])
-  sigma_ln_grab: 0.8                 # LIT – grabs (comparison only) at >= 2,000 people [grijalva2022][farkas2023][bivins2021][george2022];
-                                     #   >= 2 below ~500 people [george2022]; censoring at low prevalence [grijalva2022]
-  small_catchment_flag_people: 1000  # LIT – grab error jumps between 2,200 and 400 people [george2022]; noisy < 4,000 [oswald2025]
+                                     #   summaries meter as WIB (data issue D28)
 
 shedding:
   s_rna_gc_per_infected_day: 2.0e8   # LIT – clinical 1.6–3.9×10⁸ [arts2023], 2.4×10⁸ [hoffmann2023]; WBE back-calc ~2×10¹⁰ [prasek2022].
-                                     #   Doesn't affect relative localisation unless detection limits are modelled.
-  s_pmmov_gc_per_person_day: 3.0e9   # LIT – ~3×10⁹ [arts2023]; 3×10⁹–1×10¹⁰ [goitom2024]; 10^8.9–10^9.8 [chen2025]
+                                     #   Does not affect relative localization unless detection limits are modelled.
 
 detection:                           # composites below the laboratory's sLOQ are censored
   # Sample limits of the laboratory's N1 method after the April 2023 extraction switch, from the ODM
@@ -156,7 +141,7 @@ design:
   composite: time                    # 24 h composites are time-proportional, as the City's autosamplers take them; flow is
                                      #   not measured at upstream sites, so a flow-proportional composite is impractical there
   k_prior_sigma_ln: 1.0986           # LIT – log-normal prior on k_RNA, x/÷ 3 around the model value (≈ the 0.1–1.2 /d
-                                     #   literature range [burnet2023][ahmed2020][guo2023][li2023]); k can't be estimated from the data
+                                     #   literature range [burnet2023][ahmed2020][guo2023][li2023]); k cannot be estimated from the data
   hot_spot_factor: 5.0               # PLACEHOLDER – hot zone sheds this many times the others (a strong, early local
                                      #   outbreak; results are also given against this factor)
   equity_factors: [3, 2]             # equal-precision targets: every zone's shedding known
@@ -164,25 +149,6 @@ design:
 
 sensitivity:                         # LIT ranges for one-at-a-time sensitivity runs
   k_RNA_ref_per_day: [0.1, 1.2]      # [burnet2023][ahmed2020][guo2023][li2023]
-  theta_RNA: [1.01, 1.09]            # [mercier2025][jung2026]
-  k_PMMoV_ref_per_day: [1.0e-6, 0.03]  # settled-bed 0.014–0.025 [mercier2025]
-  sewer_temperature_C: [10.0, 23.0]  # [hart2020][maalbared2023]
   apparent_loss_k_per_day: [5.0, 13.0]  # apparent field loss beyond decay [pitton2026][wiesnerfriedman2023]; sensitivity case only
-  sigma_ln_composite: [0.3, 0.8]     # sweep, part of the main results
-  sigma_ln_grab: [0.6, 2.0]          # [grijalva2022][farkas2023][bivins2021][george2022]
   s_rna_gc_per_infected_day: [2.0e8, 2.0e10]  # clinical [hoffmann2023][arts2023], WBE back-calculated [prasek2022];
                                      #   the two rates of the prevalence illustration (greenway_detection.py)
-  s_pmmov_gc_per_person_day: [1.0e9, 1.0e10]  # [chen2025][goitom2024][arts2023]
-
-scenarios:
-  A_uniform:
-    f: 0.01                          # PLACEHOLDER
-  B_cluster:
-    neighbourhood: null              # PLACEHOLDER: a neighbourhood upstream of OK0329 or OK0070
-    f: 0.05                          # PLACEHOLDER
-  C_point:
-    nodes: []                        # PLACEHOLDER: 1–5 nodes on one branch
-    f: 1.0                           # PLACEHOLDER
-
-sampling:
-  grab_times: ["06:00", "09:00", "12:00", "15:00"]

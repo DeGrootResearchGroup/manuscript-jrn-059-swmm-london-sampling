@@ -1,4 +1,4 @@
-"""Greenway daily flows from the City's Monthly Plant Summary workbooks (data/plant/mps/).
+"""Greenway daily flows from the City's Monthly Plant Summary workbooks (data/plant/mps/, not distributed).
 
 Each workbook has a GRWY sheet with one row per day: the day of the month, rainfall at the plant
 (mm), and the plant flow as the maximum rate, minimum rate, WIB and daily total (10^3 m3/d). The
@@ -6,16 +6,19 @@ columns are found from the header row that holds MAX., MIN., WIB and TOTAL, and 
 the integers 1..31 in the day column. The month and year come from the file name (MPS MMYY).
 .xlsm workbooks are read with scenarios/read_xlsx.py and .xls workbooks with xlrd.
 
-Dry days use the same rule as the monitoring data (scenarios/dry_weather_flow.py): precipitation
-at LONDON CS below 1 mm on the day and the 3 days before, and no snow on the ground.
+Dry days use the same rule as the monitoring data (DRY_RULE of scenarios/common.py, defined in
+scenarios/dry_weather_flow.py): precipitation at LONDON CS below 1 mm on the day and on each of the 3 days
+before, and no snow on the ground (data/weather/).
 
 Days with no total are dropped. The daily maximum rate has spikes of more than twice the mean on
-some dry days, probably meter or pumping artefacts, so the peaking ratios are summarized by medians and quartiles.
+some dry days, probably meter or pumping artifacts, so the peaking ratios are summarized by medians and
+quartiles.
 
 Output: data/plant/greenway_daily_mps.csv (date, rain_mm at the plant, max, min, WIB, total,
-max/total, min/total, dry), and a printed summary of the peaking ratios on dry days by month.
+max/total, min/total, dry), and a printed summary of the peaking ratios on dry days by month. The
+workbooks are not distributed, so the output is included; this script documents how it was made.
 
-Run: python hydraulics/plant_flows.py
+Run: python hydraulics/plant_flows.py   (about a minute)
 """
 
 import re
@@ -26,17 +29,17 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scenarios.common import DRY_RULE  # noqa: E402
 from scenarios.dry_weather_flow import RULES, load_weather  # noqa: E402
 from scenarios.read_xlsx import read_xlsx  # noqa: E402
 
 MPS = ROOT / "data" / "plant" / "mps"
 OUT = ROOT / "data" / "plant" / "greenway_daily_mps.csv"
-RULE = "4d_1mm"
 
 
 def grwy_sheet(path: Path) -> pd.DataFrame:
     if path.suffix == ".xls":
-        import xlrd
+        import xlrd  # needed only for the older .xls workbooks
         sh = xlrd.open_workbook(str(path)).sheet_by_name("GRWY")
         return pd.DataFrame([sh.row_values(i) for i in range(sh.nrows)])
     return read_xlsx(path, sheets=["GRWY"])["GRWY"]
@@ -90,12 +93,12 @@ def main() -> None:
     d["max_over_total"] = d["max"] / d["total"]
     d["min_over_total"] = d["min"] / d["total"]
     w = load_weather()
-    n, thr, op = RULES[RULE]
+    n, thr, op = RULES[DRY_RULE]
     wmax = w["precip_mm"].rolling(n, min_periods=n).max()
     dry = (wmax <= thr) if op == "<=" else (wmax < thr)
     d["dry"] = dry.reindex(d.index).fillna(False).astype(bool) & ~(w["snow_cm"].reindex(d.index).fillna(0) > 0)
     d.to_csv(OUT, float_format="%.4f")
-    print(f"{len(d)} days, {d.index.min().date()} to {d.index.max().date()}; dry ({RULE}): {d['dry'].sum()}")
+    print(f"{len(d)} days, {d.index.min().date()} to {d.index.max().date()}; dry ({DRY_RULE}): {d['dry'].sum()}")
     dd = d[d["dry"]]
     print(dd[["total", "max_over_total", "min_over_total"]].quantile([0.25, 0.5, 0.75]).round(3).to_string())
     print(dd.groupby(dd.index.month)[["total", "max_over_total", "min_over_total"]].median().round(2).to_string())

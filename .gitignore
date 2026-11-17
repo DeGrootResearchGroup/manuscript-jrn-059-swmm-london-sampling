@@ -18,24 +18,20 @@ paper/*.out
 paper/*.synctex.gz
 paper/build.log
 
+# SWMM binary results (about 1.3 GB; hydraulics/run_swmm.py rewrites them)
+hydraulics/greenway/*.out
+
 # Literature notes and full-text PDFs (copyrighted; not distributed)
 references/
 
 # Data not distributed (see data/README.md): the City's monthly operating summaries for the plant,
-# and the monitoring programme's workbook, which holds contact records.
+# and the monitoring program's workbook, which holds contact records.
 data/plant/mps
 data/plant/MPS_*.xls*
 data/odm/*.xlsx
 
-# Superseded single-month extraction of the plant flows; greenway_daily_mps.csv replaces it.
-data/plant/greenway_daily_2024-07.csv
-
-# Internal correspondence with the City about the open data (not part of the release)
-data/City_questions_Greenway.xlsx
-data/City_questions_Greenway - Answers.xlsx
-data/City_followup_questions.md
-data/City_followup_questions_Greenway.xlsx
-data/City_request_missing_inverts.csv
+# Files not distributed
+data/private/
 data/~$*
 
 # Third-party data, obtained from the providers (see data/README.md)

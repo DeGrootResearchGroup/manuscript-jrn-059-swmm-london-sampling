@@ -13,11 +13,10 @@ Method (parameters in config/params.yaml):
   offset; every one is flagged in `data_gaps.csv`.
 - Dingman Creek P.S. pumps by its 2020 force main 299074 along Dingman Dr to WT2366 on the Wharncliffe Rd trunk,
   its ends relabelled and its line drawn back to the station; the abandoned force main 112216 and the gravity
-  bypass 141130 are dropped (the City's answers to the Greenway questions, November 2026; D12, D13). The three
-  self-loop pipes are dropped (D15). Pond Mills keeps its force main to PM171 (D14). The 69 Waterloo St station's
-  force main is dropped (D20).
-- The two Ridout St N pipes still marked Proposed in the GIS are taken as built: the City confirms they are in
-  service (D08).
+  bypass 141130 are dropped (data issues D12 and D13). The three self-loop pipes are dropped (D15). Pond Mills
+  keeps its force main to PM171 (D14). The 69 Waterloo St station's force main is dropped (D20).
+- The two Ridout St N pipes still marked Proposed in the GIS are taken as built, since they are in service (D08).
+  The issue numbers (Dnn) are those of data/london_data_issues.csv.
 - Pump stations: an ideal pump at each station with a force main; force mains kept as conduits
   with London's Hazen-Williams C by diameter. Stations fed from outside the data get no inflow.
 - Population: swmmbuilder's `allocate_population` over every Built SAN gravity pipe in the city
@@ -35,8 +34,8 @@ Method (parameters in config/params.yaml):
   development on private sewers, say) and that pipe is within `loading.block_nearest_max_m`, and
   otherwise contributes nothing (rural, on septic systems). The catchment keeps the shares of its
   own pipes.
-- Residential sanitary flow: 230 L/cap/d with the household diurnal pattern of params.yaml,
-  written to [DWF]/[PATTERNS].
+- Residential sanitary flow: `loading.litres_per_person_day` of params.yaml (184 L per person per day) with the
+  household diurnal pattern of params.yaml, written to [DWF]/[PATTERNS].
 - Non-residential flow (swmmbuilder's `allocate_land_use` and `pattern_inflows`): every gravity pipe goes to
   the City zoning polygon containing its midpoint.
   Each commercial, institutional, or industrial polygon gets its area within the network footprint
@@ -56,12 +55,19 @@ Method (parameters in config/params.yaml):
 The corrections to the City's data, the census blocks, and the population allocation are in
 hydraulics/greenway_data.py, shared with the scenario and figure scripts.
 
-Outputs (hydraulics/greenway/): greenway.inp, node_loading.csv, data_gaps.csv, reused_ids.csv, node_merges.csv,
-boundary_pipes.csv, and build_log.txt.
+Reads: the City layers and census blocks that hydraulics/greenway_data.py reads, the lidar ground
+data/elevation/greenway_dtm.tif, config/params.yaml, config/greenway_template.inp, and the calibrated totals in
+hydraulics/greenway/calibration.json.
+
+Outputs (hydraulics/greenway/, or the folder given by --out): greenway.inp, node_loading.csv, data_gaps.csv,
+reused_ids.csv, node_merges.csv, boundary_pipes.csv, and build_log.txt.
 
 Run: python hydraulics/build_greenway.py [--out DIR] [--infiltration L_S] [--nonresidential L_S]
+(about 2 minutes). The model is then run by hydraulics/run_swmm.py.
 """
 
+import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -90,9 +96,10 @@ CALIBRATION = OUT / "calibration.json"  # written by hydraulics/calibrate_loadin
 
 def calibrated_totals() -> tuple[float, float]:
     """Infiltration and non-residential totals (L/s) of the saved calibration."""
-    import json
     c = json.loads(CALIBRATION.read_text())
     return c["infiltration_L_s"], c["nonresidential_L_s"]
+
+
 # The schema's design rules applied: the force-main discharge height, the Hazen-Williams C by diameter, and
 # an ideal pump at each station (City of London Design Specifications & Requirements Manual).
 DESIGN_RULES = ["force_main_discharge", "force_main_roughness", "default_pump"]
@@ -188,7 +195,7 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         sub = net.catchment(OUTLET)
         station, kept, left_out = MEDWAY
         log(f"Medway P.S. ({station}): all flow to Greenway by force main {kept}; force main {left_out} toward "
-            "Adelaide left out (provisional, data issue D29)")
+            "Adelaide left out (data issue D29)")
         log_topology(net, sub, out, log)
         rims = lidar_rims(net, sub, log)
 
@@ -276,7 +283,7 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
         # Junctions with no usable rim (none recorded, or rim <= invert) would get SWMM's default
         # depth, the crown of their highest pipe, and overflow as soon as a neighbouring trunk runs
         # above it. They take the median depth (rim - invert) of the junctions that have one.
-        # A station's wet well can't sit above the pipes arriving at it. Where an arriving pipe has no
+        # A station's wet well cannot sit above the pipes arriving at it. Where an arriving pipe has no
         # downstream invert, the station's invert would come from the force main alone (Medway: 3.66 m
         # above the trunk); swmmbuilder's station_invert rule extrapolates such pipes at the headwater slope.
         derived = model.derived_report()
@@ -297,8 +304,6 @@ def main(out: Path = OUT, infiltration_L_s: float | None = None, nonresidential_
 
 
 if __name__ == "__main__":
-    import argparse
-
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--infiltration", type=float, default=None, help="total infiltration, L/s")

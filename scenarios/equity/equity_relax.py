@@ -17,11 +17,12 @@ Solved by mirror descent on a soft maximum, with analytic gradients
 dVar_z/dw_c = -(a_z^T F^{-1} J_c)^2 / sigma_c^2 (no extra packages needed).
 
 Used as a module (minimax_relaxed); run on its own it compares the relaxation with the greedy
-minimax of equity_minimax.py on the main zoning and the real W_flow, and writes
-scenarios/equity/minimax_relaxed.csv (read by paper/make_paper_values.py and
-figures/paper_figures.py).
-
-Run: python scenarios/equity/equity_relax.py
+minimax of equity_minimax.py on the main zoning and the transport model's representation fractions.
+Reads: the main design inputs through scenarios/greenway_design.load, and
+scenarios/equity/minimax_steps.csv.
+Writes: scenarios/equity/minimax_relaxed.csv (read by paper/make_paper_values.py and by fig_equity.pdf,
+figures/paper_figures.py) and a printed summary.
+Run: python scenarios/equity/equity_relax.py (under a minute), after equity_minimax.py.
 """
 
 import sys

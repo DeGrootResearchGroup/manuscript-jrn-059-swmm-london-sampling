@@ -5,7 +5,8 @@ public maintenance holes of equity_candidates.py. The target zones are the N_TAR
 the largest SD in the optimal minimax allocation of BUDGET site-days over the current sites. Every
 node in these zones is considered, whatever its access, so the field check can start from the best.
 The best site that sees at least half of its zone is added to the wider pool of
-equity_alternatives.py (best_trunk_site.txt).
+equity_alternatives.py (best_trunk_site.txt), and the extra sites of that pool are written to
+pool_min5000/sites.txt (see below).
 
 A node is a candidate for target zone z if at least MIN_SHARE of the people upstream of it are in z
 and at least MIN_POP people are upstream. Each candidate is added on its own to the current
@@ -16,10 +17,24 @@ with the current sites alone; days_at_site is the (fractional) share the optimum
 PREVIEW: proxy representation fractions (upstream population shares), so the same caveats as
 equity_candidates.py apply.
 
-Outputs: scenarios/equity/trunk_sites.csv (every candidate with access, drop structure, depth,
-street, and score), best_trunk_site.txt, and a printed top list per target zone.
+The wider pool. pool_min5000/sites.txt lists, one node per line, the sites added to the current
+sites for the "pool" case of equity_alternatives.py: every new candidate of
+candidates_min<POOL_MIN_POP>.csv (equity_candidates.py: pumping stations other than private ones,
+flow-monitor maintenance holes, and off-road public maintenance holes with no drop structure, each with
+at least POOL_MIN_POP people upstream), in alphabetical order, then the best trunk site found here.
+It is the --sites file of the transport run of that case,
+    python scenarios/greenway_sensitivities.py OUT_FILE --sites scenarios/equity/pool_min5000/sites.txt
+        --out scenarios/equity/pool_min5000/greenway
+which adds these sites after the current ones; equity_pool_filter.py then drops the new sites whose
+modelled flow serves fewer than POOL_MIN_POP people.
 
-Run: python scenarios/equity/equity_trunk_sites.py
+Reads: the network through hydraulics/greenway_data.py, hydraulics/greenway/node_loading.csv,
+scenarios/zones/zones_proposed.csv, scenarios/greenway/sensitivities.npz, data/Sewer_Manholes_SAN.geojson
+(street names), and scenarios/equity/candidates_min5000.csv.
+Writes (scenarios/equity/): trunk_sites.csv (every candidate with access, drop structure, depth,
+street, and score; read by paper/make_paper_values.py and fig_candidates.pdf), best_trunk_site.txt (read
+by paper/make_paper_values.py), pool_min5000/sites.txt, and a printed top list per target zone.
+Run: python scenarios/equity/equity_trunk_sites.py (about a minute), after equity_candidates.py.
 """
 
 import sys
@@ -35,7 +50,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scenarios"))
 sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
 import greenway_design as gd  # noqa: E402
-from equity_candidates import CURRENT, design_zones  # noqa: E402
+from equity_candidates import CURRENT, POOL_MIN_POP, design_zones  # noqa: E402
 from equity_relax import minimax_relaxed  # noqa: E402
 from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
 
@@ -44,6 +59,15 @@ N_TARGETS = 4
 MIN_SHARE, MIN_POP = 0.5, 3000
 BUDGET = 45
 TOP = 6
+
+
+def write_pool_sites(best: str) -> None:
+    """pool_min5000/sites.txt: the new candidates of the wider pool, alphabetically, then the best trunk site."""
+    c = pd.read_csv(OUT / f"candidates_min{POOL_MIN_POP}.csv", index_col="node")
+    new = sorted(str(n) for n in c.index[~c["kind"].isin(["current", "pump station (private)"])])
+    folder = OUT / f"pool_min{POOL_MIN_POP}"
+    folder.mkdir(exist_ok=True)
+    (folder / "sites.txt").write_text("\n".join(new + [best]) + "\n")
 
 
 def main() -> None:
@@ -58,15 +82,14 @@ def main() -> None:
     zp = zp[zones]
 
     def upstream(nodes):
-        M = pd.DataFrame({n: zp.loc[list(nx.ancestors(G, n) | {n})].sum() for n in nodes}).T
+        # sorted, so that the sum runs in the same order on every run (set order depends on string hashing)
+        M = pd.DataFrame({n: zp.loc[sorted(nx.ancestors(G, n) | {n})].sum() for n in nodes}).T
         return M, M.sum(axis=1), M.div(M.sum(axis=1).replace(0, np.nan), axis=0)
 
     M, tot, share = upstream([n for n in CURRENT if n in G])
 
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     dk0 = float(np.nanmean(d[f"dk_{gd.COMPOSITE}"]))
-    contrasts = [f"d{i + 1:02d}" for i in range(len(zones) - 1)]
-    names = contrasts + ["m", "log_k"]
 
     def worst_sd(sites):
         Wp = share.loc[sites, zones].fillna(0.0).to_numpy()
@@ -101,6 +124,7 @@ def main() -> None:
     t.to_csv(OUT / "trunk_sites.csv", index=False, float_format="%.4f")
     best = t[t["pct_of_zone"] >= 0.5].sort_values("worst_sd").iloc[0]
     (OUT / "best_trunk_site.txt").write_text(f"{best['node']}\n")
+    write_pool_sites(best["node"])
     print(f"\nbest site seeing at least half of its zone: {best['node']} ({best['target']}, "
           f"{best['pct_of_zone']:.0%} of the zone; worst zone SD {best['worst_sd']:.3f})")
     for z in targets:

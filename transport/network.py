@@ -160,8 +160,8 @@ def upstream_nodes(net: Network, node: str) -> list[int]:
     ups: dict[int, list[int]] = {i: [] for i in range(len(net.nodes))}
     for u, d in zip(net.link_up, net.link_down):
         ups[int(d)].append(int(u))
-    # Each node once: below a flow split a node is reachable by more than one path, and without the
-    # visited set it was listed once per path (approach review item 7, 2026-11-03).
+    # Each node once: below a flow split a node is reachable by more than one path, so the visited set
+    # keeps it from being listed once per path.
     seen, stack = set(), [target]
     while stack:
         n = stack.pop()

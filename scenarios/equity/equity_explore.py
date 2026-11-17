@@ -6,37 +6,38 @@ equity_indices.py, equity_students.py, and paper/make_paper_values.py) and zone_
 
 Steps:
 1. Fetch candidate socio-economic vectors for the DAs of CD 3539 from CensusMapper (cached in
-   scenarios/equity/cache/; the CensusMapper API key is read as in scenarios/census_fetch.py).
+   scenarios/equity/cache/; the CensusMapper API key from scenarios.common.census_api_key).
 2. Take the model's own population allocation (hydraulics/greenway_data.py: pipe_population,
    2021 dissemination blocks on the pipes within a set distance, by private drain connections,
    placed at each pipe's upstream node). Each block lies in one DA, so summing the blocks by DA
    gives the people of each DA in each zone, the "rest" zone around the plant included.
 3. Aggregate the indicators to zones (count indicators summed, then rates; medians as
-   population-weighted means of DA medians), and to sites through W_flow.
+   population-weighted means of DA medians).
 4. Report within-zone and between-zone spread of each indicator, and how the zone standard
    deviations of the designed plans (zone_sd.csv) line up with deprivation.
 
-Outputs in scenarios/equity/: da_indicators.csv, da_zone_population.csv, zone_indicators.csv,
-site_indicators.csv, zone_spread.csv, and a printed summary.
-
-Run: python scenarios/equity/equity_explore.py
+Reads: the CensusMapper API (key from scenarios.common.census_api_key; responses cached in
+scenarios/equity/cache/), data/census/da_2021_cd3539.gpkg, the network and block allocation through
+hydraulics/greenway_data.py, scenarios/zones/zones_proposed.csv, and scenarios/greenway/zone_sd.csv.
+Writes (scenarios/equity/): da_indicators.csv, da_zone_population.csv, zone_indicators.csv,
+zone_spread.csv, and a printed summary.
+Run: python scenarios/equity/equity_explore.py (about a minute). Run first of the scenarios/equity/
+scripts.
 """
 
-import subprocess
 import sys
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import yaml
 import pycancensus as pc
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 sys.path.insert(0, str(ROOT))
 from hydraulics.greenway_data import OUTLET, load_network, pipe_population  # noqa: E402
+from scenarios.common import census_api_key  # noqa: E402
 
 OUT = ROOT / "scenarios" / "equity"
 GREENWAY = ROOT / "scenarios" / "greenway"
@@ -61,22 +62,11 @@ INDICATORS = {
 EXTRA = ["v_CA21_6498"]
 
 
-def api_key() -> str:
-    """The CensusMapper API key: the CENSUSMAPPER_API_KEY environment variable, or else, on macOS, the
-    login Keychain item "censusmapper-api-key". No key is stored in the repository."""
-    import os
-    if os.environ.get("CENSUSMAPPER_API_KEY"):
-        return os.environ["CENSUSMAPPER_API_KEY"]
-    return subprocess.run(["security", "find-generic-password", "-a", subprocess.getoutput("whoami"),
-                           "-s", "censusmapper-api-key", "-w"], check=True, capture_output=True,
-                          text=True).stdout.strip()
-
-
 def fetch() -> pd.DataFrame:
     vectors = sorted({v for pair in INDICATORS.values() for v in pair if v} | set(EXTRA))
     pc.set_cache_path(str(OUT / "cache"))
     d = pc.get_census(dataset="CA21", regions={"CD": ["3539"]}, vectors=vectors, level="DA",
-                      api_key=api_key(), quiet=True)
+                      api_key=census_api_key(), quiet=True)
     # CensusMapper names columns "v_CA21_xxx: label"; keep the vector id only
     d = d.rename(columns={c: c.split(":")[0] for c in d.columns}).rename(columns={"GeoUID": "id"})
     d["id"] = d["id"].astype(str)
@@ -138,15 +128,6 @@ def main() -> None:
     zr.to_csv(OUT / "zone_indicators.csv", float_format="%.4f")
     print("\nZone indicators (block allocation, summed by DA):")
     print(zr.round(3).to_string())
-
-    # Site profiles through the flow-weighted representation fractions.
-    s = np.load(GREENWAY / "sensitivities.npz")
-    W = pd.DataFrame(s[f"W_{COMPOSITE}"], index=s["sites"], columns=s["zones"]).dropna()[zcols]
-    W = W.div(W.sum(axis=1), axis=0)
-    site = W @ zr.drop(columns="population_da")
-    site.to_csv(OUT / "site_indicators.csv", float_format="%.4f")
-    print("\nIndicator profile represented at each site (W_flow-weighted zone rates):")
-    print(site[["lim_at", "renter", "vis_min", "med_hh_income_at"]].round(3).to_string())
 
     # Within-zone vs between-zone spread (population-weighted SD over DAs, as in Saingam et al., 2024).
     rows = []

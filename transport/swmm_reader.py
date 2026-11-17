@@ -7,7 +7,7 @@
   to ``end`` (seconds from the start of the simulation), converted to m3/s and m/s. The
   network's time grid starts at 0 at ``start``.
 - Force mains (FORCE_MAIN cross-sections) run full: their velocity is |Q| / A_full, not SWMM's,
-  which SWMM computes from the depth at mid-length and so overstates in a main that isn't full.
+  which SWMM computes from the depth at mid-length and so overstates in a main that is not full.
 - Orientation: SWMM's flow sign is relative to the link as drawn. A link whose flow over the
   window is mostly negative is reversed (ends swapped, flow and velocity negated), so that every
   link points downstream in the window. Links that change direction within the window are
@@ -62,6 +62,36 @@ def _flow_units(text: str) -> str:
     return "CFS"
 
 
+def _read_results(h, out: str | Path, n_nodes: int, n_links: int, periods: list[int]) -> tuple:
+    """Link flow and velocity and node lateral inflow at ``periods``, each (elements, periods), read straight
+    from the binary output (a memory map of the result blocks) instead of one toolkit call per period, which
+    seeks value by value (about 25 s for this model, against 1-2 s). The values are the same float32 numbers
+    as the toolkit's: the layout is checked against the file size and the toolkit's values at two periods."""
+    n_sub, _, _, n_sys, n_pol = output.get_proj_size(h)
+    n_sv, n_nv, n_lv, n_yv = 8 + n_pol, 6 + n_pol, 5 + n_pol, 15  # result variables per element (SWMM 5.1-5.2)
+    size = Path(out).stat().st_size
+    epilogue = np.fromfile(out, "<i4", offset=size - 24)
+    res, n_periods = int(epilogue[2]), int(epilogue[3])
+    per = 2 + n_sub * n_sv + n_nodes * n_nv + n_links * n_lv + n_yv  # 4-byte words; the date is a double
+    if res + 4 * per * n_periods + 24 != size:
+        raise ValueError(f"{out}: unexpected result layout, read it with the toolkit")
+    data = np.memmap(out, "<f4", "r", offset=res, shape=(n_periods, per))[periods]
+    i_node = 2 + n_sub * n_sv
+    i_link = i_node + n_nodes * n_nv
+    nodes = data[:, i_node:i_link].reshape(len(periods), n_nodes, n_nv)
+    links = data[:, i_link:i_link + n_links * n_lv].reshape(len(periods), n_links, n_lv)
+    Q = links[:, :, shared_enum.LinkAttribute.FLOW_RATE.value].T.astype(float)
+    v = links[:, :, shared_enum.LinkAttribute.FLOW_VELOCITY.value].T.astype(float)
+    lat = nodes[:, :, shared_enum.NodeAttribute.LATERAL_INFLOW.value].T.astype(float)
+    for k in {0, len(periods) - 1}:
+        p = periods[k]
+        if not (np.array_equal(Q[:, k], output.get_link_attribute(h, p, shared_enum.LinkAttribute.FLOW_RATE))
+                and np.array_equal(v[:, k], output.get_link_attribute(h, p, shared_enum.LinkAttribute.FLOW_VELOCITY))
+                and np.array_equal(lat[:, k], output.get_node_attribute(h, p, shared_enum.NodeAttribute.LATERAL_INFLOW))):
+            raise ValueError(f"{out}: the memory-mapped results differ from the toolkit's")
+    return Q, v, lat
+
+
 def read_network(inp: str | Path, out: str | Path, start: float, end: float,
                  exclude: tuple[str, ...] = (), reverse_tol: float = 0.01) -> SwmmNetwork:
     """``start``/``end`` in seconds from the simulation start. A link is reversed when its mean
@@ -89,9 +119,7 @@ def read_network(inp: str | Path, out: str | Path, start: float, end: float,
         offset = round((output.get_start_date(h) - _sim_start_days(text)) * 86400.0)
         times = offset + step * (np.arange(n_periods) + 1.0)
         periods = [p for p in range(n_periods) if start <= times[p] <= end]
-        Q = np.array([output.get_link_attribute(h, p, shared_enum.LinkAttribute.FLOW_RATE) for p in periods]).T
-        v = np.array([output.get_link_attribute(h, p, shared_enum.LinkAttribute.FLOW_VELOCITY) for p in periods]).T
-        lat = np.array([output.get_node_attribute(h, p, shared_enum.NodeAttribute.LATERAL_INFLOW) for p in periods]).T
+        Q, v, lat = _read_results(h, out, n_nodes, n_links, periods)
     finally:
         output.close(h)
 

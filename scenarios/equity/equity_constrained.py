@@ -12,11 +12,13 @@ time up to BUDGET:
   go back to reducing the ratio.
 Fisher information, noise, prior, and zone SDs from greenway_design.py, unchanged.
 
-Outputs in scenarios/equity/: constrained_steps_r<RATIO>.csv (read by paper/make_paper_values.py
-and figures/paper_figures.py), and a printed comparison with minimax_steps.csv (run
-equity_minimax.py first).
-
-Run: python scenarios/equity/equity_constrained.py [RATIO]   (default 2)
+Reads: the main design inputs through scenarios/greenway_design.load, and
+scenarios/equity/zone_indices.csv, zone_indicators.csv, and minimax_steps.csv.
+Writes: scenarios/equity/constrained_steps_r<RATIO>.csv and a printed comparison with
+minimax_steps.csv. The paper uses RATIO = 2 (paper/make_paper_values.py and fig_equity.pdf) and
+RATIO = 1.5 (paper/make_paper_values.py checks that it is never met).
+Run: python scenarios/equity/equity_constrained.py [RATIO] (default 2; under a minute each), after
+equity_minimax.py; the paper needs the runs with no argument and with 1.5.
 """
 
 import sys

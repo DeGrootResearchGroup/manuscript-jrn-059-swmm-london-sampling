@@ -11,7 +11,12 @@ every word on the canvas is set in Helvetica by LaTeX:
 
 Numbers come from the result files, as in paper/make_paper_values.py; none is typed here.
 
-Run: .venv/bin/python paper/graphical_abstract/make_ga_graphics.py
+Reads (scenarios/greenway/): discrimination_WWTP_7_days.csv, discrimination_greedy_hotspot.csv,
+greedy_hotspot.csv, example_campaign_probs.csv, and example_campaign_analyses.csv, and the zone map
+through figures/paper_figures.py.
+Writes (paper/graphical_abstract/): ga_map_plant.pdf, ga_map_plan.pdf, ga_trace.pdf, and ga_values.tex.
+Run: .venv/bin/python paper/graphical_abstract/make_ga_graphics.py (about half a minute), then compile
+graphical_abstract.tex.
 """
 
 import sys
@@ -28,12 +33,12 @@ from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, to_hex
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from figures.paper_figures import GREY, INK, ORANGE, SEQ_BLUE, ZoneMap, final_plan  # noqa: E402
+from scenarios.common import PLANT  # noqa: E402
 from scenarios.greenway_design import SEPARATION  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
 GG = ROOT / "scenarios" / "greenway"
 MAP_H = 46 / 25.4  # map height on the canvas, inches
-PLANT = "WT6011"
 PLANT_PANEL = "WWTP_7_days"  # discrimination file of the plant-only panel of fig_map_separability.pdf
 
 

@@ -1,9 +1,13 @@
 """The Greenway data: London's network with this study's corrections, and the 2021 census blocks.
 
-Shared by hydraulics/build_greenway.py (the SWMM model) and the scenario and figure scripts, so
-that every script reads the same network and the same population allocation. The corrections to
-the City's data are listed here with their reasons; each is tracked in data/london_data_issues.csv.
-Parameters are in config/params.yaml.
+A module, not run on its own. Shared by hydraulics/build_greenway.py (the SWMM model) and the scenario
+and figure scripts, so that every script reads the same network and the same population allocation.
+Reads the City of London open-data layers in data/ (Sewer_Pipes, Sewer_Manholes_SAN, Pumping_Stations,
+Sewer_Outfalls, Sewer_Other_Nodes, and Zoning_Areas, all .geojson; see data/README.md), the census
+blocks data/census/blocks_2021_london.gpkg, and config/params.yaml; writes nothing. Loading the network
+takes about a minute. The corrections to the City's open data are listed here with their reasons; each
+is tracked by its number in data/london_data_issues.csv. Facts that come from the City and not from the
+open data are cited there as London (2026), personal communication.
 """
 
 import dataclasses
@@ -44,24 +48,22 @@ MAX_PLAUSIBLE_PDC = 100
 
 # Pipes removed from the City's data, by OBJECTID. Dingman Creek P.S. (WO6001) pumps by the 750 mm force main
 # 299074 on Dingman Dr; the 600 mm force main 112216 is abandoned, and the 1,200 mm outlet 141130 to WO864 is a
-# gravity bypass (the City's answers to the Greenway questions, November 2026; data issues D12 and D13).
+# gravity bypass (data issues D12 and D13).
 DROPPED_PIPES = {
     112216: "Dingman Creek P.S. 600 mm force main to WO893 (2005): abandoned, replaced by the 750 mm force main "
-            "299074 (the City's answers, November 2026; data issue D12)",
+            "299074 (data issue D12)",
     141130: "Dingman Creek P.S. 1,200 mm gravity outlet to WO864 (2011): a bypass; the station pumps by the 750 mm "
-            "force main 299074 (the City's answers, November 2026; data issue D13)",
-    142943: "69 Waterloo St station force main to DS1758 (150 mm): a small station serving one house, which the City "
-            "advises is not worth modelling, and with no inflow in the data (the City's answers, November 2026; "
-            "data issue D20)",
+            "force main 299074 (data issue D13)",
+    142943: "69 Waterloo St station force main to DS1758 (150 mm): a small station serving one house, too small "
+            "to model, and with no inflow in the data (data issue D20)",
     144575: "self-loop CV364 -> CV364 (0.1 m)",
     144194: "self-loop WT2265 -> WT2265 (0.3 m)",
     279038: "self-loop DN897 -> DN897 (0.2 m): a stub inside maintenance hole DN897 on Fullarton St (2016) bridging "
             "its point and the drawn start of its outlet 279040; flow arrives by 279041 and leaves by 279040 without "
             "it (data issue D15)",
 }
-# Pipes the GIS still marks Proposed that are in service (the City's answers, November 2026; data issue D08), by
-# OBJECTID. Without them ~590 maintenance holes upstream of DS1893, including the Victoria Hospital area, don't
-# reach the plant.
+# Pipes the GIS still marks Proposed that are in service (data issue D08), by OBJECTID. Without them about 590
+# maintenance holes upstream of DS1893, including the Victoria Hospital area, do not reach the plant.
 IN_SERVICE_PIPES = {
     328065: "Ridout St N 900 mm DS1893 -> DS1894 (Proposed in GIS)",
     328066: "Ridout St N 900 mm DS1894 -> DS1895 (Proposed in GIS)",
@@ -78,8 +80,8 @@ SWAPPED_IDS = {
 # OS1052 -> OS1437) begins. Its second pipe is recorded from OS1050, 104 m away, and its last ends at OS1437, at
 # the point where the 1,200 mm OS2272 trunk into the plant starts from OS7035; with neither joined, the downtown
 # flow takes 450 and 300 mm pipes to OS1079 and floods there. Both ends are taken to be at the structures they are
-# drawn at (data issue D24). PROVISIONAL, asked of the City.
-# The 750 mm force main 299074 (2020) is the Dingman Creek P.S. force main (the City's answers, November 2026), but
+# drawn at (data issue D24, provisional).
+# The 750 mm force main 299074 (2020) is the Dingman Creek P.S. force main (data issue D13), but
 # its ends are recorded as WT7026 -> WT7025, on the Wonderland Rd main. It is drawn along Dingman Dr over the
 # route of the abandoned 1968 Dingman force main 128207, from a point about 110 m along that main from the
 # station, to the start of 299075 (WO7026 -> WT2366), which carries it on to the Wharncliffe Rd trunk. It is
@@ -93,29 +95,32 @@ RELABELLED_ENDS = {
     299074: ({"from_node": "WO6001", "to_node": "WO7026"},
              "Dingman Creek P.S. 750 mm force main on Dingman Dr (2020), recorded as WT7026 -> WT7025 on the "
              "Wonderland Rd main; drawn over the route of the abandoned 1968 Dingman main from the station to WO7026, "
-             "the start of 299075 to WT2366 (the City's answers, November 2026; data issue D13)"),
+             "the start of 299075 to WT2366 (data issue D13)"),
 }
-# Pipe inverts the GIS lacks or has wrong, given by the City (the City's answers, November 2026; data issues D04 and
-# D05), by OBJECTID: ({invert end: m}, why). The 1,200 mm trunk from OS7035 to the plant has no inverts recorded;
+# Pipe inverts the GIS lacks or has wrong, given by the City (data issues D04 and D05), by OBJECTID:
+# ({invert end: m}, why). The 1,200 mm trunk from OS7035 to the plant has no inverts recorded;
 # the City gives those of maintenance holes OS2270, OS2271, and OS2272, which replace the length-interpolated fills.
 # The last pipe into the plant keeps the trunk's slope and drops into the wet well at its end.
 CITY_INVERTS = {
-    283435: ({"ds_invert": 233.945}, "1,200 mm trunk OS7035 -> OS2270; OS2270 invert from the City"),
-    128725: ({"us_invert": 233.945, "ds_invert": 233.582}, "1,200 mm trunk OS2270 -> OS2271; inverts from the City"),
-    283434: ({"us_invert": 233.582, "ds_invert": 233.116}, "1,200 mm trunk OS2271 -> OS2272; inverts from the City"),
+    283435: ({"ds_invert": 233.945}, "1,200 mm trunk OS7035 -> OS2270; OS2270 invert from the City (data issue D04)"),
+    128725: ({"us_invert": 233.945, "ds_invert": 233.582},
+             "1,200 mm trunk OS2270 -> OS2271; inverts from the City (data issue D04)"),
+    283434: ({"us_invert": 233.582, "ds_invert": 233.116},
+             "1,200 mm trunk OS2271 -> OS2272; inverts from the City (data issue D04)"),
     283433: ({"us_invert": 233.116, "ds_invert": 232.683},
-             "1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City; the downstream end continues the "
-             "trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 "
+             "1,200 mm trunk OS2272 -> WT6011; OS2272 invert from the City (data issue D04); the downstream end "
+             "continues the trunk's slope from OS2270 to OS2272 (0.0012), arriving 8.3 m above the low-level wet well WT6011 "
              "and dropping into it, as the south (Westminster) inlet pipe 131179 does (recorded at 232.937 m)"),
     142170: ({"ds_invert": 250.89}, "900 mm Wonderland trunk SL178 -> SL179, recorded downstream invert 25,089.0 m; "
                                     "250.89 m from the City (data issue D05)"),
 }
-# Pipe sizes the GIS lacks, given by the City (the City's answers, November 2026; data issue D06), by OBJECTID:
+# Pipe sizes the GIS lacks, given by the City (data issue D06), by OBJECTID:
 # (diameter in m, why). Without them each takes the size of the pipe downstream.
 CITY_SIZES = {
-    319968: (0.2, "WM1727 -> WM847, no size recorded; 200 mm from the City (size of the pipe downstream: 250 mm)"),
-    360080: (0.2, "private pipe OK913 -> OK7013, no size or shape recorded; the City suggests 200 mm (size of the pipe "
-                  "downstream: 1,050 mm)"),
+    319968: (0.2, "WM1727 -> WM847, no size recorded; 200 mm from the City (data issue D06; size of the pipe "
+                  "downstream: 250 mm)"),
+    360080: (0.2, "private pipe OK913 -> OK7013, no size or shape recorded; 200 mm from the City (data issue D06; "
+                  "size of the pipe downstream: 1,050 mm)"),
 }
 # The corrections above, applied by swmmbuilder when the network is read (Network.corrections_report).
 CORRECTIONS = PipeCorrections(
@@ -137,8 +142,7 @@ EXTENDED_PIPES = {
 }
 # Links added to the City's data, by a synthetic OBJECTID: (upstream node, downstream node, diameter (mm), why).
 # The data show two inlets: the low-level station WT6011 and WT1560, where the Berkshire Village P.S. force main
-# 112045 (600 mm, 1,164 m, from WT7021) discharges to the main headworks (the City's answers, November 2026; data
-# issue D28). Both mix in the combined influent that the plant flow (TOTAL, the ODM wwFlow) and the monitoring
+# 112045 (600 mm, 1,164 m, from WT7021) discharges to the main headworks (data issue D28). Both mix in the combined influent that the plant flow (TOTAL, the ODM wwFlow) and the monitoring
 # composites measure, so WT1560 is joined to WT6011 and WT6011 stands for the combined influent. (WIB in the
 # plant summaries meters the south inlet, the 1,350 mm sewer through WT2203, not this force main.) Neither WT1560
 # nor the force main has a recorded invert, so the link runs from 0.025 m above WT6011's invert down to it (slope
@@ -148,8 +152,7 @@ EXTENDED_PIPES = {
 # the catchment; no pipe is recorded as arriving at DN921. DN457 is in none of the node layers, and the only
 # other pipe recorded to it, the 250 mm pipe 115350 from DN456, is drawn to a point 12 m from DN921, where the
 # build places DN457. DN457 is joined to DN921, which brings the downtown network (about 14,100 people) into the
-# catchment (data issue D32).
-# PROVISIONAL, asked of the City.
+# catchment (data issue D32, provisional).
 ADDED_PIPES = {
     900001: ("WT1560", OUTLET, 1200, "joins WT1560, where the Berkshire Village P.S. force main 112045 from WT7021 "
                                      "discharges to the main headworks, to WT6011, so that WT6011 carries the "
@@ -160,15 +163,16 @@ ADDED_PIPES = {
                                     "(data issue D32)"),
 }
 # Cross-sections the City's data lack and the fill rules cannot supply, by OBJECTID: swmmbuilder's
-# size_overrides, each flagged in data_gaps.csv. PLACEHOLDER pending the City's records.
+# size_overrides, each flagged in data_gaps.csv. PLACEHOLDER: an assumed cross-section, standing in for a size
+# the data do not record (data issue D30).
 SIZE_OVERRIDES = {
     207149: ({"shape": "CIRCULAR", "diameter": 0.3}, "rectangular (REC) with no height or width, WT2359 -> 5C7016; "
                                                       "taken as 300 mm round, the size of 5C7016's other outlet 207151"),
 }
 # Medway P.S. (WM6002) can pump to Greenway (400 mm force main 139920) or to Adelaide (600 mm force main 138271)
 # (City of London, report to the Planning and Environment Committee on Arva servicing, 18 March 2025). It sends
-# its flow mainly to Greenway, up to about 350 to 400 L/s, and diverts the rest to Adelaide (the City's answers,
-# November 2026), so in dry weather all of its flow goes to Greenway: the catchment keeps the 400 mm main, and the
+# its flow mainly to Greenway, up to about 350 to 400 L/s, and diverts the rest to Adelaide, so in
+# dry weather all of its flow goes to Greenway: the catchment keeps the 400 mm main, and the
 # 600 mm main, which leaves the catchment, is left out (data issue D29).
 MEDWAY = ("WM6002", 139920, 138271)
 # Stations not pumped (swmmbuilder's pump_stations_exclude).
@@ -176,7 +180,7 @@ NOT_PUMPED = {OUTLET: "outlet"}
 # Lift stations missing from the City's station layer: a force main leaves the node and climbs, so the flow
 # must be pumped (swmmbuilder's pump_stations_extra).
 EXTRA_STATIONS = {
-    "SH93": "Sunninghill P.S., 50 L/s (the City's answers, November 2026; data issue D16): force main 135454 climbs "
+    "SH93": "Sunninghill P.S., 50 L/s (data issue D16): force main 135454 climbs "
             "20 m (232.2 -> 252.6 m) from SH93; no station in the layer",
     "OS6007": "force main 126757 climbs 2.6 m (234.2 -> 236.8 m) from OS6007 to OS950; no station in the "
               "layer, taken as a lift station (data issue D27)",

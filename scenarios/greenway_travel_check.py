@@ -11,8 +11,12 @@ later than 24 h.
 Outputs: scenarios/greenway/travel_check.csv (catchment summary), travel_check_zones.csv (each zone's
 share of the population and of the plant composite), and travel_check_nodes.csv (every loaded node).
 
+Reads: hydraulics/greenway/greenway.inp, the SWMM binary output OUT_FILE (written by hydraulics/run_swmm.py,
+not distributed), hydraulics/greenway/node_loading.csv, scenarios/zones/zones_proposed.csv, and
+config/params.yaml.
+
 Run: python scenarios/greenway_travel_check.py OUT_FILE
-(OUT_FILE: the SWMM binary output of hydraulics/greenway/greenway.inp)
+(OUT_FILE: hydraulics/greenway/greenway.out; a minute or two)
 """
 
 import sys

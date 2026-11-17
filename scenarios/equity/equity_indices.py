@@ -10,12 +10,15 @@ zone_indices.csv) is the main equity axis of the design scripts in scenarios/equ
 Zone score = population-weighted mean of DA scores (the ON-Marg user guide's method for larger
 areas); also the share of each zone's people living in Ontario quintile 5 (most marginalized).
 
-Outputs in scenarios/equity/: zone_indices.csv, zone_spread_indices.csv, and a printed summary.
-Both CSV files are read by paper/make_paper_values.py.
-
-Run: python scenarios/equity/equity_indices.py
+Reads: scenarios/equity/da_zone_population.csv, the two index files above (not distributed; see
+data/README.md), and scenarios/greenway/zone_sd.csv and sensitivities.npz (for the printed summary).
+Writes (scenarios/equity/): zone_indices.csv and zone_spread_indices.csv, both read by
+paper/make_paper_values.py (zone_indices.csv also by fig_equity.pdf and the design scripts of
+scenarios/equity/), and a printed summary.
+Run: python scenarios/equity/equity_indices.py (a few seconds), after equity_explore.py.
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +27,9 @@ import yaml
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scenarios.common import OWN_SHARE  # noqa: E402
+
 COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 OUT = ROOT / "scenarios" / "equity"
 IDX = OUT / "indices"
@@ -98,7 +104,7 @@ def main() -> None:
         print(f"  {c}: rho {r.statistic:+.2f}, p {r.pvalue:.3f}")
     g = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     W = pd.DataFrame(g[f"W_{COMPOSITE}"], index=g["sites"], columns=g["zones"]).dropna()
-    own = [z for z in sd.index if (W[z] > 0.99).any()]  # zones with a site of their own (W = 1)
+    own = [z for z in sd.index if (W[z] > OWN_SHARE).any()]  # zones with a site of their own
     diff = [z for z in sd.index if z not in own]
     print("\nMean zone score, zones with their own site vs zones resolved by differencing:")
     for c in ["onm_material", "onm_households", "cimd_econ_dep", "cimd_situational"]:

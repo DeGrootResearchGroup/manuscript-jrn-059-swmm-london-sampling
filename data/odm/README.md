@@ -1,6 +1,6 @@
 # Wastewater monitoring data
 
-The SARS-CoV-2 (N1) and PMMoV measurements come from the authors' wastewater monitoring programme, recorded in the Ontario Data Model template (ODM v1.2.1, 2020–2024). The template workbook is not included: it also holds the programme's contact records. Which measurements, and which files derived from them, will be released is to be decided. `scenarios/read_xlsx.py` reads the workbook when it is placed here as `OntarioDataTemplate_ODM1.xlsx`.
+The SARS-CoV-2 (N1) and PMMoV measurements come from the authors' wastewater monitoring program, recorded in the Ontario Data Model template (ODM v1.2.1, 2020–2024). The template workbook is not included: it also holds the program's contact records. Which measurements, and which files derived from them, will be released is to be decided. `scenarios/read_xlsx.py` reads the workbook when it is placed here as `OntarioDataTemplate_ODM1.xlsx`.
 
 ## Sites used, and where they sit in the network
 

@@ -20,12 +20,13 @@ Equity scores per plan, on ON-Marg material resources (zone_indices.csv from equ
   concentrated in more marginalized zones (range -1 to 1);
 - Spearman rho of zone SD with zone material score.
 
-Outputs in scenarios/equity/: minimax_steps.csv (both greedy paths, step by step),
-minimax_zone_sd.csv (zone SDs of both plans at selected budgets), minimax_sd.png, and a printed
-summary. minimax_steps.csv and minimax_zone_sd.csv are read by paper/make_paper_values.py and
-figures/paper_figures.py.
-
-Run: python scenarios/equity/equity_minimax.py
+Reads: the main design inputs through scenarios/greenway_design.load, and
+scenarios/equity/zone_indices.csv and zone_indicators.csv.
+Writes (scenarios/equity/): minimax_steps.csv (both greedy paths, step by step), minimax_zone_sd.csv
+(zone SDs of both plans at selected budgets), minimax_sd.png (a diagnostic plot, not in the paper), and
+a printed summary. minimax_steps.csv and minimax_zone_sd.csv are read by paper/make_paper_values.py and
+by fig_equity.pdf (figures/paper_figures.py).
+Run: python scenarios/equity/equity_minimax.py (a few minutes), after equity_indices.py.
 """
 
 import sys

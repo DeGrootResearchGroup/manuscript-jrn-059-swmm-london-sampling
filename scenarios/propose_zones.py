@@ -6,23 +6,35 @@ sewer at WT2203, OS2272, and the Berkshire Village P.S., WT6005, at the start of
 takes no other flow on its way to the plant), so each is partitioned on its own and no zone is seen
 only at the plant. Each network is a tree draining to its root once every flow split keeps only its
 leaving link with the largest SWMM maximum flow (Link Flow Summary of hydraulics/greenway/greenway.rpt,
-as in scenarios/review/zoning_common.py). Removing the pipes below the cut nodes splits the trees into
+as in scenarios/robustness/zoning_common.py). Removing the pipes below the cut nodes splits the trees into
 connected zones; each root's zone is what its cuts leave. The cuts minimize the difference between the
 largest and the smallest zone population, the most uniform partition of a tree (Lucertini, Perl and
 Simeone, 1993), found by dynamic programming over the trees with populations on a grid of about 3
 people (propose()). Cuts are at nodes that could be sampled (eligible()). Among partitions with the
 same range, the one closest to equal shares (least sum of squared differences) is taken. The few
-nodes between the roots and the plant hold no population and form the 'rest' zone, which the design leaves out (greenway_design.REST_MIN).
-Population per node from hydraulics/greenway/node_loading.csv; topology from swmmbuilder with the
-same loop fixes as hydraulics/greenway_data.py.
+nodes between the roots and the plant hold no population and form the 'rest' zone, which the design
+leaves out (REST_MIN of scenarios/common.py).
 
-Outputs: scenarios/zones/zones_proposed.csv (node, zone), zones_summary.csv, and zones_proposed.png.
-Without options the cuts are optimized (under a minute). Run with --fixed to reproduce the zones used
-in the paper: the cuts are taken from APPROVED_CUTS and only zone membership is recomputed.
+Reads: the network of hydraulics/greenway_data.py, the population per node in
+hydraulics/greenway/node_loading.csv, and the link flows in hydraulics/greenway/greenway.rpt.
+
+Every analysis reads the zoning in scenarios/zones/ (zones_proposed.csv, node and zone, and
+zones_summary.csv); ZONE_CUTS holds its cut nodes. By default this script only checks that the zoning
+reproduces: it optimizes the cuts, compares them with ZONE_CUTS, and compares the zone files it would
+write with those in scenarios/zones/, and writes nothing.
+
+Run: python scenarios/propose_zones.py [--fixed] [--out DIR | --write]   (under a minute)
+--fixed     take the cuts from ZONE_CUTS instead of optimizing them (seconds);
+--out DIR   write zones_proposed.csv, zones_summary.csv, and the map zones_proposed.png to DIR;
+--write     write them to scenarios/zones/, replacing the zoning that every analysis reads (after which
+            the sensitivities and every analysis downstream must be rerun).
 """
 
+import argparse
+import filecmp
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 import matplotlib
@@ -33,14 +45,16 @@ import networkx as nx
 import numpy as np
 import pandas as pd
 from matplotlib.collections import LineCollection
+from matplotlib.lines import Line2D
 from scipy.signal import fftconvolve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from figures.basemap import METRIC_CRS, draw_basemap, load_basemap  # noqa: E402
+from figures.basemap import draw_basemap, load_basemap  # noqa: E402
 from hydraulics.greenway_data import OUTLET, load_network  # noqa: E402
+from scenarios.common import METRIC_CRS  # noqa: E402
 
-OUT = ROOT / "scenarios" / "zones"
+ZONES = ROOT / "scenarios" / "zones"  # the zoning every analysis reads
 ZONE_COUNT = 14
 ROOTS = ["WT1420", "WT2203", "OS2272", "WT6005"]  # the sampled sewers arriving at the plant
 PRUNE = 0.28  # a cut needs PRUNE / k of the population upstream (0.02 at 14 zones); checked against the optimum
@@ -129,7 +143,7 @@ def contract(T: nx.DiGraph, w: pd.Series, ok: set, prune: float):
     return sorted(keep), par, own, up
 
 
-GRID = 1e-5  # population grid of the dynamic programme, as a share of the total (about 3 people)
+GRID = 1e-5  # population grid of the dynamic program, as a share of the total (about 3 people)
 
 
 def _forest(V: list, par: dict, own: dict):
@@ -291,12 +305,10 @@ def propose(T: nx.DiGraph, pop: pd.Series, ok: set, k: int = ZONE_COUNT) -> list
     return cuts
 
 
-# The cut nodes of the zones used in the paper, roots included. With --fixed, zone membership is
-# recomputed from these on the current network instead of optimizing the cuts. Made 2026-11-11 by
-# propose() (zones 4.74 % to 8.93 % of the population). The cuts before, by a rule that cut one zone at a
-# time and left a residual zone around the plant, were DN833, WM1172, WO600, WO635, WT103, DS427, OS1079,
-# WM6002, WT2191, WT1143, OK71, OS1415, and WT1420.
-APPROVED_CUTS = ["DS428", "OK332", "OK48", "OS2220", "OS2272", "WM1172", "WM6002", "WO605", "WO635", "WT1420",
+# The cut nodes of the zoning in scenarios/zones/, roots included: the cuts that propose() finds for
+# ZONE_COUNT zones on the distributed network and population (zones 4.74 % to 8.93 % of the population).
+# With --fixed, zone membership is computed from these instead of optimizing the cuts.
+ZONE_CUTS =["DS428", "OK332", "OK48", "OS2220", "OS2272", "WM1172", "WM6002", "WO605", "WO635", "WT1420",
                  "WT160", "WT1863", "WT2203", "WT6005"]
 
 
@@ -324,30 +336,73 @@ def assign(T: nx.DiGraph, pop: pd.Series, cut_nodes: list[str]) -> tuple[dict, l
     return zone_of, out
 
 
-def main(fixed: bool = False) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def zone_parents() -> dict[str, str]:
+    """The zone each zone of scenarios/zones/ drains into on the drainage tree, 'plant' for the zone of
+    an arriving sewer. Only the largest-flow path counts, as in the zoning; flow that a split sends down a
+    smaller pipe is in the representation fractions instead."""
+    net = load_network(lambda msg: None)
+    T = drainage_tree(net.catchment(OUTLET).graph)
+    zones = pd.read_csv(ZONES / "zones_proposed.csv", index_col="node")["zone"]
+    cut = pd.read_csv(ZONES / "zones_summary.csv", index_col="zone")["cut_node"].drop("rest")
+    parent = {}
+    for z, c in cut.items():
+        below = zones.get(next(T.successors(c), None), "rest")
+        parent[z] = "plant" if below == "rest" else below
+    return parent
+
+
+ZONE_FILES = ("zones_proposed.csv", "zones_summary.csv")
+
+
+def main(fixed: bool = False, out: Path | None = None) -> None:
+    """Zones from ZONE_CUTS (fixed) or from optimized cuts. With ``out``, the zone files and the map are
+    written there; without, they are only compared with the zoning in ZONES."""
     net = load_network(lambda msg: None)
     sub = net.catchment(OUTLET)
     G = sub.graph
     pop = pd.read_csv(ROOT / "hydraulics" / "greenway" / "node_loading.csv", index_col="node")["population"]
     pop = pop.reindex(list(G)).fillna(0.0)
     T = drainage_tree(G)
-    cut_nodes = APPROVED_CUTS if fixed else propose(T, pop, eligible(net, G))
+    cut_nodes = ZONE_CUTS if fixed else propose(T, pop, eligible(net, G))
     if not fixed:
         print("cuts:", ", ".join(f'"{c}"' for c in cut_nodes))
+        same = sorted(cut_nodes) == sorted(ZONE_CUTS)
+        print(f"optimized cuts {'match' if same else 'DIFFER FROM'} ZONE_CUTS"
+              + ("" if same else f": only optimized {sorted(set(cut_nodes) - set(ZONE_CUTS))}, "
+                                 f"only in ZONE_CUTS {sorted(set(ZONE_CUTS) - set(cut_nodes))}"))
     zone_of, cuts = assign(T, pop, cut_nodes)
-    up = {n: nx.ancestors(G, n) | {n} for n in G}  # for pipe widths: every node upstream, through splits too
-
     zones = pd.Series(zone_of, name="zone").rename_axis("node").sort_index()
-    zones.to_csv(OUT / "zones_proposed.csv")
     summary = pd.DataFrame(cuts, columns=["zone", "cut_node", "population"])
     summary["share"] = summary["population"] / pop.sum()
     summary["nodes"] = summary["zone"].map(zones.value_counts())
     summary["cut_name"] = summary["cut_node"].map(net.nodes["name"]).fillna("")
-    summary.to_csv(OUT / "zones_summary.csv", index=False, float_format="%.4f")
     print(summary.to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
 
-    # Map.
+    def write(folder: Path) -> None:
+        zones.to_csv(folder / "zones_proposed.csv")
+        summary.to_csv(folder / "zones_summary.csv", index=False, float_format="%.4f")
+
+    if out is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write(Path(tmp))
+            same = {f: filecmp.cmp(Path(tmp) / f, ZONES / f, shallow=False) for f in ZONE_FILES}
+        for f, ok in same.items():
+            print(f"{f}: {'reproduces' if ok else 'DIFFERS FROM'} {(ZONES / f).relative_to(ROOT)}")
+        print("nothing written (--out DIR writes the zoning elsewhere, --write replaces scenarios/zones/)")
+        if not all(same.values()):
+            raise SystemExit(1)
+        return
+    out.mkdir(parents=True, exist_ok=True)
+    write(out)
+    draw_map(out / "zones_proposed.png", net, G, pop, zones, cuts, summary)
+    print(f"written to {out}")
+
+
+def draw_map(path: Path, net, G: nx.MultiDiGraph, pop: pd.Series, zones: pd.Series, cuts: list,
+             summary: pd.DataFrame) -> None:
+    """Map of the zones: pipes coloured by zone and sized by the population upstream, with the cut nodes."""
+    zone_of = zones.to_dict()
+    up = {n: nx.ancestors(G, n) | {n} for n in G}  # for pipe widths: every node upstream, through splits too
     P = net.full_data.set_index("pipe_id").to_crs(METRIC_CRS)
     edges = [(u, k) for u, _, k in G.edges(keys=True)]
     names = sorted(set(zones), key=lambda z: (z == "rest", z))
@@ -377,7 +432,6 @@ def main(fixed: bool = False) -> None:
         ax.add_collection(LineCollection([lines[i] for i in idx], colors=[colours[i] for i in idx],
                                          linewidths=[widths[i] for i in idx], linestyles=(0, (3, 1.5)) if fm else "-",
                                          capstyle="butt" if fm else "round", zorder=5 + fm))
-    from matplotlib.lines import Line2D
     stations = [n for n in G if net.nodes.loc[n, "node_type"] == "pump_station" and n != OUTLET]
     Ns = net.nodes.to_crs(METRIC_CRS).loc[stations]
     ax.scatter(Ns.geometry.x, Ns.geometry.y, marker="s", s=28, facecolor="white", edgecolor="k", linewidths=1,
@@ -409,8 +463,16 @@ def main(fixed: bool = False) -> None:
                  "dots: where each zone drains out",
                  fontsize=10, loc="left")
     fig.tight_layout()
-    fig.savefig(OUT / "zones_proposed.png", dpi=150)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
-    main(fixed="--fixed" in sys.argv)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--fixed", action="store_true", help="take the cuts from ZONE_CUTS instead of optimizing them")
+    where = ap.add_mutually_exclusive_group()
+    where.add_argument("--out", type=Path, help="write the zoning and its map to this folder")
+    where.add_argument("--write", action="store_true",
+                       help="write the zoning to scenarios/zones/, replacing the one every analysis reads")
+    a = ap.parse_args()
+    main(a.fixed, ZONES if a.write else a.out)

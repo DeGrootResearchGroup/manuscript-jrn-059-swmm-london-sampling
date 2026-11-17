@@ -4,10 +4,10 @@ The dry-day rule (scenarios/dry_weather_flow.py, hydraulics/plant_flows.py) excl
 the ground, but LONDON CS has no snow-on-ground value on many days, and a missing value counts as no
 snow. Days from November to April with no snow record may therefore include snowmelt. This check
 recomputes both calibration targets without those days:
-- the reference dry-weather flow, the median flow on the dry sampling days (4d_1mm), and
+- the reference dry-weather flow, the median flow on the dry sampling days (DRY_RULE of scenarios/common.py), and
 - the plant's minimum rate over its daily mean, the median over the plant's dry days.
 It then gives the infiltration G that each pair of targets implies through the calibration equation of
-hydraulics/calibrate_loading.py (solve_totals), with the residual fraction a of the run analysed and
+hydraulics/calibrate_loading.py (solve_totals), with the residual fraction a of the run analyzed and
 the run's inflow over outflow, for comparison with the run-to-run noise of about 2 L/s.
 
 Dropping those days also removes most winter and spring days, and the flow is seasonal, so a second
@@ -18,7 +18,10 @@ Outputs: scenarios/odm/dry_weather_snow_check.csv (one row per treatment: days, 
 the implied G and N in L/s) and dry_weather_snow_check_months.csv (by winter month and record status,
 the number of dry sampling days and their median flow, and the plant's dry days and their median
 minimum over mean).
-Run: python scenarios/dry_weather_snow_check.py
+Reads: data/weather/, scenarios/odm/dry_weather_days.csv, data/plant/greenway_daily_mps.csv,
+hydraulics/greenway/run_summary.json, calibration.json, and node_loading.csv.
+
+Run: python scenarios/dry_weather_snow_check.py   (a few seconds)
 """
 
 import json
@@ -29,7 +32,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scenarios.dry_weather_flow import DEFAULT, load_weather  # noqa: E402
+from scenarios.common import DRY_RULE  # noqa: E402
+from scenarios.dry_weather_flow import load_weather  # noqa: E402
 from hydraulics.build_greenway import calibrated_totals  # noqa: E402
 from hydraulics.calibrate_loading import solve_totals  # noqa: E402
 
@@ -54,7 +58,7 @@ def main() -> None:
     rows = []
     for name, drop in (("missing snow record counts as no snow (as used)", False),
                        ("winter days with no snow record excluded", True)):
-        d = days[days[DEFAULT]]
+        d = days[days[DRY_RULE]]
         p = plant[plant["dry"].astype(bool)]
         if drop:
             d = d[~winter_unknown(d.index)]
@@ -69,7 +73,7 @@ def main() -> None:
     print(out.to_string(index=False))
 
     status = lambda idx: snow_missing.reindex(idx).fillna(True).map({True: "no record", False: "recorded no snow"})  # noqa: E731
-    d = days[days[DEFAULT]]
+    d = days[days[DRY_RULE]]
     d = d[d.index.month.isin(WINTER)]
     p = plant[plant["dry"].astype(bool)]
     p = p[p.index.month.isin(WINTER)]

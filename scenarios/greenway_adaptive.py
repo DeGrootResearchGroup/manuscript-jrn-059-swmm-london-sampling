@@ -1,10 +1,5 @@
-"""Adaptive sampling for a hot spot, with a posterior that carries the model's known weaknesses.
-
-The first version (scenarios/greenway_localisation.py, before this file) used a Gaussian likelihood
-at the robust sigma, a hot-spot factor fixed at the value that generated the data, no background
-variation between zones, and no hypothesis of "no localized hot spot". Its stopping rule was then
-calibrated only when the data followed that model exactly, and it could sample one site twice on the
-same day as if the two were independent composites.
+"""Adaptive sampling for a hot spot, with a posterior that allows for heavy-tailed errors, a background
+between zones, and an unknown hot-spot factor.
 
 Hypotheses. h = (set g of hot zones, factor kappa) for every set and kappa in KAPPAS. In the one-zone
 analyses the sets are the single zones, with equal prior. In "robust, two hot zones" they are every
@@ -18,8 +13,8 @@ Observation model of the analysis, for composite c at site s(c) under hypothesis
     y_c = level + ln(1 + (kappa - 1) sum_{i in g} W_s,i) + (What_h u)_s + e_c,
     u ~ N(0, TAU_A^2 I) background log shedding of each zone, the same on every day,
     e_c ~ t_nu(scale s_s), nu = NU_PLANT at the plant and inlets and NU_UP upstream (Student-t fits
-    to daily N1 residuals after the April 2023 extraction switch, scenarios/review/noise_scaling.py,
-    give nu of about 5-6 at the plant and about 3 at a hospital site, the small-sewershed case
+    to daily N1 residuals after the April 2023 extraction switch, scenarios/noise_scaling.py,
+    give nu of about 5 at the plant and about 3 at the hospital site, the small-sewershed case
     taken for upstream sites), with the scale set so that the median absolute deviation
     matches the robust sigma of params.yaml;
 What_h = the representation fractions under h (W_s,z f_z / sum_z W_s,z f_z), so u enters through its
@@ -31,20 +26,24 @@ Campaign. Each day the plant and K different upstream sites are sampled (no site
 day). Sites are chosen one at a time to maximize sum_{h,h'} p_h p_h' [set(h) != set(h')]
 (1 - exp(-D_hh'^2 / 8)), D the Gaussian separation of the predictions at the robust sigma (the null
 counts as its own set; hypotheses that differ only in kappa need not be separated). With one-zone
-sets, the campaign stops when one zone's posterior (summed over kappa) reaches STOP ("localised"),
+sets, the campaign stops when one zone's posterior (summed over kappa) reaches STOP ("localized"),
 when the null's reaches STOP ("no localized hot spot"), or after MAX_DAYS days ("inconclusive"). With
 pairs, a zone is named when its probability of being hot (summed over every set holding it) reaches
-STOP, and the campaign goes on until a second zone's does (the pair is named, "localised") or the
-named zone alone reaches STOP ("localised"); otherwise it ends at MAX_DAYS with the zone named ("one
+STOP, and the campaign goes on until a second zone's does (the pair is named, "localized") or the
+named zone alone reaches STOP ("localized"); otherwise it ends at MAX_DAYS with the zone named ("one
 named") or none ("inconclusive"); see check_stop. The separation
 counts the background: k composites at site s weigh k / (sigma_s^2 + k tau^2 sum_z W_s,z^2), since
 the background is the same on every day and does not average out.
 
 Truths simulated: t errors at the fitted nu (or Gaussian), background N(0, tau^2) per zone, a hot
-zone at a given kappa (or none, or two), and optionally a city-wide level that moves each day.
+zone at a given kappa (or none, or two: the campaign's zone and one other drawn at random), and
+optionally a city-wide level that moves each day.
 
-analysis="naive" reproduces the first version's posterior (Gaussian, kappa = HOT known, no
-background, and no null) for comparison.
+analysis="naive" is the simpler posterior (Gaussian, kappa = HOT known, no background, and no null),
+for comparison.
+
+This module holds the model and the campaign simulator; the analyses that run it are
+greenway_localization.py, greenway_adaptive_lag.py, greenway_two_hot.py, and greenway_detection.py.
 """
 
 import sys
@@ -58,16 +57,66 @@ from scipy.stats import t as student_t
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import scenarios.greenway_design as gd  # noqa: E402
+from scenarios.common import SEED, STREAM_CAMPAIGN, STREAM_FIXED  # noqa: E402
 
 HOT = gd.HOT
 KAPPAS = (2.0, 3.0, 5.0, 10.0)
 P_NULL = 0.5
+# PLACEHOLDER: no data measure the persistent background between zones; 0.3 on the log scale is assumed,
+# and the mismatch runs of greenway_adaptive_lag.py test true values from 0.2 to 0.8.
 TAU_A = 0.3
 TAU_CAUTIOUS = 0.5  # a cautious analysis that allows for a larger background
+LEVEL_PRECISION = 1e-8  # prior precision of the level: effectively flat
+LEVEL_SD_STRESS = 0.3  # sd of the city-wide level that moves each day, in the stress test
+LEVEL_CASE = f"realistic + level moving daily {LEVEL_SD_STRESS:g}"  # the label of that stress test
+
+
+def campaign_rng(zone, rep: int, stream: int = STREAM_CAMPAIGN) -> np.random.Generator:
+    """Random generator for replicate `rep` with the hot spot in `zone` (None: no hot spot). It depends only
+    on SEED, the zone, the replicate number, and the stream, so a given campaign is drawn the same way by
+    every script and setting, in any order, chunking, or number of worker processes, on any machine. The
+    same setting therefore gives the same result wherever it is run, and different settings share their
+    random draws."""
+    return np.random.default_rng(np.random.SeedSequence([SEED, 0 if zone is None else int(zone) + 1, int(rep), int(stream)]))
+
+
 NU_PLANT, NU_UP = 5.0, 3.0
 STOP, MAX_DAYS = 0.95, 40
 K_SWEEP = (1, 2, 3, 4, 6, 8)  # upstream analyses a day in the SI sweep, with every upstream site added
 IRLS_STEPS = 20
+SPD_MIN_H = 200  # hypotheses from which spd_solve is faster than np.linalg.solve (the two-zone analysis)
+CHUNK = 10  # campaigns or fixed-plan replicates per worker job (14 jobs of 100 on 10 workers left 6 idle half the time)
+_POOL = None
+
+
+def pool(workers: int = 10) -> ProcessPoolExecutor:
+    """One pool of worker processes for the whole run (starting one costs a few seconds, as every worker
+    imports the scripts). Results do not depend on it: every replicate draws from campaign_rng."""
+    global _POOL
+    if _POOL is None or _POOL._max_workers != workers:
+        if _POOL is not None:
+            _POOL.shutdown()
+        _POOL = ProcessPoolExecutor(max_workers=workers)
+    return _POOL
+
+
+def spd_solve(A: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Solve A x = b for a stack of symmetric positive definite A (H, p, p) and b (H, p) by Cholesky,
+    vectorized over the stack (for many small systems, faster than np.linalg.solve, which loops over them)."""
+    p = A.shape[1]
+    At = np.ascontiguousarray(A.transpose(1, 2, 0))       # (p, p, H): stack index last
+    L = np.zeros_like(At)
+    for j in range(p):
+        L[j, j] = np.sqrt(At[j, j] - (L[j, :j] ** 2).sum(axis=0))
+        if j + 1 < p:
+            L[j + 1:, j] = (At[j + 1:, j] - np.einsum("ikh,kh->ih", L[j + 1:, :j], L[j, :j])) / L[j, j]
+    z = np.empty((p, A.shape[0]))
+    for i in range(p):
+        z[i] = (b[:, i] - (L[i, :i] * z[:i]).sum(axis=0)) / L[i, i]
+    x = np.empty_like(z)
+    for i in reversed(range(p)):
+        x[i] = (z[i] - (L[i + 1:, i] * x[i + 1:]).sum(axis=0)) / L[i, i]
+    return x.T
 
 
 def t_scale(sigma: np.ndarray, nu: np.ndarray) -> np.ndarray:
@@ -76,9 +125,9 @@ def t_scale(sigma: np.ndarray, nu: np.ndarray) -> np.ndarray:
 
 
 ANALYSES = {
-    # The first version: Gaussian at the robust sigma, kappa known (HOT), no background, and no null.
+    # The simpler analysis: Gaussian at the robust sigma, kappa known (HOT), no background, and no null.
     "naive": dict(t=False, tau=0.0, kappas=None, p_null=0.0),
-    # The analysis the robustness checks call for (base case): t errors, background, and kappa unknown.
+    # The base case: t errors, background, and kappa unknown.
     "robust": dict(t=True, tau=TAU_A, kappas=KAPPAS, p_null=0.0),
     # With an explicit hypothesis of no localized hot spot.
     # The same with a larger background allowed for (TAU_CAUTIOUS).
@@ -106,6 +155,7 @@ class Model:
         n_s, nz = W.shape
         self.nz = nz
         self.nu_true = np.where(plant_mask, NU_PLANT, NU_UP)  # t errors of the simulated truth
+        self.scale_true = t_scale(sigma, self.nu_true)        # and their scale at each site
         kappas = a["kappas"] or (HOT,)
         # Hypothesis sets of hot zones: every single zone and, with max_hot = 2, every pair. A hypothesis
         # is a set and a factor; its label is the index of its set in self.sets.
@@ -152,6 +202,13 @@ class Model:
         # don't average it out): tau^2 sum_z W_s,z^2.
         self.var_bg = self.tau**2 * (W**2).sum(axis=1)
         self.mask = 2.0 * (self.label[self.pair_i] != self.label[self.pair_j])
+        # Design of the analysis at each site (every composite of a site has the same row): Xs (H, sites, p)
+        # = [1, What], and the outer products of its rows, flattened (H, sites, p^2), so that X^T diag(w) X
+        # is a sum over sites weighted by each site's summed weight.
+        self.Xs = np.concatenate([np.ones((H, n_s, 1)), self.What.transpose(1, 0, 2)], axis=2)
+        p = self.Xs.shape[2]
+        self.XX = (self.Xs[..., :, None] * self.Xs[..., None, :]).reshape(H, n_s, p * p)
+        self.P = np.diag(np.r_[LEVEL_PRECISION, np.full(p - 1, 1 / self.tau**2)])
 
     def pair_weights(self, post: np.ndarray) -> np.ndarray:
         """Weight of each pair of hypotheses in the site choice: post_i post_j for hypotheses of
@@ -163,33 +220,32 @@ class Model:
         nu, s = self.nu[idx], self.scale[idx]
         gauss = not np.isfinite(nu).any()
         R0 = (y[:, None] - self.Y[idx]).T                     # (H, n)
-        X = np.concatenate([np.ones((len(self.kappa), len(idx), 1)),
-                            self.What[idx].transpose(1, 0, 2)], axis=2)  # (H, n, p)
-        Xt = X.transpose(0, 2, 1)                             # (H, p, n); products below are batched matmuls
-        p = X.shape[2]
-        P = np.diag(np.r_[1e-8, np.full(p - 1, 1 / self.tau**2)])
+        H, n_s, p = self.Xs.shape
+        # X^T diag(w) X and X^T (w R0) are sums over sites of each site's summed weights (every composite
+        # of a site has the same design row): G (n, sites) maps each composite to its site.
+        G = (idx[:, None] == np.arange(n_s)).astype(float)
         if gauss:
             info = 1 / s**2
-            w = np.broadcast_to(info, R0.shape)
+            w = info
         else:
             info = (nu + 1) / ((nu + 3) * s**2)
-            w = np.broadcast_to(1 / s**2, R0.shape)
-        theta = np.zeros((len(self.kappa), p))
+            w = 1 / s**2
         for _ in range(1 if gauss else IRLS_STEPS):
-            A = (Xt * w[:, None, :]) @ X + P
-            b = (Xt @ (w * R0)[..., None])[..., 0]
-            theta = np.linalg.solve(A, b[..., None])[..., 0]
+            wsum = np.broadcast_to(w @ G, (H, n_s)) if w.ndim == 1 else w @ G   # (H, sites)
+            A = (wsum[:, None, :] @ self.XX).reshape(H, p, p) + self.P
+            b = (((w * R0) @ G)[:, None, :] @ self.Xs)[:, 0]
+            theta = spd_solve(A, b) if H >= SPD_MIN_H else np.linalg.solve(A, b[..., None])[..., 0]
             if gauss:
                 break
-            r = R0 - (X @ theta[..., None])[..., 0]
+            r = R0 - (self.Xs @ theta[..., None])[..., 0][:, idx]
             w = (nu + 1) / (nu * s**2 + r**2)
-        r = R0 - (X @ theta[..., None])[..., 0]
+        r = R0 - (self.Xs @ theta[..., None])[..., 0][:, idx]
         if gauss:
             nll = 0.5 * (r**2 / s**2).sum(axis=1)
         else:
             nll = ((nu + 1) / 2 * np.log1p(r**2 / (nu * s**2))).sum(axis=1)
         nll += 0.5 * (theta[:, 1:] ** 2).sum(axis=1) / self.tau**2
-        A = (Xt * np.broadcast_to(info, (len(idx),))[None, None, :]) @ X + P
+        A = ((info @ G)[None, None, :] @ self.XX).reshape(H, p, p) + self.P
         lp = self.log_prior - nll - 0.5 * np.linalg.slogdet(A)[1]
         return lp - np.logaddexp.reduce(lp)
 
@@ -243,14 +299,13 @@ def check_stop(model, lp, first, sd, day):
 
 def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, info=None):
     """One campaign. truth_lf: true log shedding of each zone. Returns (outcome, set named, site-days,
-    days); outcome is 'localised' (a set decided by check_stop), 'one named' (a zone named but whether there
+    days); outcome is 'localized' (a set decided by check_stop), 'one named' (a zone named but whether there
     is a second not decided by MAX_DAYS), 'null', or 'inconclusive'. info: a dict that, if given, receives
     "first", the (zone, site-days, day) of the first zone named, or None."""
     W, sig, nu_true = model.W, model.sigma, model.nu_true
     level = rng.normal(0, 1.0)
     idx, y = [], []
     lp = model.log_prior - np.logaddexp.reduce(model.log_prior)
-    H = len(model.kappa)
     n = np.zeros(len(W))
     A0, A1, A2 = 0.0, np.zeros_like(model.Dsite[0]), np.zeros_like(model.Dsite[0])
 
@@ -289,7 +344,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, 
         for c in todays:
             mu = np.log(W[c] @ np.exp(truth_lf))
             if noise == "t":
-                e = t_scale(sig[c], nu_true[c]) * rng.standard_t(nu_true[c])
+                e = model.scale_true[c] * rng.standard_t(nu_true[c])
             else:
                 e = sig[c] * rng.normal()
             idx.append(c); y.append(level + shift + mu + e)
@@ -298,7 +353,7 @@ def simulate(model, truth_lf, rng, plant, upstream, K, noise="t", level_sd=0.0, 
         if info is not None:
             info["first"] = first
         if g is not None:
-            return "localised", g, len(idx), day
+            return "localized", g, len(idx), day
         if model.zone_probs(lp)[1] >= STOP:
             return "null", -1, len(idx), day
     pz, pn = model.zone_probs(lp)
@@ -316,7 +371,7 @@ def outcome(model, true_zones, oc, named, sd, days, first=None):
     if tz and g < 0:
         g = -2
     named_set = set(model.sets[named]) if named >= 0 else set()
-    loc = oc == "localised"
+    loc = oc == "localized"
     ok = loc and named_set == tz
     partial = loc and len(tz) == 2 and len(named_set) == 1 and named_set <= tz
     wrong = loc and bool(named_set - tz)
@@ -334,13 +389,19 @@ def fixed_plan(model, truth_lf, rng, counts, noise="t"):
     idx = np.array([c for c, n in counts.items() for _ in range(n)])
     mu = np.log(W[idx] @ np.exp(truth_lf))
     if noise == "t":
-        e = t_scale(sig[idx], nu_true[idx]) * rng.standard_t(nu_true[idx])
+        e = model.scale_true[idx] * rng.standard_t(nu_true[idx])
     else:
         e = sig[idx] * rng.normal(size=len(idx))
     lp = model.log_posterior(idx, rng.normal() + mu + e)
     pz, pn = model.zone_probs(lp)
     g, first = check_stop(model, lp, None, len(idx), 0)
     return (int(pz.argmax()) if pz.max() >= pn else -1), g is not None and g == int(pz.argmax()), first
+
+
+def second_zone(rng, nz, zone) -> int:
+    """With two hot zones, the second: one of the other zones, drawn at random. Every zone is then the
+    first hot zone of the same number of campaigns, and the pairs are equally likely."""
+    return int(rng.choice([q for q in range(nz) if q != zone]))
 
 
 def truth(rng, nz, hot=None, kappa=HOT, tau=0.0, second=None):
@@ -352,14 +413,12 @@ def truth(rng, nz, hot=None, kappa=HOT, tau=0.0, second=None):
 
 
 def _campaigns(args):
-    (W, sigma, plant_mask, analysis, plant, upstream, K, zone, n_rep, seed, kw) = args
+    (W, sigma, plant_mask, analysis, plant, upstream, K, zone, n_rep, rep0, kw) = args
     model = Model(W, sigma, plant_mask, analysis)
-    rng = np.random.default_rng(seed)
     out = []
-    for _ in range(n_rep):
-        z, z2 = zone, None
-        if kw.get("two_hot"):
-            z, z2 = rng.choice(W.shape[1], 2, replace=False)
+    for r in range(n_rep):
+        rng = campaign_rng(zone, rep0 + r)
+        z, z2 = zone, second_zone(rng, W.shape[1], zone) if kw.get("two_hot") else None
         lf = truth(rng, W.shape[1], hot=z, kappa=kw.get("kappa", HOT), tau=kw.get("tau", 0.0), second=z2)
         info = {}
         oc, named, sd, days = simulate(model, lf, rng, plant, upstream, K, noise=kw.get("noise", "t"),
@@ -369,27 +428,28 @@ def _campaigns(args):
 
 
 def run_campaigns(W, sigma, plant_mask, plant, upstream, K, n_rep, analysis="robust", null=False,
-                  seed=0, workers=10, **kw):
+                  workers=10, **kw):
     """Campaigns for every true zone (or n_rep per zone under the null). Returns a list of
     (true zone, outcome, zone named, localized correctly, site-days, days)."""
     nz = W.shape[1]
     zones = [None] * nz if null else list(range(nz))
-    jobs = [(W, sigma, plant_mask, analysis, plant, upstream, K, z, n_rep, seed * 1000 + j, kw)
-            for j, z in enumerate(zones)]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        return [r for part in ex.map(_campaigns, jobs) for r in part]
+    # Replicates are numbered per zone; the null campaigns (no zone) are numbered on through the jobs.
+    jobs = [(W, sigma, plant_mask, analysis, plant, upstream, K, z, min(CHUNK, n_rep - c),
+             (j * n_rep if null else 0) + c, kw)
+            for j, z in enumerate(zones) for c in range(0, n_rep, CHUNK)]
+    return [r for part in pool(workers).map(_campaigns, jobs) for r in part]
 
 
 def summarise(rows) -> dict:
     """Summary of result rows from outcome(). truth -1 marks campaigns with no hot spot."""
-    a = np.array([(r[0], r[1] == "localised", r[1] == "null", r[1] in ("inconclusive", "one named"), r[3], r[4],
+    a = np.array([(r[0], r[1] == "localized", r[1] == "null", r[1] in ("inconclusive", "one named"), r[3], r[4],
                    r[5], r[6], r[7], r[8], r[9], r[10], r[11]) for r in rows], dtype=float)
     zone, loc, nul, inc, ok, sd, days, partial, wrong, fn, fok, fsd, fdays = a.T
     d = dict(site_days_median=np.median(sd), site_days_mean=sd.mean(), site_days_p90=np.quantile(sd, 0.9),
-             days_median=np.median(days), localised=loc.mean(), null_declared=nul.mean(), inconclusive=inc.mean())
+             days_median=np.median(days), localized=loc.mean(), null_declared=nul.mean(), inconclusive=inc.mean())
     if (zone != -1).any():
         d["correct"] = ok.mean()
-        d["correct_given_localised"] = ok.sum() / max(loc.sum(), 1)
+        d["correct_given_localized"] = ok.sum() / max(loc.sum(), 1)
         d["correct_min_zone"] = min(ok[zone == z].mean() for z in np.unique(zone))
         d["one_of_two_alone"] = partial.mean()
         d["wrong_zone_named"] = wrong.mean()
@@ -400,19 +460,17 @@ def summarise(rows) -> dict:
         d["first_site_days_median"] = np.nanmedian(fsd) if fn.any() else np.nan
         d["first_days_median"] = np.nanmedian(fdays) if fn.any() else np.nan
     else:
-        d["false_localisation"] = loc.mean()
+        d["false_localization"] = loc.mean()
     return d
 
 
 def _fixed(args):
-    (W, sigma, plant_mask, analysis, counts, zone, n_rep, seed, kw) = args
+    (W, sigma, plant_mask, analysis, counts, zone, rep0, n_rep, kw) = args
     model = Model(W, sigma, plant_mask, analysis)
-    rng = np.random.default_rng(seed)
     hits = conf = first_ok = 0
-    for _ in range(n_rep):
-        z, z2 = zone, None
-        if kw.get("two_hot"):
-            z, z2 = rng.choice(W.shape[1], 2, replace=False)
+    for r in range(rep0, rep0 + n_rep):
+        rng = campaign_rng(zone, r, STREAM_FIXED)
+        z, z2 = zone, second_zone(rng, W.shape[1], zone) if kw.get("two_hot") else None
         lf = truth(rng, W.shape[1], hot=z, kappa=kw.get("kappa", HOT), tau=kw.get("tau", 0.0), second=z2)
         named, sure, first = fixed_plan(model, lf, rng, counts, noise=kw.get("noise", "t"))
         tz = {int(q) for q in (z, z2) if q is not None}
@@ -420,12 +478,15 @@ def _fixed(args):
         hits += ok
         conf += sure and ok
         first_ok += first is not None and first[0] in tz
-    return hits / n_rep, conf / n_rep, first_ok / n_rep
+    return zone, hits, conf, first_ok
 
 
-def fixed_accuracy(W, sigma, plant_mask, counts, n_rep, analysis="robust", seed=0, workers=10, **kw):
+def fixed_accuracy(W, sigma, plant_mask, counts, n_rep, analysis="robust", workers=10, **kw):
     """Per zone: P(the most probable set is the true one), P(it is and check_stop decides it), and
     P(a zone is named by check_stop and is hot)."""
-    jobs = [(W, sigma, plant_mask, analysis, counts, z, n_rep, seed * 1000 + z, kw) for z in range(W.shape[1])]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(_fixed, jobs))
+    jobs = [(W, sigma, plant_mask, analysis, counts, z, c, min(CHUNK, n_rep - c), kw)
+            for z in range(W.shape[1]) for c in range(0, n_rep, CHUNK)]
+    tot = np.zeros((W.shape[1], 3), dtype=int)
+    for z, *k in pool(workers).map(_fixed, jobs):
+        tot[z] += k
+    return [tuple(int(k) / n_rep for k in t) for t in tot]

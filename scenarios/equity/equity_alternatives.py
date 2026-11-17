@@ -3,8 +3,8 @@ candidate sites), with the transport model's own representation fractions.
 
 Cases, each a folder holding sensitivities.npz from scenarios/greenway_sensitivities.py:
 - main:  the trunk zones and the current sites (scenarios/greenway/), for reference;
-- onmarg: the ON-Marg zoning (any very small zone merged by equity_zoning_merge.py), its plant,
-  inlets, and zone outlets as sites (zoning_onm_material_merged/greenway/);
+- onmarg: the ON-Marg zoning of equity_zoning.py, with its plant, inlets, and zone outlets as sites
+  (zoning_onm_material/greenway/);
 - pool:  the trunk zones with the wider pool of candidate sites: the current sites, plus the
   pumping stations, flow-monitor maintenance holes, and off-road public maintenance holes with no
   drop structure and at least 5,000 people upstream (candidates_min5000.csv), plus the best site
@@ -22,11 +22,16 @@ zones_summary.csv for the ON-Marg zones.
 A site counts toward the "sites per zone" check when it sees at least 80 % of one zone, the same
 threshold used to count convenient candidate sites per zone.
 
-Outputs in scenarios/equity/: alternatives_steps.csv, alternatives_relaxed.csv,
-alternatives_summary.csv, and alternatives_zone_sd.csv. alternatives_summary.csv is read by
-paper/make_paper_values.py, and alternatives_relaxed.csv by it and figures/paper_figures.py.
-
-Run: python scenarios/equity/equity_alternatives.py
+Reads: sensitivities.npz in each case folder, scenarios/equity/zone_indices.csv and
+zone_indicators.csv, and zoning_onm_material/zones_summary.csv. A case whose
+sensitivities.npz is missing is skipped. Each case folder is made by
+python scenarios/greenway_sensitivities.py OUT_FILE --zones DIR --out DIR/greenway [--sites FILE]
+(see scenarios/greenway_sensitivities.py), followed for the pool by equity_pool_filter.py.
+Writes (scenarios/equity/): alternatives_steps.csv, alternatives_relaxed.csv, alternatives_summary.csv,
+and alternatives_zone_sd.csv. alternatives_summary.csv and alternatives_zone_sd.csv are read by
+paper/make_paper_values.py, and alternatives_relaxed.csv by it and by fig_candidates.pdf
+(figures/paper_figures.py).
+Run: python scenarios/equity/equity_alternatives.py (about 20 min).
 """
 
 import sys
@@ -37,27 +42,31 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scenarios"))
 sys.path.insert(0, str(ROOT / "scenarios" / "equity"))
 import greenway_design as gd  # noqa: E402
 from equity_minimax import concentration_index  # noqa: E402
 from equity_relax import minimax_relaxed  # noqa: E402
+from equity_candidates import POOL_MIN_POP  # noqa: E402
+from scenarios.common import OWN_SHARE  # noqa: E402
 
 EQ = ROOT / "scenarios" / "equity"
 BUDGET = 200
 FACTORS = gd.PARAMS["design"]["equity_factors"]  # run on until every zone is within ln(min) or CAP
 CAP = 4000
+SEE_SHARE = 0.8  # a site counts toward the sites per zone when it sees at least this share of the zone
 SNAPSHOTS = [30, 45, 100]
 CASES = {
     "main": ROOT / "scenarios" / "greenway",
-    "onmarg": EQ / "zoning_onm_material_merged" / "greenway",
-    "pool": EQ / "pool_min5000_flow" / "greenway",
+    "onmarg": EQ / "zoning_onm_material" / "greenway",
+    "pool": EQ / f"pool_min{POOL_MIN_POP}_flow" / "greenway",
 }
 
 
 def zone_scores(case, zones):
     if case == "onmarg":
-        s = pd.read_csv(EQ / "zoning_onm_material_merged" / "zones_summary.csv", index_col="zone")
+        s = pd.read_csv(EQ / "zoning_onm_material" / "zones_summary.csv", index_col="zone")
         return s.loc[zones, "onm_material"].to_numpy(), s.loc[zones, "population"].to_numpy()
     zi = pd.read_csv(EQ / "zone_indices.csv", index_col=0).loc[zones, "onm_material"].to_numpy()
     zp = pd.read_csv(EQ / "zone_indicators.csv", index_col=0).loc[zones, "population_da"].to_numpy()
@@ -93,8 +102,8 @@ def run_case(case, folder):
         counts[best[1]] = counts.get(best[1], 0) + 1
     start = dict(counts)
     sd0 = evaluate(start)[2]
-    own = W.max(axis=0) > 0.99  # some site sees only this zone
-    good = (W >= 0.8).sum(axis=0)  # sites that see at least 80 % of the zone
+    own = W.max(axis=0) > OWN_SHARE  # some site sees only this zone
+    good = (W >= SEE_SHARE).sum(axis=0)  # sites that see at least SEE_SHARE of the zone
     summary = dict(case=case, sites=len(sites), zones=len(zones), start_site_days=sum(start.values()),
                    own_site_zones=int(own.sum()), zones_without_80pct_site=int((good == 0).sum()),
                    start_max_sd=sd0.max(), start_min_sd=sd0.min(), start_ratio=sd0.max() / sd0.min(),

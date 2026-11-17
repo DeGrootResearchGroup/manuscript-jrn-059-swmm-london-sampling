@@ -4,7 +4,7 @@ Question. How low can the N1 concentration at the plant be before upstream local
 fails because composites fall below the laboratory's limits?
 
 Anchor. Results are stated against C_p, the plant's composite N1 concentration with uniform shedding
-(no hot spot): a quantity a programme reads from its own plant data. No shedding rate or prevalence
+(no hot spot): a quantity a program reads from its own plant data. No shedding rate or prevalence
 enters. Every other site's concentration follows from the transport model,
     C_s(f) = C_p * sum_z f_z c_{s,z} / sum_z c_{plant,z},
 with c_{s,z} the absolute contribution of zone z to the flow-proportional composite at site s at
@@ -25,7 +25,7 @@ shift 0 + e, with t errors (nu 5 at the plant and inlets, 3 upstream) scaled to 
 background N(0, 0.3^2) per zone persistent over the campaign, and a 5-fold hot spot in one zone.
 
 Analysis. The robust posterior of greenway_adaptive.py (t errors, background tau 0.3 integrated out,
-kappa in {2, 3, 5, 10}, equal prior over the 52 hypotheses) with the censored observations entering
+kappa in ga.KAPPAS, equal prior over the zone and kappa hypotheses) with the censored observations entering
 through the t distribution function: log[F(hi) - F(lo)] for a detected, not quantified composite and
 log F(lo) for a non-detect. The site offsets ln rho_s are known from the model. The level has a wide
 normal prior, N(ln sLOQ, 5^2), so that a campaign with no quantified value has a proper posterior.
@@ -34,31 +34,43 @@ The marginal likelihood of each hypothesis is the Laplace approximation at the p
 Hessian. The search starts at the best level on a grid with the background at zero and takes Newton
 steps on the absolute eigenvalues of the Hessian, because the censored t terms are not log-concave; a
 hypothesis whose final Hessian is not positive definite is counted as not finite and given no weight.
-(Before 2026-11-04 the search started at the median of the quantified values and used the plain Newton
-step; when most composites were censored it often stayed at that start, far above the level, and the
-evidence was taken at a point that was not a maximum. scenarios/greenway_detection_laplace_check.py found
-this, and checks the Laplace evidence against importance sampling.) The t distribution function is
-computed in closed form, which is exact for the 3 and 5 degrees of freedom used, and the gradient and
+A start at the median of the quantified values, with plain Newton steps, would often stay far above the
+level when most composites are censored, so that the evidence would be taken at a point that is not a
+maximum; scenarios/greenway_detection_laplace_check.py checks the Laplace evidence against importance
+sampling. The t distribution function is computed in closed form, which is exact for the 3 and 5 degrees of freedom used, and the gradient and
 Hessian use the linearity of the mean in (level, background), so only each composite's first two
 derivatives in its mean are needed. With no censoring this differs from greenway_adaptive.py only in using the observed rather
 than the expected Hessian of the t errors and in the level prior, so the reference without limits is
 rerun here with the same code.
 
-Plans. (1) Fixed: the greedy hot-spot plan (last row of greedy_hotspot.csv) and all sites x 7 days; the best guess
-and whether it reaches 0.95. (2) Adaptive, held composites with a two-day turnaround and K = 2
-(greenway_adaptive_lag.py, mode "held"); the site choice uses the separation as before and does not
-account for censoring. 40 campaigns or plan replicates per true zone and plant concentration.
+Plans. (1) Fixed: the greedy hot-spot plan (the first row of greedy_hotspot.csv that separates every
+pair of zones) and all sites x 7 days; the best guess and whether it reaches 0.95. (2) Adaptive, held composites with a two-day turnaround and K = 2
+(greenway_adaptive_lag.py, mode "held"); the site choice uses the separation as there and does not
+account for censoring. N_REP (gl.N_REP_ADAPT) campaigns or plan replicates per true zone and plant
+concentration.
 
 Sensitivity (--loq-only): the sLOD is the theoretical one copy per reaction, not a measured limit, so
 every composite below the tested sLOQ is treated as known only to lie below the sLOQ,
 without using the sLOD. Outputs then carry the suffix _loq_only, and the no-limit case is not rerun.
 
-Outputs: scenarios/greenway/detection_sites.csv (rho_s), detection_prevalence.csv (the illustration),
-detection.csv, and detection_runs.csv.
-Run: python scenarios/greenway_detection.py [--loq-only]
+Random numbers: replicate r with the hot spot in zone z draws from ga.campaign_rng(z, r, STREAM_DETECTION),
+the same truths and errors at every plant concentration.
+
+Reads: config/params.yaml (detection limits, shedding rates), scenarios/greenway/sensitivities.npz and the
+zones and sites through scenarios/greenway_design.load, and scenarios/greenway/greedy_hotspot.csv.
+Writes (scenarios/greenway/): detection_sites.csv (rho_s), detection_prevalence.csv (the illustration),
+detection.csv (one row per plan and plant concentration), detection_runs.csv (one row per replicate), and
+detection_counts.csv (item, value: posterior_evaluations, the number of posterior evaluations;
+hypotheses_per_evaluation, the hypotheses scored in each; hypothesis_evaluations, their product; and
+nonfinite_evidences, the hypotheses whose Laplace evidence was not finite). With --loq-only every name
+except detection_sites.csv and detection_prevalence.csv carries the suffix _loq_only.
+Used by fig_si_limits.pdf (figures/paper_figures.py) and the Supplementary Section on
+detection limits.
+Run: python scenarios/greenway_detection.py [--loq-only] (about 2 h on 10 processes; JAX is required).
 """
 
 import os
+import re
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -72,15 +84,18 @@ sys.path.insert(0, str(ROOT))
 import scenarios.greenway_adaptive as ga  # noqa: E402
 import scenarios.greenway_adaptive_lag as gal  # noqa: E402
 import scenarios.greenway_design as gd  # noqa: E402
-import scenarios.greenway_localisation as gl  # noqa: E402
+import scenarios.greenway_localization as gl  # noqa: E402
+from scenarios.common import PLANT, STREAM_DETECTION  # noqa: E402
 
 DET = gd.PARAMS["detection"]
 LN_LOD, LN_LOQ = np.log(DET["slod_gc_L"]), np.log(DET["sloq_gc_L"])
 PLANT_CONC = [300, 600, 1000, 2000, 4000, 8000, 16000, np.inf]  # C_p, gc/L
 LEVEL_PRIOR_SD = 5.0
 NEWTON_STEPS = 25
-N_MAX = 130          # padded number of composites in one posterior evaluation
-N_REP = 40
+N_MAX = 130          # largest number of composites in one posterior evaluation
+N_PAD = 16           # composites are padded (zero weight) to a multiple of this, at most N_MAX: one compiled
+                     # shape per multiple, and an evaluation costs about in proportion to its padded length
+N_REP = gl.N_REP_ADAPT  # campaigns per zone and plant level, as in every campaign script
 TAU = gl.TAU
 LOQ_ONLY = False  # set by --loq-only (and in each worker by _job)
 
@@ -92,17 +107,19 @@ def load_concentrations():
     c = d[f"c_{gd.COMPOSITE}"]
     ok = np.isfinite(d[f"W_{gd.COMPOSITE}"]).all(axis=1)
     sites, zones, W, dk = gd.load()
-    plant = sites_all.index("WT6011")
+    plant = sites_all.index(PLANT)
     ln_rho = np.log(c.sum(axis=1)[ok] / c[plant].sum())
     return sites, zones, W, dk, ln_rho, c[plant].sum()
 
 
 class CensoredModel:
     """The robust analysis model of greenway_adaptive.py with censored composites (JAX)."""
-    n_bad = 0   # hypotheses whose Laplace evidence was not finite (reported in the output)
-    n_eval = 0  # posterior evaluations
+    n_bad = 0   # hypotheses whose Laplace evidence was not finite in this process (reset by _job)
+    n_eval = 0  # posterior evaluations in this process (reset by _job)
 
     def __init__(self, W, sigma, plant_mask, ln_rho):
+        # JAX is imported here, after _job has set XLA_FLAGS in the worker process, because the flags are
+        # read when JAX is first imported.
         import jax
         import jax.numpy as jnp
         from jax.scipy.special import gammaln
@@ -190,7 +207,7 @@ class CensoredModel:
             def step(theta, _):
                 g, H = derivs(theta, h, idx, y, lo, hi, kind, w)
                 # Newton step on the absolute eigenvalues of the Hessian, so that the direction is downhill
-                # where the objective is not convex (censored t terms are not log-concave), 2026-11-04.
+                # where the objective is not convex (censored t terms are not log-concave).
                 ev, V = jnp.linalg.eigh(0.5 * (H + H.T))
                 d = V @ ((V.T @ g) / jnp.maximum(jnp.abs(ev), 1e-3))
                 # damped step: try step lengths 1, 1/2, ..., 1/128 at once and take the best that lowers
@@ -203,8 +220,8 @@ class CensoredModel:
                 new = cand[j]
                 take = (fc[j] <= f0) & jnp.all(jnp.isfinite(new))
                 return jnp.where(take, new, theta), None
-            # Start at the best level on a grid (background zero): the median of the quantified values,
-            # the earlier start, lies far above the level when most composites are censored (2026-11-04).
+            # Start at the best level on a grid (background zero), which includes the median of the
+            # quantified values; that median alone lies far above the level when most composites are censored.
             levels = jnp.concatenate([jnp.array([start]), jnp.linspace(LN_LOD - 8.0, LN_LOQ + 10.0, 73)])
             grid = jnp.concatenate([levels[:, None], jnp.zeros((len(levels), p - 1))], axis=1)
             fg = jax.vmap(lambda th: nll(th, h, idx, y, lo, hi, kind, w))(grid)
@@ -231,7 +248,7 @@ class CensoredModel:
         n = len(idx)
         if n > N_MAX:
             raise ValueError("raise N_MAX")
-        pad = N_MAX - n
+        pad = min(-(-n // N_PAD) * N_PAD, N_MAX) - n
         kind = np.asarray(kind)
         # Finite bounds for every composite (unused ones too, so that no gradient is NaN): a
         # non-detect uses only lo, a detected-not-quantified composite lo and hi.
@@ -307,7 +324,7 @@ def campaign(model, truth_lf, rng, plant, upstream, ln_cp, ln_rho, K=2):
             lp = model.log_posterior(idx, y, kind)
             pz, _ = model.zone_probs(lp)
             if pz.max() >= ga.STOP:
-                return "localised", int(pz.argmax()), sum(1 for a, *_ in started if a < t), t - 1
+                return "localized", int(pz.argmax()), sum(1 for a, *_ in started if a < t), t - 1
         post = np.exp(lp)
         pw = model.pair_weights(post)
         for cc in upstream:
@@ -335,26 +352,36 @@ def fixed(model, truth_lf, rng, counts, ln_cp, ln_rho):
     return int(pz.argmax()), bool(pz.max() >= ga.STOP), np.bincount(kind, minlength=3)
 
 
+_MODELS = {}
+
+
 def _job(args):
     global LOQ_ONLY
-    (W, sigma, plant_mask, ln_rho, plant, upstream, plans, zone, cp, seed, loq_only) = args
+    (W, sigma, plant_mask, ln_rho, plant, upstream, plans, zone, cp, loq_only) = args
     LOQ_ONLY = loq_only
+    # The counters are class attributes and a worker process runs several jobs: count this job only.
+    CensoredModel.n_bad = CensoredModel.n_eval = 0
     os.environ.setdefault("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1")
-    model = CensoredModel(W, sigma, plant_mask, ln_rho)
-    rng = np.random.default_rng(seed)
+    # One model, compiled once, per worker process: every job of a run has the same W, sigma, and ln_rho.
+    key = (W.tobytes(), sigma.tobytes(), plant_mask.tobytes(), ln_rho.tobytes())
+    if key not in _MODELS:
+        _MODELS[key] = CensoredModel(W, sigma, plant_mask, ln_rho)
+    model = _MODELS[key]
     ln_cp = np.log(cp)
     rows = []
     for r in range(N_REP):
+        rng = ga.campaign_rng(zone, r, STREAM_DETECTION)  # the same truths and errors at every plant level
         lf = ga.truth(rng, W.shape[1], hot=zone, kappa=ga.HOT, tau=TAU)
         for name, counts in plans.items():
             named, sure, kinds = fixed(model, lf, rng, counts, ln_cp, ln_rho)
             rows.append(dict(plan=name, zone=zone, plant_conc=cp, correct=named == zone, confident=sure and named == zone,
                              site_days=sum(counts.values()), n_quant=kinds[0], n_dnq=kinds[1], n_nd=kinds[2]))
         oc, named, sd, days = campaign(model, lf, rng, plant, upstream, ln_cp, ln_rho)
-        rows.append(dict(plan="adaptive, held, K=2", zone=zone, plant_conc=cp, correct=oc == "localised" and named == zone,
-                         confident=oc == "localised" and named == zone, localised=oc == "localised",
+        rows.append(dict(plan="adaptive, held, K=2", zone=zone, plant_conc=cp, correct=oc == "localized" and named == zone,
+                         confident=oc == "localized" and named == zone, localized=oc == "localized",
                          site_days=sd, days=days))
-    rows.append(dict(plan="_diagnostics", zone=zone, plant_conc=cp, n_bad=CensoredModel.n_bad, n_eval=CensoredModel.n_eval))
+    rows.append(dict(plan="_diagnostics", zone=zone, plant_conc=cp, n_bad=CensoredModel.n_bad,
+                     n_eval=CensoredModel.n_eval, n_hyp=len(model.kappa)))
     return rows
 
 
@@ -364,8 +391,8 @@ def main() -> None:
     levels = [c for c in PLANT_CONC if np.isfinite(c)] if loq_only else PLANT_CONC
     sites, zones, W, dk, ln_rho, c_plant = load_concentrations()
     ix = {s: k for k, s in enumerate(sites)}
-    sigma = gl.site_sigma(sites, gd.NOISE["sigma_ln_plant"], gd.NOISE["sigma_ln_upstream"])
-    plant = ix["WT6011"]
+    sigma = gd.site_sigma(sites)
+    plant = ix[PLANT]
     upstream = [k for k in range(len(sites)) if k != plant]
     plant_mask = np.array([s in gd.NOISE["plant_sites"] for s in sites])
 
@@ -383,13 +410,12 @@ def main() -> None:
     print(pd.DataFrame(illus).to_string(index=False))
 
     hot = pd.read_csv(gd.OUT / "greedy_hotspot.csv")
-    import re
     full = hot[hot.pairs_separable >= 1.0].iloc[0]
     greedy = {ix[n]: int(k) for n, k in re.findall(r"(\w+)x(\d+)", full.plan)}
     plans = {f"greedy hot-spot, {sum(greedy.values())} site-days": greedy,
              f"all {len(sites)} sites, 7 days": {k: 7 for k in range(len(sites))}}
 
-    jobs = [(W, sigma, plant_mask, ln_rho, plant, upstream, plans, z, cp, 1000 * PLANT_CONC.index(cp) + z, loq_only)
+    jobs = [(W, sigma, plant_mask, ln_rho, plant, upstream, plans, z, cp, loq_only)
             for cp in levels for z in range(W.shape[1])]
     # Progress: one line per finished job (level, zone), with the elapsed time and a projected finish.
     t0, parts = time.time(), [None] * len(jobs)
@@ -405,8 +431,12 @@ def main() -> None:
     rows = [r for part in parts for r in part]
     d = pd.DataFrame(rows)
     diag = d[d.plan == "_diagnostics"]
-    print(f"posterior evaluations {int(diag.n_eval.sum())}, non-finite hypothesis evidences {int(diag.n_bad.sum())}")
-    d = d[d.plan != "_diagnostics"]
+    n_eval, n_bad, n_hyp = int(diag.n_eval.sum()), int(diag.n_bad.sum()), int(diag.n_hyp.iloc[0])
+    pd.Series(dict(posterior_evaluations=n_eval, hypotheses_per_evaluation=n_hyp,
+                   hypothesis_evaluations=n_eval * n_hyp, nonfinite_evidences=n_bad)).to_csv(
+        gd.OUT / f"detection_counts{suffix}.csv", header=["value"], index_label="item")
+    print(f"posterior evaluations {n_eval} of {n_hyp} hypotheses each, non-finite hypothesis evidences {n_bad}")
+    d = d[d.plan != "_diagnostics"].drop(columns=["n_bad", "n_eval", "n_hyp"])
     d.to_csv(gd.OUT / f"detection_runs{suffix}.csv", index=False)
     g = d.groupby(["plan", "plant_conc"])
     out = g.agg(correct=("correct", "mean"), confident=("confident", "mean"), site_days_median=("site_days", "median"),

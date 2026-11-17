@@ -1,5 +1,5 @@
 """Is the shared lab-batch error between sites persistent or confined to a period? The monitoring
-programme had a period of PMMoV assay problems that was later resolved, so the question is whether
+program had a period of PMMoV assay problems that was later resolved, so the question is whether
 the shared error belongs to that period.
 
 Daily residuals are those of scenarios/odm_crosssite.py (imported): ln of positive qPCR values
@@ -19,15 +19,22 @@ measurements whose analysisDate equals the sample date.
 method change recorded in assayMethodID (RNeasy to PowerMicrobiome / PowerFecal Pro, spring
 2023). Eras are taken from assayMethodID (eras()), not set by hand. Correlations and PMMoV SDs
 for the whole record and per era; "post-switch" is the record with the RNeasy era excluded.
-(4) analysisDate up to November 2022 was filled in afterwards with a default and can't be
+(4) analysisDate up to November 2022 was filled in afterwards with a default and cannot be
 trusted (before 2023 it equals the sample date, so "same batch" there only means "same sample
 date"), and the noise numbers come from the final period, when the assay method was fixed. PowerMicrobiome and PowerFecal Pro (its supplier-recommended substitute) count
 as one method, so the noise components of odm_noise.components() are recomputed for the
 post-switch period.
 
-Run: python -W ignore scenarios/odm_batch_time.py
-Outputs: scenarios/odm/batch_time.csv, batch_time_sd.csv, batch_time_eras.csv,
-batch_time_era_sd.csv, noise_components_postswitch.csv, batch_time.png
+Random numbers: the bootstrap of each correlation draws from generator(STREAM_ODM, 3, ...) for a
+rolling window (window length, start month, site pair, target, batch) and generator(STREAM_ODM, 4, ...)
+for an era (era, site pair, target, batch) (scenarios/common.py).
+
+Reads: data/odm/OntarioDataTemplate_ODM1.xlsx (not distributed; see data/odm/README.md).
+Writes (scenarios/odm/): batch_time.csv and batch_time_sd.csv (rolling windows), batch_time_eras.csv and
+batch_time_era_sd.csv (per era; used by the values of the paper on shared laboratory error),
+noise_components_postswitch.csv (used by fig_noise.pdf and the measurement-noise values), and
+batch_time.png (a diagnostic plot, not in the paper).
+Run: python -W ignore scenarios/odm_batch_time.py (about a minute).
 """
 
 import sys
@@ -43,15 +50,16 @@ from scipy import stats  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scenarios.common import STREAM_ODM, generator  # noqa: E402
 from scenarios.odm_crosssite import LONDON, daily  # noqa: E402
-from scenarios.odm_noise import C_LOO, WINDOW, _date, components, load, loo_trend  # noqa: E402
+from scenarios.odm_noise import C_LOO, _date, components, load, loo_trend  # noqa: E402
 
 OUT = ROOT / "scenarios" / "odm"
 TARGETS = ("nPMMoV", "covN1", "covN1/PMMoV")
 WINDOW_MONTHS = (4, 3)  # first is the main analysis and the figure; second a sensitivity case
 MIN_N = 10  # fewest paired dates for a correlation (as in odm_crosssite.py)
 N_BOOT = 2000
-RNG = np.random.default_rng(0)
+BATCHES = ("same", "different")
 
 
 def eras(w: pd.DataFrame) -> dict[str, tuple[pd.Timestamp, pd.Timestamp]]:
@@ -89,10 +97,11 @@ def rep_diff(w: pd.DataFrame, site: str) -> pd.Series:
     return pairs.groupby("date")["y"].agg(lambda v: v.iloc[0] - v.iloc[1])
 
 
-def spearman_ci(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
-    """Spearman rho and percentile bootstrap 95 % CI (resampling dates), vectorized."""
+def spearman_ci(x: np.ndarray, y: np.ndarray, ids: tuple) -> tuple[float, float, float]:
+    """Spearman rho and percentile bootstrap 95 % CI (resampling dates), vectorized; ids identify the
+    case for its random generator."""
     rho = stats.spearmanr(x, y)[0]
-    idx = RNG.integers(0, len(x), size=(N_BOOT, len(x)))
+    idx = generator(STREAM_ODM, *ids).integers(0, len(x), size=(N_BOOT, len(x)))
     rx, ry = stats.rankdata(x[idx], axis=1), stats.rankdata(y[idx], axis=1)
     rx -= rx.mean(1, keepdims=True)
     ry -= ry.mean(1, keepdims=True)
@@ -122,10 +131,10 @@ def paired(D: dict, a: str, b: str, t: str) -> pd.DataFrame:
     return j
 
 
-def corr_row(g: pd.DataFrame, **keys) -> dict:
+def corr_row(g: pd.DataFrame, ids: tuple, **keys) -> dict:
     row = dict(**keys, n=len(g))
     if len(g) >= MIN_N:
-        rho, lo, hi = spearman_ci(g["resid_a"].to_numpy(), g["resid_b"].to_numpy())
+        rho, lo, hi = spearman_ci(g["resid_a"].to_numpy(), g["resid_b"].to_numpy(), ids)
         row |= dict(spearman=rho, spearman_lo=lo, spearman_hi=hi)
     return row
 
@@ -138,6 +147,7 @@ def main() -> None:
     D |= {(s, "covN1/PMMoV"): daily_ratio(w, s) for s in LONDON}
     pairs = [("GRWY", s) for s in LONDON[1:]]
     J = {(a, b, t): paired(D, a, b, t) for a, b in pairs for t in TARGETS}
+    case = {(a, b, t): (pairs.index((a, b)), TARGETS.index(t)) for a, b, t in J}  # indices for the generators
     start = min(d.index.min() for d in D.values())
     end = max(d.index.max() for d in D.values())
 
@@ -147,8 +157,9 @@ def main() -> None:
         for lo, hi, mid in windows(start, end, months):
             for (a, b, t), j in J.items():
                 jw = j[(j.index >= lo) & (j.index < hi)]
-                for batch in ("same", "different"):
-                    rows.append(corr_row(jw[jw["batch"] == batch], window_months=months, start=lo.date(),
+                for kb, batch in enumerate(BATCHES):
+                    ids = (3, months, 12 * lo.year + lo.month, *case[(a, b, t)], kb)
+                    rows.append(corr_row(jw[jw["batch"] == batch], ids, window_months=months, start=lo.date(),
                                          end=(hi - pd.Timedelta(days=1)).date(), centre=mid.date(),
                                          site_a=a, site_b=b, target=t, batch=batch))
     corr = pd.DataFrame(rows)
@@ -180,11 +191,11 @@ def main() -> None:
     # (3) Whole record and per extraction-method era.
     E = eras(w)
     rows, srows = [], []
-    for era, (lo, hi) in E.items():
+    for ke, (era, (lo, hi)) in enumerate(E.items()):
         for (a, b, t), j in J.items():
             je = j[(j.index >= lo) & (j.index <= hi)]
-            for batch in ("same", "different"):
-                rows.append(corr_row(je[je["batch"] == batch], era=era, start=lo.date(), end=hi.date(),
+            for kb, batch in enumerate(BATCHES):
+                rows.append(corr_row(je[je["batch"] == batch], (4, ke, *case[(a, b, t)], kb), era=era, start=lo.date(), end=hi.date(),
                                      site_a=a, site_b=b, target=t, batch=batch))
         for s in LONDON:
             srows.append(dict(era=era, start=lo.date(), end=hi.date()) | noise(s, lo, hi + pd.Timedelta(days=1)))
@@ -203,7 +214,7 @@ def main() -> None:
         for target in ("covN1", "covN2", "nPMMoV"):
             rows += components(pf, site, target)
         for target in ("covN1", "covN2"):
-            rows += components(pf, site, target, normalise=True)
+            rows += components(pf, site, target, normalize=True)
     nc = pd.DataFrame(rows)
     nc.insert(0, "period", f"post-switch ({E['post-switch'][0].date()} to {E['post-switch'][1].date()})")
     nc.to_csv(OUT / "noise_components_postswitch.csv", index=False, float_format="%.3f")
@@ -218,7 +229,7 @@ def figure(corr: pd.DataFrame, sd: pd.DataFrame, E: dict, w: pd.DataFrame) -> No
     for k, t in enumerate(TARGETS):
         a = ax[k]
         for b in LONDON[1:]:
-            for batch, ls in (("same", "-"), ("different", ":")):
+            for batch, ls in zip(BATCHES, ("-", ":")):
                 g = corr[(corr["site_b"] == b) & (corr["target"] == t) & (corr["batch"] == batch)]
                 x = pd.to_datetime(g["centre"])
                 if batch == "different" and b != "VICT":
