@@ -1,0 +1,6 @@
+% The Supplementary Information alone, for a journal that wants it as a separate file.
+% Its references to the paper are read from manuscript.aux, so build manuscript.tex too
+% (latexmk -pdf manuscript.tex supplementary.tex, twice on a clean folder).
+\def\SetBuildParts{\buildpaperfalse\buildsitrue}
+\def\ExternalParts{\externaldocument{manuscript}[manuscript.pdf]}
+\input{main}

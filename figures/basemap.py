@@ -44,13 +44,14 @@ def load_basemap() -> dict[str, gpd.GeoDataFrame]:
 
 def draw_basemap(ax, layers: dict[str, gpd.GeoDataFrame], *, minor_roads: bool = True, scale: float = 1.0) -> None:
     """Draw the basemap beneath anything plotted afterwards. ``scale`` multiplies line widths
-    (use < 1 for city-wide views, > 1 for zoomed panels)."""
+    (use < 1 for city-wide views, > 1 for zoomed panels). The layers are rasterized at the savefig dpi
+    inside an otherwise vector figure, which keeps the PDF small."""
     ax.set_facecolor(STYLE["background"])
     if minor_roads:
-        layers["roads_minor"].plot(ax=ax, color=STYLE["road_minor"], linewidth=0.25 * scale, zorder=1)
-    layers["roads_major"].plot(ax=ax, color=STYLE["road_major"], linewidth=0.7 * scale, zorder=2)
-    layers["watercourses"].plot(ax=ax, color=STYLE["watercourse"], linewidth=0.5 * scale, zorder=3)
-    layers["water"].plot(ax=ax, color=STYLE["water_fill"], linewidth=0, zorder=4)
+        layers["roads_minor"].plot(ax=ax, color=STYLE["road_minor"], linewidth=0.25 * scale, zorder=1, rasterized=True)
+    layers["roads_major"].plot(ax=ax, color=STYLE["road_major"], linewidth=0.7 * scale, zorder=2, rasterized=True)
+    layers["watercourses"].plot(ax=ax, color=STYLE["watercourse"], linewidth=0.5 * scale, zorder=3, rasterized=True)
+    layers["water"].plot(ax=ax, color=STYLE["water_fill"], linewidth=0, zorder=4, rasterized=True)
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])

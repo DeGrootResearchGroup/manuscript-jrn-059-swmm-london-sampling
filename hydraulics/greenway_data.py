@@ -45,6 +45,10 @@ BLOCKS_CACHE = DATA / "census" / "blocks_2021_london.gpkg"
 # invert column.
 SCHEMA = dataclasses.replace(LONDON_ON, invert_range=LONDON_ON.rim_range)
 MAX_PLAUSIBLE_PDC = 100
+# Node IDs whose points lie within SNAP_TOLERANCE_M are merged unless their recorded inverts differ by more than
+# MAX_INVERT_DIFFERENCE_M (pipes crossing rather than joining).
+SNAP_TOLERANCE_M = 0.5
+MAX_INVERT_DIFFERENCE_M = 1.0
 
 # Pipes removed from the City's data, by OBJECTID. Dingman Creek P.S. (WO6001) pumps by the 750 mm force main
 # 299074 on Dingman Dr; the 600 mm force main 112216 is abandoned, and the 1,200 mm outlet 141130 to WO864 is a
@@ -270,8 +274,8 @@ def load_network(log) -> Network:
         other_nodes=DATA / "Sewer_Other_Nodes.geojson",
         include_overflows=False,
         normalize_ids=strip_leading_zeros,
-        snap_tolerance=0.5,
-        max_invert_difference=1.0,
+        snap_tolerance=SNAP_TOLERANCE_M,
+        max_invert_difference=MAX_INVERT_DIFFERENCE_M,
         split_tolerance=PARAMS["network"]["split_tolerance_m"],
         corrections=CORRECTIONS,
     )

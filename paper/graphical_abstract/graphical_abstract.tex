@@ -1,6 +1,6 @@
 % Graphical abstract for the paper.
 %
-% Elsevier constraints honoured here (as in JRN-057):
+% Elsevier constraints honoured here:
 %   * canvas ~166 x 66 mm (2.5:1); >= 1328 x 531 px at 300 dpi
 %   * fonts restricted to Times (math), Helvetica/Arial (text)
 %   * no title, no synopsis block, no "Graphical Abstract" label
@@ -29,9 +29,6 @@
 
 \input{../generated_values}
 \input{ga_values}
-% As in main.tex, results that rest on placeholder parameters are marked with
-% \provisional{} and print as normal text; \textcolor{red!70!black}{#1} shows them in red.
-\newcommand{\provisional}[1]{#1}
 
 \begin{document}
 \begin{tikzpicture}[
@@ -92,8 +89,8 @@
        {results in \LagTurnaround\ days choose\\[-1pt] which held composites to analyze};
 
   \node[font=\small\bfseries, text=black] at (8.30,0.25)
-       {\provisional{\HotSpotFactor-fold} hot spot\ \ $\cdot$\ \
-        named with 95\,\% confidence in \provisional{\HeldKTwoCorrect\,\%} of campaigns\ \ $\cdot$\ \
-        \provisional{\HeldKTwoGivenLoc\,\%} of names right};
+       {\HotSpotFactor-fold hot spot\ \ $\cdot$\ \
+        named with 95\,\% confidence in \HeldKTwoCorrect\,\% of campaigns\ \ $\cdot$\ \
+        \HeldKTwoGivenLoc\,\% of names right};
 \end{tikzpicture}
 \end{document}

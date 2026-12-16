@@ -1,6 +1,6 @@
 # Which sewer samples can locate a neighbourhood outbreak? Identifiability and design of wastewater sampling plans on a city network
 
-This repository holds the manuscript and the analysis code for the paper (A. P. R. Sherratt and C. T. DeGroot, Western University). The paper builds a hydraulic model of the Greenway catchment in London, Ontario, from the City's open data. It runs a linear biomarker-transport operator on precomputed, time-varying dry-weather hydraulics, and uses the Fisher information of a sampling plan to ask:
+This repository holds the manuscript and the analysis code for the paper (C. T. DeGroot, A. P. R. Sherratt, and A. C. Ruiz Pardo, Western University). The paper builds a hydraulic model of the Greenway catchment in London, Ontario, from the City's open data. It runs a linear biomarker-transport operator on precomputed, time-varying dry-weather hydraulics, and uses the Fisher information of a sampling plan to ask:
 - which neighbourhood contrasts a plan of sites, days, and composites identifies;
 - how well it locates a hot spot;
 - how evenly it estimates marginalized and other neighbourhoods.

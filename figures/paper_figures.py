@@ -106,6 +106,10 @@ plt.rcParams.update({
     "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "lines.linewidth": 1.5,
     "legend.frameon": False, "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "pdf.fonttype": 42,
+    # Dense map layers (pipes, roads, water) are drawn with rasterized=True; this is their resolution.
+    # The maps print about 1.28 times their drawn size, so 800 dpi gives about 625 dpi on the page,
+    # above Elsevier's 500 dpi for combination artwork.
+    "savefig.dpi": 800,
 })
 
 
@@ -191,7 +195,7 @@ def fig_hydraulics():
     ax.set_xlabel("Hour of day")
     ax.set_ylabel("Flow / daily mean")
     ax.legend(handles=[Line2D([], [], color=BLUE, label="Model inflow at the plant, day 3"),
-                       Line2D([], [], color=ORANGE, lw=1.2, ls=(0, (4, 2)), label="Plant, dry days 2022–2024: median and IQR"),
+                       Line2D([], [], color=ORANGE, lw=1.2, ls=(0, (4, 2)), label="Plant, dry days 2022–2024: median of daily max/mean and min/mean, with IQR"),
                        Line2D([], [], color=GREY, lw=1.0, label="Household pattern at each node (input)")],
               loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=6.5, ncol=1)
     ax.set_ylim(0, None)
@@ -285,7 +289,8 @@ def zone_map(zones: pd.Series, summary: pd.DataFrame, label=None, figsize=(5.2, 
             ax.plot(x, y, color=colour[z], lw=0.7, alpha=0.8, zorder=4)
     idx = np.argsort(widths, kind="stable")
     ax.add_collection(LineCollection([lines[i] for i in idx], colors=[cols[i] for i in idx],
-                                     linewidths=[widths[i] for i in idx], capstyle="round", zorder=5))
+                                     linewidths=[widths[i] for i in idx], capstyle="round", zorder=5,
+                                     rasterized=True))
     # Zone labels near the median of their nodes, placed later by place_labels clear of the sites.
     items = []
     x0, y0 = N.geometry[OUTLET].x, N.geometry[OUTLET].y
@@ -367,7 +372,7 @@ def fig_zones_onmarg():
     summary = pd.read_csv(Z / "zones_summary.csv")
     score = summary.set_index("zone")["onm_material"]
     sites = [str(s) for s in np.load(Z / "greenway" / "sensitivities.npz")["sites"]]
-    fig, ax, N, wl, zl = zone_map(zones, summary, label=lambda z: f"{z}\n{score[z]:+.2f}")
+    fig, ax, N, wl, zl = zone_map(zones, summary, label=lambda z: f"{z}\n{score[z]:+.2f}".replace("-", "\u2212"))  # true minus sign
     handles, obstacles, dl = plan_sites(ax, N, sites, {})
     ax.legend(handles=wl + handles,
               loc="lower left", fontsize=6.5, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
@@ -598,7 +603,8 @@ class ZoneMap:
             cols.append(NOT_IDENT if not np.isfinite(v) else cmap(norm(v)))
         o = self.order
         ax.add_collection(LineCollection([self.segs[i] for i in o], colors=[cols[i] for i in o],
-                                         linewidths=[self.width[i] for i in o], capstyle="round", zorder=5))
+                                         linewidths=[self.width[i] for i in o], capstyle="round", zorder=5,
+                                         rasterized=True))
         items, obstacles = [], []
         for z in self.summary["zone"]:
             if z == "rest":
@@ -682,9 +688,9 @@ def fig_zone_maps():
     from scenarios.greenway_design import SEPARATION as sep
 
     # Map 1: separability of a single hot spot in each zone.
-    panels = [("WWTP_7_days", "(a) Plant only, 7 days", {"WT6011": 7}),
-              ("inlets_7_days_each", "(b) Arriving sewers, 7 days each", {"WT2203": 7, "WT1420": 7, "OS2272": 7}),
-              ("greedy_hotspot", f"(c) Separation plan, {sum(hot_plan.values())} site-days", hot_plan)]
+    panels = [("WWTP_7_days", "(a) Plant only,\n7 days", {"WT6011": 7}),
+              ("inlets_7_days_each", "(b) Arriving sewers,\n7 days each", {"WT2203": 7, "WT1420": 7, "OS2272": 7}),
+              ("greedy_hotspot", f"(c) Separation plan,\n{sum(hot_plan.values())} site-days", hot_plan)]
     nz = len(zm.summary) - 1
     cmap = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
     norm = BoundaryNorm(np.arange(-0.5, nz), cmap.N)
@@ -710,10 +716,10 @@ def fig_zone_maps():
     gr = pd.read_csv(ROOT / "scenarios" / "greenway" / "greedy.csv")
     first_full = gr[gr["rank"] == gr["rank"].max()].index[0]
     full_sites = {"WT6011": 1} | {r.plan.split("+")[1]: 1 for r in gr.iloc[:first_full + 1].itertuples()}
-    panels = [("WWTP + inlets, 7 days", "(a) Plant and arriving sewers, 7 days each",
+    panels = [("WWTP + inlets, 7 days", "(a) Plant and arriving sewers,\n7 days each",
                {"WT6011": 7, "WT2203": 7, "WT1420": 7, "OS2272": 7}),
-              (full, f"(b) {len(full_sites)} sites, 1 day each", full_sites),
-              (f"all {len(sites)} sites, 7 days", f"(c) All {len(sites)} sites, 7 days each", {s: 7 for s in sites})]
+              (full, f"(b) {len(full_sites)} sites,\n1 day each", full_sites),
+              (f"all {len(sites)} sites, 7 days", f"(c) All {len(sites)} sites,\n7 days each", {s: 7 for s in sites})]
     vmax = float(np.nanmax(sd.to_numpy()))
     cmap2 = LinearSegmentedColormap.from_list("seqblue", SEQ_BLUE)
     norm2 = Normalize(0, vmax)
@@ -1135,9 +1141,21 @@ def fig_mismatch():
 # The two-zone analysis (scenarios/greenway_two_hot.py), for the SI. A campaign names a set of hot zones,
 # one zone or a pair. "First zone named" is the first zone whose probability of being hot reaches the
 # stopping level; "set named right" is a named set equal to the true set of hot zones.
+def wilson(p, n, z=1.96):
+    """Wilson score interval (95 % by default) for a proportion p from n independent trials."""
+    p = np.asarray(p, dtype=float)
+    centre = (p + z**2 / (2 * n)) / (1 + z**2 / n)
+    half = z / (1 + z**2 / n) * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    return centre - half, centre + half
+
+
 def fig_two_zone_kappa():
     """Hot zones named against the hot-spot factor, with one and two hot zones in the truth (--kappa)."""
+    from scenarios.greenway_localization import N_REP_ADAPT
     d = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_kappa_multi.csv")
+    # Campaigns per point: N_REP_ADAPT for each true zone, for every plan (greenway_adaptive_lag.kappa_sweep).
+    nz = (pd.read_csv(ROOT / "scenarios" / "zones" / "zones_summary.csv", index_col="zone").index != "rest").sum()
+    n = N_REP_ADAPT * nz
     plans = [("adaptive", INK, "*", 6, "Adaptive, held samples"), ("all ", AQUA, "s", 3, "All sites, 7 d"),
              ("greedy", BLUE, "o", 3, "Separation plan")]
     taus = sorted(d.tau.unique())
@@ -1152,6 +1170,10 @@ def fig_two_zone_kappa():
                 for t in taus:
                     q = d[d.plan.str.startswith(key) & (d.hot_zones == h) & (d.tau == t)].sort_values("kappa")
                     ax.plot(q.kappa, 100 * q[metric], color=col, marker=mk, ms=ms, lw=1.1, ls=styles[t])
+                    # 95 % Wilson interval of the Monte Carlo proportion.
+                    lo, hi = wilson(q[metric], n)
+                    ax.errorbar(q.kappa, 100 * q[metric], yerr=[100 * (q[metric] - lo), 100 * (hi - q[metric])],
+                                fmt="none", ecolor=col, elinewidth=0.8, capsize=3, capthick=0.8)
             ax.set_xscale("log")
             ax.set_xticks(sorted(d.kappa.unique()), [f"{k:g}" for k in sorted(d.kappa.unique())])
             ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())

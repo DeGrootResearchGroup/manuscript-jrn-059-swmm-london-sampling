@@ -37,18 +37,23 @@
 \newcommand{\CityPopulation}{420{,}342}
 \newcommand{\NetFootprintD}{122}
 \newcommand{\NetInfiltrationLs}{677}
+\newcommand{\NetSnapTol}{0.5}
+\newcommand{\NetMaxInvertDiff}{1}
+\newcommand{\NetElevRange}{150--350}
+\newcommand{\NetHeadwaterSlope}{0.005}
+\newcommand{\DemMargin}{100}
+\newcommand{\NetFmSurcharge}{100}
+\newcommand{\NetFootprintCapPct}{5}
+\newcommand{\NetDummyLength}{30}
+\newcommand{\NetDummySlopePct}{1}
+\newcommand{\RidoutCutNodes}{556}
 \newcommand{\NetSanitaryLs}{499}
 \newcommand{\NetDesignInfiltrationLs}{945}
 \newcommand{\NonresLs}{169}
 \newcommand{\InfiltrationSharePct}{50}
 \newcommand{\CalTolLs}{2}
 \newcommand{\CalMaxIter}{4}
-\newcommand{\CalIterations}{1}
-\newcommand{\CalAMin}{0.18}
-\newcommand{\CalAMax}{0.18}
 \newcommand{\CalResidual}{0.18}
-\newcommand{\CalTableRows}{1 & 677.4 & 168.2 & 1344.5 & 1343.9 & 0.595 & 0.183 \\
-Next & 677.3 & 169.1 & & & & \\}
 \newcommand{\NetPumps}{21}
 \newcommand{\NetNoRim}{30}
 \newcommand{\NetMedianDepth}{3.56}
@@ -84,12 +89,10 @@ Next & 677.3 & 169.1 & & & & \\}
 \newcommand{\HydDayThreeFlow}{116.2}
 \newcommand{\HydMaxOverMean}{1.38}
 \newcommand{\HydMinOverMean}{0.59}
-\newcommand{\HydDayAgreeMaxPct}{0.4}
 \newcommand{\HydDayAgreeMeanPct}{0.01}
-\newcommand{\HydDayAgreeTolPct}{1}
-\newcommand{\HydDayAgreeMinutes}{0}
 \newcommand{\HydDayAgreeHourlyPct}{0.3}
-\newcommand{\HydFloodingPct}{0.00}
+\newcommand{\HydDayAgreeText}{It differs by at most 0.4\,\% of the daily mean, within 1\,\% at every time of day}
+\newcommand{\HydFloodingText}{less than 0.01}
 \newcommand{\HydContinuityPct}{0.3}
 \newcommand{\HydPlantFlow}{116.2}
 \newcommand{\HydPlantRefDays}{107}
@@ -139,8 +142,7 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\SnowAltDays}{79}
 \newcommand{\SnowAltFlow}{110.2}
 \newcommand{\SnowBaseFlow}{116.2}
-\newcommand{\SnowAltMin}{0.588}
-\newcommand{\SnowBaseMin}{0.594}
+\newcommand{\SnowMinChangeText}{leaves it at 0.59 to two decimals}
 \newcommand{\SnowAltDeltaG}{44}
 \newcommand{\SnowAltDeltaN}{24}
 \newcommand{\SnowFebNoRecord}{135}
@@ -251,7 +253,7 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\XPMMoVSameRho}{0.33}
 \newcommand{\XPMMoVSameLo}{0.16}
 \newcommand{\XPMMoVSameHi}{0.48}
-\newcommand{\XPMMoVDiffRho}{-0.19}
+\newcommand{\XPMMoVDiffRho}{\ensuremath{-}0.19}
 \newcommand{\XNOneRho}{0.18}
 \newcommand{\XPMMoVPlantsLo}{0.19}
 \newcommand{\XPMMoVPlantsHi}{0.45}
@@ -278,7 +280,7 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\BatchPostVictNone}{0.14}
 \newcommand{\BatchPostVictPmLo}{0.13}
 \newcommand{\BatchPostVictPmHi}{0.61}
-\newcommand{\BatchPostVictPmDiff}{-0.25}
+\newcommand{\BatchPostVictPmDiff}{\ensuremath{-}0.25}
 \newcommand{\BatchGrwyPmRepRne}{0.52}
 \newcommand{\BatchGrwyPmRepPost}{0.16}
 \newcommand{\BatchGrwyPmDayRne}{0.82}
@@ -341,6 +343,7 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\AdaptHypotheses}{56}
 \newcommand{\AdaptHypothesesTwo}{420}
 \newcommand{\AdaptNRep}{100}
+\newcommand{\AdaptNCampaigns}{1{,}400}
 \newcommand{\AdaptNaiveRealGivenLoc}{72}
 \newcommand{\AdaptNaiveNullFalse}{86}
 \newcommand{\AdaptRobustNullFalse}{5}
@@ -425,7 +428,7 @@ Dec & 5 & 120.2 & 9 & 112.1 & 1.30 & 0.47 \\}
 \newcommand{\DecayKHi}{13}
 \newcommand{\DecayGreedyAtKLo}{38}
 \newcommand{\DecayGreedyAtKHi}{26}
-\newcommand{\NoiseScaleSlope}{-0.09}
+\newcommand{\NoiseScaleSlope}{\ensuremath{-}0.09}
 \newcommand{\NoiseScaleSites}{5}
 \newcommand{\NoiseOtherPlants}{5}
 \newcommand{\RobTableRows}{As designed (Gaussian, robust $\sigma$) & 38 \\
@@ -450,13 +453,14 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\EqMatQFiveLo}{2}
 \newcommand{\EqMatQFiveHi}{59}
 \newcommand{\EqRhoMat}{0.13}
-\newcommand{\EqPMat}{0.670}
+\newcommand{\EqPMat}{0.67}
 \newcommand{\EqRhoAge}{0.30}
-\newcommand{\EqPAge}{0.303}
+\newcommand{\EqPAge}{0.30}
 \newcommand{\EqRhoHouse}{0.43}
-\newcommand{\EqPHouse}{0.126}
+\newcommand{\EqPHouse}{0.13}
 \newcommand{\EqRhoRace}{0.02}
-\newcommand{\EqPRace}{0.958}
+\newcommand{\EqPRace}{0.96}
+\newcommand{\EqRhoDf}{12}
 \newcommand{\EqOwnCount}{4}
 \newcommand{\EqDiffCount}{10}
 \newcommand{\EqOwnSdLo}{1.04}
@@ -471,6 +475,7 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\EqFactorTwoDs}{1{,}281}
 \newcommand{\EqFactorTwoMm}{519}
 \newcommand{\EqStart}{14}
+\newcommand{\EqRefBudget}{45}
 \newcommand{\EqWorstMmFortyFive}{2.24}
 \newcommand{\EqBestDsFortyFive}{0.46}
 \newcommand{\EqBestMmFortyFive}{0.62}
@@ -481,10 +486,10 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\EqRatioDsHi}{8.5}
 \newcommand{\EqRatioMmLo}{3.5}
 \newcommand{\EqRatioMmHi}{3.8}
-\newcommand{\EqCIDsLo}{-0.05}
+\newcommand{\EqCIDsLo}{\ensuremath{-}0.05}
 \newcommand{\EqCIDsHi}{0.01}
-\newcommand{\EqCIMmLo}{-0.19}
-\newcommand{\EqCIMmHi}{-0.00}
+\newcommand{\EqCIMmLo}{\ensuremath{-}0.19}
+\newcommand{\EqCIMmHi}{0.00}
 \newcommand{\EqRelaxGapLo}{3}
 \newcommand{\EqRelaxGapHi}{7}
 \newcommand{\EqRelaxFortyFive}{2.10}
@@ -520,8 +525,8 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\AltOnmSites}{15}
 \newcommand{\AltOnmStartRatio}{10.3}
 \newcommand{\AltOnmStartWorstZone}{E08}
-\newcommand{\AltOnmStartCI}{-0.43}
-\newcommand{\AltOnmStartRho}{-0.05}
+\newcommand{\AltOnmStartCI}{\ensuremath{-}0.43}
+\newcommand{\AltOnmStartRho}{\ensuremath{-}0.05}
 \newcommand{\AltOnmStartRhoP}{0.85}
 \newcommand{\AltOnmMmFactorThree}{221}
 \newcommand{\AltOnmRelaxFortyFive}{2.25}
@@ -544,7 +549,7 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\PoolTopTwoPct}{54}
 \newcommand{\PoolHotNewSites}{10}
 \newcommand{\AltMainRelaxFortyFive}{2.10}
-\newcommand{\AltMainStartCI}{-0.01}
+\newcommand{\AltMainStartCI}{\ensuremath{-}0.01}
 \newcommand{\AltOnmTopZone}{E09}
 \newcommand{\AltOnmTopScore}{0.97}
 \newcommand{\AltOnmTopSd}{1.33}
@@ -582,7 +587,7 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\DetPrevThousand}{0.3}
 \newcommand{\DetPrevHighThousand}{0.003}
 \newcommand{\DetHypothesesMillions}{16}
-\newcommand{\DetBadEvidences}{0}
+\newcommand{\DetEvidenceText}{all were finite}
 \newcommand{\DetLoqAdaptThreeHundredCorrect}{15}
 \newcommand{\DetLoqAdaptThousandCorrect}{60}
 \newcommand{\DetLoqAdaptTwoThousandCorrect}{70}
@@ -607,7 +612,9 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\ExSeeds}{100}
 \newcommand{\ExSeedsNamed}{86}
 \newcommand{\AdaptStopPct}{95}
+\newcommand{\AdaptStopOdds}{19}
 \newcommand{\AdaptKappaList}{2, 3, 5, and 10}
+\newcommand{\LagKappaList}{2, 3, 5, 7, and 10}
 \newcommand{\AdaptLevelPrecision}{10^{-8}}
 \newcommand{\AdaptPTwoPct}{50}
 \newcommand{\LocNRep}{1{,}000}
@@ -627,7 +634,7 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\WkLowZone}{Z12}
 \newcommand{\WkLowP}{2.1}
 \newcommand{\WkLowSite}{OS2272}
-\newcommand{\WkLowSiteRel}{-0.20}
+\newcommand{\WkLowSiteRel}{\ensuremath{-}0.20}
 \newcommand{\WkLowShare}{0.86}
 \newcommand{\WkLowMisfit}{0.61}
 \newcommand{\WkOtherMisfit}{0.03}
@@ -637,8 +644,8 @@ Loss rate 13\,d$^{-1}$ & 26 \\}
 \newcommand{\WkHotMisfit}{39.2}
 \newcommand{\WkNextMisfit}{44.4}
 \newcommand{\WkCompositeRows}{WT6011 & $0.00$ & each zone 0.05--0.09 \\
-OS2272 & $-0.20$ & Z12 0.86, Z07 0.12, Z01 0.02 \\
-WT2203 & $-0.02$ & Z08 0.26, Z10 0.25, Z09 0.25, Z11 0.24 \\}
+OS2272 & $\ensuremath{-}0.20$ & Z12 0.86, Z07 0.12, Z01 0.02 \\
+WT2203 & $\ensuremath{-}0.02$ & Z08 0.26, Z10 0.25, Z09 0.25, Z11 0.24 \\}
 \newcommand{\WkTermRows}{Z01 & 2 & 0.04 & 7.9 & 2 & 0.13 & 7.9 & 2 & 44.54 & 0.3 \\
 Z02 & 2 & 0.03 & 7.9 & 2 & 0.13 & 7.4 & 2 & 45.84 & 0.1 \\
 Z03 & 3 & 0.03 & 8.1 & 2 & 0.12 & 8.0 & 2 & 44.74 & 0.3 \\

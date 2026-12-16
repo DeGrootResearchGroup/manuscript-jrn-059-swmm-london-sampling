@@ -60,6 +60,7 @@ from scenarios.common import OWN_SHARE, REST_MIN, PLANT as PLANT_NODE, STREAM_VA
 
 COMPOSITE = yaml.safe_load((ROOT / "config" / "params.yaml").read_text())["design"]["composite"]  # 24 h composite type
 OUT = ROOT / "paper" / "generated_values.tex"
+REF_BUDGET = 45  # site-days: the reference budget at which the SI compares the equity designs (\EqRefBudget)
 macros: dict[str, str] = {}
 
 
@@ -72,8 +73,15 @@ def put(name: str, value) -> None:
     macros[name] = value
 
 
+def signed(s: str) -> str:
+    """A formatted number with a true minus sign, in text or math, and no sign on a value that rounds to zero."""
+    if not s.startswith("-"):
+        return s
+    return s[1:] if float(s) == 0 else r"\ensuremath{-}" + s[1:]
+
+
 def f(x, nd=2) -> str:
-    return f"{float(x):.{nd}f}"
+    return signed(f"{float(x):.{nd}f}")
 
 
 def thou(x) -> str:
@@ -81,7 +89,7 @@ def thou(x) -> str:
 
 
 def pct(x, nd=1) -> str:
-    return f"{100 * float(x):.{nd}f}"
+    return signed(f"{100 * float(x):.{nd}f}")
 
 
 # Counts that depend on the zoning are read from the results, never typed: the hypothesis zones are
@@ -140,6 +148,47 @@ def params() -> None:
     put("DiurnalTableRows", "\n".join(rows))
 
 
+def network_settings() -> None:
+    """Settings of the network build, read from the scripts and the swmmbuilder defaults they rely on, and the
+    nodes that reach the plant only through the two Ridout St N pipes taken as built (data issue D08)."""
+    import inspect
+    from swmmbuilder.maps.crs import FOOTPRINT_EXTENT
+    from swmmbuilder.swmm.build import OUTFALL_LINK_DEFAULTS, build_model
+    import elevation_fetch
+    import greenway_data as gwd
+    lo, hi = gwd.SCHEMA.rim_range
+    assert gwd.SCHEMA.invert_range == gwd.SCHEMA.rim_range
+    put("NetSnapTol", f(gwd.SNAP_TOLERANCE_M, 1)); put("NetMaxInvertDiff", f(gwd.MAX_INVERT_DIFFERENCE_M, 0))
+    put("NetElevRange", f"{lo:g}--{hi:g}")
+    put("NetHeadwaterSlope", f"{gwd.PARAMS['network']['gap_fills']['headwater_slope']:g}")
+    put("DemMargin", f(elevation_fetch.MARGIN_M, 0))
+    put("NetFmSurcharge", f(inspect.signature(build_model).parameters["force_main_surcharge_depth"].default, 0))
+    put("NetFootprintCapPct", f(100 * FOOTPRINT_EXTENT, 0))
+    put("NetDummyLength", f(OUTFALL_LINK_DEFAULTS["length"], 0)); put("NetDummySlopePct", f(100 * OUTFALL_LINK_DEFAULTS["slope"], 0))
+    # Nodes cut off from the plant if the two Ridout St N pipes were left out as proposed.
+    links, sec = [], None
+    for line in (ROOT / "hydraulics" / "greenway" / "greenway.inp").read_text().splitlines():
+        t = line.split()
+        if not t or t[0].startswith(";"):
+            continue
+        if t[0].startswith("["):
+            sec = t[0]
+        elif sec in ("[CONDUITS]", "[PUMPS]"):
+            links.append(t[:3])
+    def reaching(drop):
+        up = {}
+        for name, a, b in links:
+            if name not in drop:
+                up.setdefault(b, []).append(a)
+        seen, stack = set(), [PLANT_NODE]
+        while stack:
+            v = stack.pop()
+            if v not in seen:
+                seen.add(v); stack += up.get(v, [])
+        return seen
+    put("RidoutCutNodes", thou(len(reaching(set()) - reaching({"328065", "328066"}))))
+
+
 def network() -> None:
     log = (ROOT / "hydraulics" / "greenway" / "build_log.txt").read_text()
     m = re.search(r"catchment \S+: (\d+) nodes, (\d+) pipes, (\d+) splits, (\d+) cycles, (\d+) force-main", log)
@@ -158,6 +207,7 @@ def network() -> None:
     put("NetConnections", thou(m[3].replace(",", ""))); put("CityPopulation", thou(m[4].replace(",", "")))
     m = re.search(r"footprint ([\d,]+) ha \(d = (\d+) m\); infiltration ([\d.]+) L/s", log)
     put("NetFootprintHa", thou(m[1].replace(",", ""))); put("NetFootprintD", m[2]); put("NetInfiltrationLs", f(m[3], 0))
+    network_settings()
     m = re.search(r"sanitary ([\d.]+) L/s", log)
     put("NetSanitaryLs", f(m[1], 0))
     m = re.search(r"City design allowance ([\d.]+) L/s", log)
@@ -170,28 +220,14 @@ def network() -> None:
     put("PlantMinOverMean", f(rec["target_min_over_mean"]))
     put("InfiltrationSharePct", pct(rec["infiltration_L_s"] / target, 0))
     # The calibration stops when G and N change by less than TOL_L_S, the run-to-run noise of the day-3
-    # mean; the residual a quoted is that of the run analyzed (run_summary.json, built with the saved
-    # G and N), a = (min - G) / (mean - G).
-    hist = rec["history"]
+    # mean. The paper reports the saved G and N, not the runs that reached them; the residual a quoted is
+    # that of the run analyzed (run_summary.json, built with the saved G and N), a = (min - G) / (mean - G).
     put("CalTolLs", f"{calibrate_loading.TOL_L_S:g}")
     put("CalMaxIter", calibrate_loading.MAX_ITER)
-    put("CalIterations", len(hist)); put("CalConverged", "yes" if rec["converged"] else "no")
-    gs = [h["infiltration_L_s"] for h in hist] + [rec["infiltration_L_s"]]
-    ns = [h["nonresidential_L_s"] for h in hist] + [rec["nonresidential_L_s"]]
-    put("CalGMin", f(min(gs), 0)); put("CalGMax", f(max(gs), 0))
-    put("CalNMin", f(min(ns), 0)); put("CalNMax", f(max(ns), 0))
-    put("CalAMin", f(min(h["residual_fraction_a"] for h in hist))); put("CalAMax", f(max(h["residual_fraction_a"] for h in hist)))
     rs = json.loads((ROOT / "hydraulics" / "greenway" / "run_summary.json").read_text())
     q_mean = rs["day3_mean_1e3m3d"] * 1000 / 86.4
     G0 = rec["infiltration_L_s"]
     put("CalResidual", f((rs["day3_min_over_mean"] * q_mean - G0) / (q_mean - G0)))
-    rows = []
-    for h in hist:
-        rows.append(f"{h['iteration'] + 1} & {h['infiltration_L_s']:.1f} & {h['nonresidential_L_s']:.1f} & "
-                    f"{h['inflow_L_s']:.1f} & {h['outlet_mean_L_s']:.1f} & {h['outlet_min_over_mean']:.3f} & "
-                    f"{h['residual_fraction_a']:.3f} " + r"\\")
-    rows.append(f"Next & {rec['infiltration_L_s']:.1f} & {rec['nonresidential_L_s']:.1f} & & & & " + r"\\")
-    put("CalTableRows", "\n".join(rows))
     m = re.search(r"ideal pumps at (\d+) stations", log)
     put("NetPumps", m[1])
     m = re.search(r"junctions with no usable rim: (\d+), given the median recorded depth ([\d.]+) m", log)
@@ -201,9 +237,9 @@ def network() -> None:
                   r"[\d.]+ m off flagged, (\d+) replaced \((\d+) above the ground, (\d+) below\)", log)
     rim_names = ("RimCompared", "RimOffset", "RimIQR", "RimPfive", "RimPninetyfive", "RimFilled", "RimFlagged",
                  "RimReplaced", "RimReplacedAbove", "RimReplacedBelow")
-    if m is None:  # a build log from before the lidar rims: mark the values as missing (prints red)
+    if m is None:  # a build log from before the lidar rims: mark the values as missing (a bold ?)
         for name in rim_names:
-            put(name, r"\provisional{?}")
+            put(name, r"\textbf{?}")
     else:
         put("RimCompared", thou(m[1])); put("RimOffset", f(m[2], 2)); put("RimIQR", f(m[3], 2))
         put("RimPfive", f(m[4], 2)); put("RimPninetyfive", f(m[5], 2)); put("RimFilled", m[6])
@@ -241,7 +277,14 @@ def hydraulics() -> None:
     put("HydDayAgreeMeanPct", pct(s["day2_day3_mean_diff_over_mean"], 2))
     put("HydDayAgreeTolPct", f"{100 * s['day_agreement_tol']:g}")
     put("HydDayAgreeMinutes", s["day2_day3_minutes_over_tol"]); put("HydDayAgreeHourlyPct", pct(s["day2_day3_max_hourly_diff_over_mean"], 1))
-    put("HydFloodingPct", f(s["flooding_pct_of_inflow"], 2)); put("HydContinuityPct", f(s["continuity_error_pct"], 1))
+    # Clause on the minute-by-minute day 2-3 difference; when no minute exceeds the tolerance, say so.
+    tol, mx, mins = f"{100 * s['day_agreement_tol']:g}", pct(s["day2_day3_max_diff_over_mean"], 1), s["day2_day3_minutes_over_tol"]
+    put("HydDayAgreeText", f"It differs by at most {mx}\\,\\% of the daily mean, within {tol}\\,\\% at every time of day" if mins == 0
+        else f"It differs by more than {tol}\\,\\% of the daily mean for {mins} minutes of the day, in short spells at night and in the morning, by up to {mx}\\,\\%")
+    # Two decimals; a value that rounds to zero is stated as below 0.01 %.
+    fl = s["flooding_pct_of_inflow"]
+    put("HydFloodingText", "less than 0.01" if round(fl, 2) == 0 else f(fl))
+    put("HydContinuityPct", f(s["continuity_error_pct"], 1))
     # Dry-weather reference: median flow of the dry sampling days, all seasons,
     # under the 4-day < 1 mm rule (scenarios/dry_weather_flow.py).
     dw = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_summary.csv")
@@ -302,7 +345,10 @@ def hydraulics() -> None:
     put("SnowNoRecordDays", int(snow.reindex(dd.index).isna().sum())); put("SnowRefDays", len(dd))
     put("SnowNoRecordWinterDays", int((snow.reindex(dd.index).isna() & dd.index.month.isin((11, 12, 1, 2, 3, 4))).sum()))
     put("SnowAltDays", int(alt.sampling_days)); put("SnowAltFlow", f(alt.flow_1e3m3d, 1)); put("SnowBaseFlow", f(base.flow_1e3m3d, 1))
-    put("SnowAltMin", f(alt.min_over_mean, 3)); put("SnowBaseMin", f(base.min_over_mean, 3))  # three places: they differ in the third
+    put("SnowAltMin", f(alt.min_over_mean)); put("SnowBaseMin", f(base.min_over_mean))
+    # Clause on the change in the calibration target; at two decimals the two values may be equal.
+    put("SnowMinChangeText", f"leaves it at {f(base.min_over_mean)} to two decimals"
+        if f(base.min_over_mean) == f(alt.min_over_mean) else f"changes it only from {f(base.min_over_mean)} to {f(alt.min_over_mean)}")
     put("SnowAltDeltaG", f(base.implied_G_L_s - alt.implied_G_L_s, 0)); put("SnowAltDeltaN", f(base.implied_N_L_s - alt.implied_N_L_s, 0))
     mo = pd.read_csv(ROOT / "scenarios" / "odm" / "dry_weather_snow_check_months.csv")
     fm = mo.pivot(index="month", columns="snow_record", values="flow_1e3m3d").dropna()
@@ -659,6 +705,7 @@ def localization() -> None:
     nzh = n_hypothesis_zones()
     put("AdaptHypothesesTwo", (nzh + nzh * (nzh - 1) // 2) * len(ga.KAPPAS))
     put("AdaptNRep", gl.N_REP_ADAPT)
+    put("AdaptNCampaigns", thou(gl.N_REP_ADAPT * n_hypothesis_zones()))  # campaigns per setting: N_REP_ADAPT per true zone
     st = pd.read_csv(ROOT / "scenarios" / "greenway" / "localization_adaptive_stress.csv")
     def s_(case, analysis="robust"):
         return st[(st.case == case) & (st.analysis == analysis)].iloc[0]
@@ -851,7 +898,9 @@ def equity() -> None:
     sd0 = zs[first_full_rank(zs.columns)]
     for c, tag in (("onm_material", "Mat"), ("onm_age_labour", "Age"), ("onm_households", "House"), ("onm_racialized", "Race")):
         r = spearmanr(sd0, zi.loc[sd0.index, c])
-        put(f"EqRho{tag}", f(r.statistic)); put(f"EqP{tag}", f(r.pvalue, 3))
+        put(f"EqRho{tag}", f(r.statistic)); put(f"EqP{tag}", f(r.pvalue))
+    # Two-sided p of each rho is from scipy's t approximation, t = rho*sqrt(df/(1-rho^2)), df = n - 2.
+    put("EqRhoDf", len(sd0) - 2)
     # Zones with a site of their own: the zone's outlet site sees only that zone.
     d = np.load(ROOT / "scenarios" / "greenway" / "sensitivities.npz")
     W = pd.DataFrame(d[f"W_{COMPOSITE}"], index=d["sites"], columns=d["zones"])
@@ -874,7 +923,9 @@ def equity() -> None:
         put(f"EqFactor{tag}Ds", thou(ds[ds.max_sd <= np.log(fac)].index.min()))
         put(f"EqFactor{tag}Mm", thou(mm[mm.max_sd <= np.log(fac)].index.min()))
     put("EqStart", int(ds.index.min()))
-    for n, tag in ((45, "FortyFive"), (200, "TwoHundred")):
+    assert REF_BUDGET in eq_alt.SNAPSHOTS and REF_BUDGET in ds.index
+    put("EqRefBudget", REF_BUDGET)
+    for n, tag in ((REF_BUDGET, "FortyFive"), (200, "TwoHundred")):
         put(f"EqWorstDs{tag}", f(ds.loc[n, "max_sd"])); put(f"EqWorstMm{tag}", f(mm.loc[n, "max_sd"]))
         put(f"EqBestDs{tag}", f(ds.loc[n, "min_sd"])); put(f"EqBestMm{tag}", f(mm.loc[n, "min_sd"]))
     ds_from, mm_from = 30, 45  # site-days from which each design's worst/best ratio has settled
@@ -885,10 +936,11 @@ def equity() -> None:
     put("EqCIDsLo", f(ds.ci_material.min())); put("EqCIDsHi", f(ds.ci_material.max()))
     put("EqCIMmLo", f(mm.loc[late, "ci_material"].min())); put("EqCIMmHi", f(mm.loc[late, "ci_material"].max()))
     rx = pd.read_csv(E / "minimax_relaxed.csv").set_index("site_days")
-    gap = (rx.greedy_max_sd / rx.relaxed_max_sd - 1).loc[45:]
+    gap = (rx.greedy_max_sd / rx.relaxed_max_sd - 1).loc[REF_BUDGET:]
     put("EqRelaxGapLo", pct(gap.min(), 0)); put("EqRelaxGapHi", pct(gap.max(), 0))
-    put("EqRelaxFortyFive", f(rx.loc[45, "relaxed_max_sd"]))
-    put("EqRelaxFourteen", f(rx.loc[14, "relaxed_max_sd"])); put("EqGreedyFourteen", f(rx.loc[14, "greedy_max_sd"]))
+    put("EqRelaxFortyFive", f(rx.loc[REF_BUDGET, "relaxed_max_sd"]))
+    n0 = int(ds.index.min())  # the first full-rank plan, \EqStart
+    put("EqRelaxFourteen", f(rx.loc[n0, "relaxed_max_sd"])); put("EqGreedyFourteen", f(rx.loc[n0, "greedy_max_sd"]))
     last = mm.loc[mm.index.max(), "plan_sites"]
     top = sorted(((int(m.group(2)), m.group(1)) for m in re.finditer(r"(\w+)x(\d+)", last)), reverse=True)[:3]
     put("EqMmTopSites", ", ".join(s for _, s in top)); put("EqMmTopDays", sum(n for n, _ in top))
@@ -957,7 +1009,7 @@ def equity_alternatives() -> None:
             for pl, pt in (("minimax", "Mm"), ("Ds", "Ds")):  # n/a when the greedy design never reaches the factor
                 v = r[f"{pl}_days_factor_{fac}"]
                 put(f"Alt{tag}{pt}Factor{ft}", "n/a" if pd.isna(v) else thou(v))
-        for n, nt in ((45, "FortyFive"), (100, "Hundred")):
+        for n, nt in ((REF_BUDGET, "FortyFive"), (100, "Hundred")):
             put(f"Alt{tag}Relax{nt}", f(rel.loc[(case, n), "relaxed_max_sd"]))
         h = pd.read_csv(folders[case] / "greedy_hotspot.csv")
         full = h[h["pairs_separable"] >= 1.0]
@@ -988,7 +1040,7 @@ def equity_alternatives() -> None:
     put("PoolTopTwoSites", f"{days[0][1]} and {days[1][1]}"); put("PoolTopTwoPct", pct(sum(d for d, _ in days) / 100, 0))
     put("PoolHotNewSites", sum(1 for n, _ in plan if kinds.get(n) != "current"))
     m = sm.loc["main"]
-    put("AltMainRelaxFortyFive", f(rel.loc[("main", 45), "relaxed_max_sd"])); put("AltMainRelaxHundred", f(rel.loc[("main", 100), "relaxed_max_sd"]))
+    put("AltMainRelaxFortyFive", f(rel.loc[("main", REF_BUDGET), "relaxed_max_sd"])); put("AltMainRelaxHundred", f(rel.loc[("main", 100), "relaxed_max_sd"]))
     put("AltMainStartCI", f(m.start_ci))
     zsd = pd.read_csv(E / "alternatives_zone_sd.csv")
     o = zsd[zsd.case == "onmarg"].set_index("zone")
@@ -1051,9 +1103,12 @@ def detection() -> None:
     put("DetHypothesesMillions", f(float(cnt["hypothesis_evaluations"]) / 1e6, 0))
     if pd.isna(cnt["nonfinite_evidences"]):
         print("detection_counts.csv has no non-finite count; rerun scenarios/greenway_detection.py")
-        put("DetBadEvidences", r"\provisional{?}")
+        put("DetBadEvidences", r"\textbf{?}")
+        put("DetEvidenceText", r"\textbf{?} were not finite and were given no weight")
     else:
         put("DetBadEvidences", int(cnt["nonfinite_evidences"]))
+        nbad = int(cnt["nonfinite_evidences"])
+        put("DetEvidenceText", "all were finite" if nbad == 0 else f"{nbad} were not finite and were given no weight")
     lq = G / "detection_loq_only.csv"
     if lq.exists():
         q = pd.read_csv(lq)
@@ -1136,8 +1191,11 @@ def example() -> None:
 def inference() -> None:
     # Settings of the posterior and of the simulated fixed plans, read from the scripts that use them.
     put("AdaptStopPct", pct(ga.STOP, 0))
+    put("AdaptStopOdds", f"{round(ga.STOP / (1 - ga.STOP), 1):g}")  # posterior odds at the stopping level, 19 at 95 %
     kap = [f"{k:g}" for k in ga.KAPPAS]
     put("AdaptKappaList", ", ".join(kap[:-1]) + ", and " + kap[-1])
+    lk = [f"{k:g}" for k in gal.KAPPA_SWEEP]
+    put("LagKappaList", ", ".join(lk[:-1]) + ", and " + lk[-1])
     put("AdaptIRLSSteps", ga.IRLS_STEPS)
     put("AdaptLevelPrecision", f"10^{{{int(round(np.log10(ga.LEVEL_PRECISION)))}}}")
     put("AdaptPTwoPct", pct(ga.P_TWO, 0))
