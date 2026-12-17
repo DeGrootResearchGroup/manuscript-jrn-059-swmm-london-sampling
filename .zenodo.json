@@ -1,0 +1,52 @@
+{
+  "title": "Reproduction code and manuscript for \"Which sewer samples can locate a neighbourhood outbreak? Identifiability and design of wastewater sampling plans on a city network\"",
+  "upload_type": "software",
+  "description": "<p>Manuscript source and reproduction code for the paper <em>Which sewer samples can locate a neighbourhood outbreak? Identifiability and design of wastewater sampling plans on a city network</em> (C. T. DeGroot, A. P. R. Sherratt, and A. C. Ruiz Pardo, Western University).</p><p>The paper treats the choice of upstream sampling sites, sampling days, and composite type in wastewater-based epidemiology as an experimental design problem. A hydraulic model (EPA SWMM) of the sanitary sewer network of the Greenway Wastewater Treatment Plant catchment in London, Ontario, gives the share of each neighbourhood in a 24 h composite at any site, and the Fisher information of a sampling plan shows which differences in shedding between neighbourhoods the plan can identify. The paper shows why samples at the plant alone cannot locate a rise in shedding, compares fixed and adaptive plans for naming a hot spot, and designs plans that estimate every neighbourhood to a set precision. The noise model is estimated from SARS-CoV-2 and PMMoV measurements of 24 h composites.</p><p>This archive contains the LaTeX manuscript and supplementary information, the scripts that build the network model, compute every result, and draw every figure, the cached results those scripts produce, and the input data that can be redistributed. Every result was computed against aquakin v0.2.0 and swmmbuilder v0.2.0; see the README for how to reproduce the paper.</p><p>The code is MIT-licensed, and the manuscript, figures, and cached results are CC BY 4.0. The wastewater monitoring extract is included under CC BY 4.0. Some third-party inputs, among them the City of London's open sewer and basemap layers, the lidar elevation model, and the marginalization indices, are not included and are obtained from their providers; data/README.md gives the source and licence of every input.</p>",
+  "creators": [
+    {
+      "name": "DeGroot, Christopher T.",
+      "affiliation": "Department of Mechanical and Materials Engineering, Western University"
+    },
+    {
+      "name": "Sherratt, Anthony P. R.",
+      "affiliation": "Department of Mechanical and Materials Engineering, Western University"
+    },
+    {
+      "name": "Ruiz Pardo, Ana C.",
+      "affiliation": "Ivey Business School, Western University"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "wastewater-based epidemiology",
+    "sampling design",
+    "identifiability",
+    "Fisher information",
+    "sewer network",
+    "SARS-CoV-2",
+    "SWMM",
+    "adaptive sampling"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.23784521",
+      "relation": "requires",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/DeGrootResearchGroup/aquakin/tree/v0.2.0",
+      "relation": "requires",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/DeGrootResearchGroup/swmmbuilder/tree/v0.2.0",
+      "relation": "requires",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Mixed licensing: MIT for code, CC BY 4.0 for the manuscript, figures, results, and the wastewater monitoring extract, and third-party data whose rights remain with their providers. See LICENSE, LICENSE-CC-BY-4.0, the README, and data/README.md."
+}

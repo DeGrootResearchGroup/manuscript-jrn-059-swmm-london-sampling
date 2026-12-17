@@ -6,7 +6,9 @@
     python make_all.py --from NAME     every step from NAME on
     python make_all.py --only NAME ... only the named steps
 
-Every result file the paper uses is tracked, so the default run needs nothing else and takes a few minutes.
+Every result file the paper uses is tracked, so the default run recomputes every number from the repository
+alone and takes a few minutes. Its figures and graphical_abstract steps also read the City's network and basemap layers, which are
+not distributed, to draw the maps.
 Rerunning an analysis needs the inputs of its step. Some of these are not distributed (the City's layers,
 the monitoring workbook, the plant's operating summaries, the marginalization indices, and a CensusMapper
 key; see data/README.md); a step whose inputs are missing stops the run and names them. The hydraulic model
@@ -31,7 +33,11 @@ PY = sys.executable
 OUT_FILE = "hydraulics/greenway/greenway.out"  # the SWMM binary results, written by run_swmm
 EQ = "scenarios/equity"
 
-CITY = ["data/Sewer_Pipes.geojson", "data/Sewer_Manholes_SAN.geojson", "data/Pumping_Stations.geojson"]
+CITY = [f"data/{f}.geojson" for f in (  # the layers hydraulics/greenway_data.load_network reads
+    "Sewer_Pipes", "Sewer_Manholes_SAN", "Pumping_Stations", "Sewer_Outfalls", "Sewer_Other_Nodes")]
+WATER_EDGES = ["data/basemap/water_edges.geojson"]
+WATER = ["data/basemap/water_polygons.geojson"]  # derived from WATER_EDGES by the basemap step
+BASEMAP = ["data/basemap/single_line_roads.geojson", "data/basemap/watercourses.geojson"] + WATER
 ODM = ["data/odm/OntarioDataTemplate_ODM1.xlsx"]  # only for odm_extract; the analyses read its tracked extract
 MPS = ["data/plant/mps"]
 ELEVATION = ["data/elevation/greenway_dtm.tif"]
@@ -68,7 +74,7 @@ STEPS = [
     Step("run_swmm", py("hydraulics/run_swmm.py"), 5, note="greenway.rpt and greenway.out (not tracked)",
          makes=SWMM_OUT),
     Step("run_summary", py("hydraulics/run_summary.py", "hydraulics/greenway"), 0.1, SWMM_OUT),
-    Step("propose_zones", py("scenarios/propose_zones.py", "--fixed"), 0.1,
+    Step("propose_zones", py("scenarios/propose_zones.py", "--fixed"), 0.1, CITY,
          note="checks that the zoning reproduces scenarios/zones/ (writes nothing)"),
     # Measurement noise
     Step("odm_noise", py("scenarios/odm_noise.py"), 0.2),
@@ -139,8 +145,9 @@ STEPS = [
     Step("two_hot_example", py("scenarios/greenway_two_hot.py", "--example"), 2),
     # Numbers, figures, and the graphical abstract (the default run)
     Step("values", py("paper/make_paper_values.py"), 0.1, note="paper/generated_values.tex"),
-    Step("figures", py("figures/paper_figures.py"), 2, note="paper/figures/*.pdf"),
-    Step("graphical_abstract", py("paper/graphical_abstract/make_ga_graphics.py"), 0.2),
+    Step("basemap", py("figures/prepare_basemap.py"), 0.1, WATER_EDGES, makes=WATER),
+    Step("figures", py("figures/paper_figures.py"), 2, CITY + BASEMAP, note="paper/figures/*.pdf"),
+    Step("graphical_abstract", py("paper/graphical_abstract/make_ga_graphics.py"), 0.2, CITY + BASEMAP),
 ]
 DEFAULT = ["values", "figures", "graphical_abstract"]
 

@@ -1,0 +1,15 @@
+zone,drains_into
+Z01,Z07
+Z02,Z04
+Z03,Z07
+Z04,Z05
+Z05,Z06
+Z06,Z07
+Z07,plant
+Z08,Z10
+Z09,Z10
+Z10,Z11
+Z11,plant
+Z12,plant
+Z13,Z14
+Z14,plant

@@ -1,6 +1,6 @@
 # Data
 
-Every input the code reads, with its source. Third-party data are used under their providers' licences. How the third-party files will be supplied with the release (a download script or an archived copy) is to be decided; until then, the files marked *not included* must be obtained from the provider and placed at the path given.
+Every input the code reads, with its source. Third-party data are used under their providers' licences. The files marked *not included* are not redistributed. They are needed to rebuild the network model and the zone marginalization scores, which are included, and to redraw the map figures. To do so, obtain each file from its provider and place it at the path given.
 
 ## Sewer network and basemap (City of London)
 

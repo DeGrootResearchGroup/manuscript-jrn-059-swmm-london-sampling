@@ -18,14 +18,14 @@ leaves out (REST_MIN of scenarios/common.py).
 Reads: the network of hydraulics/greenway_data.py, the population per node in
 hydraulics/greenway/node_loading.csv, and the link flows in hydraulics/greenway/greenway.rpt.
 
-Every analysis reads the zoning in scenarios/zones/ (zones_proposed.csv, node and zone, and
-zones_summary.csv); ZONE_CUTS holds its cut nodes. By default this script only checks that the zoning
+Every analysis reads the zoning in scenarios/zones/ (zones_proposed.csv, node and zone,
+zones_summary.csv, and zone_parents.csv, the zone each zone drains into); ZONE_CUTS holds its cut nodes. By default this script only checks that the zoning
 reproduces: it optimizes the cuts, compares them with ZONE_CUTS, and compares the zone files it would
 write with those in scenarios/zones/, and writes nothing.
 
 Run: python scenarios/propose_zones.py [--fixed] [--out DIR | --write]   (under a minute)
 --fixed     take the cuts from ZONE_CUTS instead of optimizing them (seconds);
---out DIR   write zones_proposed.csv, zones_summary.csv, and the map zones_proposed.png to DIR;
+--out DIR   write zones_proposed.csv, zones_summary.csv, zone_parents.csv, and the map zones_proposed.png to DIR;
 --write     write them to scenarios/zones/, replacing the zoning that every analysis reads (after which
             the sensitivities and every analysis downstream must be rerun).
 """
@@ -336,22 +336,22 @@ def assign(T: nx.DiGraph, pop: pd.Series, cut_nodes: list[str]) -> tuple[dict, l
     return zone_of, out
 
 
+def parents(T: nx.DiGraph, zones: pd.Series, summary: pd.DataFrame) -> pd.Series:
+    """The zone each zone drains into on the drainage tree T, 'plant' for the zone of an arriving sewer.
+    Only the largest-flow path counts, as in the zoning; flow that a split sends down a smaller pipe is in
+    the representation fractions instead."""
+    cut = summary.set_index("zone")["cut_node"].drop("rest")
+    below = {z: zones.get(next(T.successors(c), None), "rest") for z, c in cut.items()}
+    return pd.Series({z: "plant" if b == "rest" else b for z, b in below.items()}, name="drains_into").rename_axis("zone")
+
+
 def zone_parents() -> dict[str, str]:
-    """The zone each zone of scenarios/zones/ drains into on the drainage tree, 'plant' for the zone of
-    an arriving sewer. Only the largest-flow path counts, as in the zoning; flow that a split sends down a
-    smaller pipe is in the representation fractions instead."""
-    net = load_network(lambda msg: None)
-    T = drainage_tree(net.catchment(OUTLET).graph)
-    zones = pd.read_csv(ZONES / "zones_proposed.csv", index_col="node")["zone"]
-    cut = pd.read_csv(ZONES / "zones_summary.csv", index_col="zone")["cut_node"].drop("rest")
-    parent = {}
-    for z, c in cut.items():
-        below = zones.get(next(T.successors(c), None), "rest")
-        parent[z] = "plant" if below == "rest" else below
-    return parent
+    """parents() of the zoning in scenarios/zones/, read from its zone_parents.csv, so that the analyses
+    need not load the network."""
+    return pd.read_csv(ZONES / "zone_parents.csv", index_col="zone")["drains_into"].to_dict()
 
 
-ZONE_FILES = ("zones_proposed.csv", "zones_summary.csv")
+ZONE_FILES = ("zones_proposed.csv", "zones_summary.csv", "zone_parents.csv")
 
 
 def main(fixed: bool = False, out: Path | None = None) -> None:
@@ -377,10 +377,12 @@ def main(fixed: bool = False, out: Path | None = None) -> None:
     summary["nodes"] = summary["zone"].map(zones.value_counts())
     summary["cut_name"] = summary["cut_node"].map(net.nodes["name"]).fillna("")
     print(summary.to_string(index=False, float_format=lambda x: f"{x:,.3f}"))
+    drains_into = parents(T, zones, summary)
 
     def write(folder: Path) -> None:
         zones.to_csv(folder / "zones_proposed.csv")
         summary.to_csv(folder / "zones_summary.csv", index=False, float_format="%.4f")
+        drains_into.to_csv(folder / "zone_parents.csv")
 
     if out is None:
         with tempfile.TemporaryDirectory() as tmp:

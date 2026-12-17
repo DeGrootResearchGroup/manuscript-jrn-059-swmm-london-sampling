@@ -7,6 +7,8 @@ This repository holds the manuscript and the analysis code for the paper (C. T. 
 
 The general-purpose libraries are separate repositories: [`aquakin`](https://github.com/DeGrootResearchGroup/aquakin) (kinetics and design) and `swmmbuilder` (open sewer data to SWMM). This repository contains only what is specific to the paper.
 
+The repository is archived on Zenodo: [10.5281/zenodo.25307249](https://doi.org/10.5281/zenodo.25307249) (all versions).
+
 ## Repository layout
 
 ```
@@ -28,7 +30,7 @@ LICENSE-CC-BY-4.0  CC BY 4.0 licence (manuscript, figures, results)
 
 The analysis uses three kinds of data. `data/README.md` lists every input with its source and licence.
 
-- **Public data, obtained from the providers.** The City of London's open sewer and basemap layers, Statistics Canada's 2021 Census boundaries and counts, the Ontario Marginalization Index, and Environment and Climate Change Canada's daily climate records are available from their providers under their own licences. How they will be supplied with the release (a download script or an archived copy) is to be decided.
+- **Public data.** Statistics Canada's 2021 Census boundaries and counts and Environment and Climate Change Canada's daily climate records are included. The City of London's open sewer, basemap, and zoning layers, the NRCan lidar elevation model, the Ontario Marginalization Index, and the Canadian Index of Multiple Deprivation are not included and are obtained from their providers under their own licences. Every number in the paper is reproduced without them, from the included network model and zone marginalization scores. They are needed to rebuild those two and to redraw the map figures.
 - **Data derived in this study.** The network model, the population allocation, the daily Greenway plant flows, and the result files are included. The daily plant flows were extracted from the City's monthly operating summaries for the plant; the summaries themselves are not included.
 - **Wastewater monitoring data.** The SARS-CoV-2 (N1 and N2) and PMMoV measurements of the 24 h composites at the Greenway plant, the Victoria Hospital sewershed, and the other plants used, with the flows recorded with them, come from the authors' monitoring program and are included as an extract (`data/odm/odm_measurements.csv` and `odm_flows.csv`), under CC BY 4.0. The program's workbook, which also holds contact records, is not included.
 
